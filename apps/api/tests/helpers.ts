@@ -2,7 +2,9 @@ import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from 'jose';
 import { createApp } from '../src/app';
 import { createJwtVerifier } from '../src/middlewares/auth';
 import { EventService } from '../src/services/eventService';
+import { ProfileService } from '../src/services/profileService';
 import type { EventRecord, EventRepository } from '../src/types';
+import { InMemoryProfileRepository, type ProfileRow } from './inMemoryProfileRepository';
 import { InMemoryEventRepository } from './inMemoryEventRepository';
 
 export const ISSUER = 'https://test.supabase.co/auth/v1';
@@ -17,12 +19,16 @@ export const jwks = createLocalJWKSet({
 
 export const USER_A = '11111111-1111-4111-8111-111111111111';
 export const USER_B = '22222222-2222-4222-8222-222222222222';
+export const ADMIN = '33333333-3333-4333-8333-333333333333';
+export const MOD = '44444444-4444-4444-8444-444444444444';
+export const SUSPENDED = '55555555-5555-4555-8555-555555555555';
+export const GHOST = '99999999-9999-4999-8999-999999999999'; // jeton valide, aucun profil
 
 export async function token(
   sub = USER_A,
-  o: { signWith?: 'main' | 'other' | 'hs256'; aud?: string; iss?: string; exp?: string | number } = {},
+  o: { signWith?: 'main' | 'other' | 'hs256'; aud?: string; iss?: string; exp?: string | number; claims?: Record<string, unknown> } = {},
 ) {
-  const jwt = new SignJWT({ role: 'authenticated' })
+  const jwt = new SignJWT({ role: 'authenticated', ...o.claims })
     .setSubject(sub)
     .setAudience(o.aud ?? 'authenticated')
     .setIssuer(o.iss ?? ISSUER)
@@ -37,12 +43,41 @@ export async function token(
   return jwt.setProtectedHeader({ alg: 'ES256', kid: KID }).sign(key);
 }
 
-export function makeApp(repo: EventRepository = new InMemoryEventRepository()) {
+export function prof(o: Partial<ProfileRow> = {}): ProfileRow {
+  return {
+    id: crypto.randomUUID(),
+    username: `user_${Math.random().toString(36).slice(2, 10)}`,
+    display_name: null,
+    city: null,
+    avatar_url: null,
+    role: 'user',
+    status: 'active',
+    created_at: '2026-12-01T10:00:00.000Z',
+    email: 'someone@example.org',
+    ...o,
+  };
+}
+
+export function seedProfiles(): ProfileRow[] {
+  return [
+    prof({ id: USER_A, username: 'alice', email: 'alice@example.org', display_name: 'Alice', city: 'Paris', created_at: '2026-12-01T10:00:00.000Z' }),
+    prof({ id: USER_B, username: 'bob', email: 'bob@example.org', created_at: '2026-12-02T10:00:00.000Z' }),
+    prof({ id: ADMIN, username: 'root', email: 'root@example.org', role: 'admin', created_at: '2026-12-03T10:00:00.000Z' }),
+    prof({ id: MOD, username: 'modo', email: 'modo@example.org', role: 'moderator', created_at: '2026-12-04T10:00:00.000Z' }),
+    prof({ id: SUSPENDED, username: 'banni', email: 'banni@example.org', status: 'suspended', created_at: '2026-12-05T10:00:00.000Z' }),
+  ];
+}
+
+export function makeApp(
+  repo: EventRepository = new InMemoryEventRepository(),
+  profiles: InMemoryProfileRepository = new InMemoryProfileRepository(seedProfiles()),
+) {
   const app = createApp({
     eventService: new EventService(repo),
+    profileService: new ProfileService(profiles),
     verifyToken: createJwtVerifier(jwks, ISSUER),
   });
-  return { app, repo };
+  return { app, repo, profiles };
 }
 
 export function ev(o: Partial<EventRecord> = {}): EventRecord {
@@ -80,3 +115,17 @@ export const json = (body: unknown, tok?: string): RequestInit => ({
   headers: { 'content-type': 'application/json', ...(tok ? { authorization: `Bearer ${tok}` } : {}) },
   body: typeof body === 'string' ? body : JSON.stringify(body),
 });
+
+export async function call(
+  app: ReturnType<typeof makeApp>['app'],
+  method: string,
+  path: string,
+  as?: string,
+  body?: unknown,
+  claims?: Record<string, unknown>,
+) {
+  const headers: Record<string, string> = {};
+  if (as) headers.authorization = `Bearer ${await token(as, { claims })}`;
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  return app.request(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+}

@@ -1,24 +1,30 @@
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
+import { adminController } from './controllers/adminController';
 import { eventController } from './controllers/eventController';
+import { meController } from './controllers/meController';
 import { AppError } from './errors';
-import type { AppEnv } from './middlewares/auth';
+import { requireActive, type AppEnv } from './middlewares/auth';
 import type { EventService } from './services/eventService';
+import type { ProfileService } from './services/profileService';
 import type { TokenVerifier } from './types';
 
 export interface Deps {
   eventService: EventService;
+  profileService: ProfileService;
   verifyToken: TokenVerifier;
 }
 
 const err = (code: string, message: string, details?: unknown) => ({ error: { code, message, details } });
 
-export function createApp({ eventService, verifyToken }: Deps) {
+export function createApp({ eventService, profileService, verifyToken }: Deps) {
   const app = new Hono<AppEnv>();
 
   app.use('*', secureHeaders());
   app.get('/health', (c) => c.json({ status: 'ok' }));
-  app.route('/events', eventController(eventService, verifyToken));
+  app.route('/events', eventController(eventService, verifyToken, requireActive(profileService)));
+  app.route('/me', meController(profileService, verifyToken));
+  app.route('/admin/users', adminController(profileService, verifyToken));
 
   app.notFound((c) => c.json(err('NOT_FOUND', 'Ressource introuvable'), 404));
   app.onError((e, c) => {

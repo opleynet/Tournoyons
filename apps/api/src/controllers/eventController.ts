@@ -1,11 +1,11 @@
-import { Hono } from 'hono';
+import { Hono, type MiddlewareHandler } from 'hono';
 import { AppError } from '../errors';
 import { optionalAuth, requireAuth, type AppEnv } from '../middlewares/auth';
 import { createEventSchema, searchQuerySchema, uuidSchema, validate } from '../schemas/event';
 import type { EventService } from '../services/eventService';
 import type { TokenVerifier } from '../types';
 
-export function eventController(service: EventService, verify: TokenVerifier) {
+export function eventController(service: EventService, verify: TokenVerifier, active: MiddlewareHandler<AppEnv>) {
   const r = new Hono<AppEnv>();
 
   // /search doit être déclarée avant /:id
@@ -19,7 +19,7 @@ export function eventController(service: EventService, verify: TokenVerifier) {
     return c.json(await service.getById(id, c.get('userId')));
   });
 
-  r.post('/', requireAuth(verify), async (c) => {
+  r.post('/', requireAuth(verify), active, async (c) => {
     let body: unknown;
     try {
       body = await c.req.json();

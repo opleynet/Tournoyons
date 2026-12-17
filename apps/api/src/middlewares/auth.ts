@@ -68,3 +68,17 @@ export const optionalAuth = (verify: TokenVerifier) =>
     }
     await next();
   });
+
+/** Refuse les comptes suspendus ou sans profil (statut lu en base). */
+export const requireActive = (profiles: { requireActive(id: string): Promise<unknown> }) =>
+  createMiddleware<AppEnv>(async (c, next) => {
+    await profiles.requireActive(c.get('userId')!);
+    await next();
+  });
+
+/** Réserve la route aux admins (rôle lu en base, jamais dans le jeton). */
+export const requireAdmin = (profiles: { assertAdmin(id: string): Promise<void> }) =>
+  createMiddleware<AppEnv>(async (c, next) => {
+    await profiles.assertAdmin(c.get('userId')!);
+    await next();
+  });

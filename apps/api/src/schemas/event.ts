@@ -3,7 +3,7 @@ import { AppError } from '../errors';
 import { CADENCES, SPORTS } from '../types';
 
 const stripTags = (s: string) => s.replace(/<[^>]*>/g, '').trim();
-const cleanText = (min: number, max: number) =>
+export const cleanText = (min: number, max: number) =>
   z.string().transform(stripTags).pipe(z.string().min(min).max(max));
 
 const isoDate = z

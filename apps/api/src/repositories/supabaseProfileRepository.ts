@@ -1,0 +1,66 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { AppError } from '../errors';
+import type { AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository } from '../types';
+
+const COLS = 'id,username,display_name,city,avatar_url,role,status,created_at';
+
+/**
+ * Le client doit porter le JWT de l'utilisateur : la RLS s'applique au profil propre,
+ * et les opérations d'administration passent par des fonctions SQL qui revérifient le rôle admin.
+ */
+export class SupabaseProfileRepository implements ProfileRepository {
+  constructor(private db: SupabaseClient) {}
+
+  async findById(id: string) {
+    const { data, error } = await this.db.from('profiles').select(COLS).eq('id', id).maybeSingle();
+    if (error) throw error;
+    return (data as Profile | null) ?? null;
+  }
+
+  async update(id: string, patch: ProfilePatch) {
+    const { data, error } = await this.db.from('profiles').update(patch).eq('id', id).select(COLS).maybeSingle();
+    if (error) {
+      if (error.code === '23505') throw new AppError(409, 'USERNAME_TAKEN', 'Pseudo déjà utilisé');
+      throw error;
+    }
+    return (data as Profile | null) ?? null;
+  }
+
+  async adminList(p: AdminListParams) {
+    const { data, error } = await this.db.rpc('admin_list_users', {
+      p_q: p.q || null,
+      p_role: p.role ?? null,
+      p_status: p.status ?? null,
+      p_limit: p.pageSize,
+      p_offset: (p.page - 1) * p.pageSize,
+    });
+    if (error) throw error;
+    const rows = (data ?? []) as (AdminUser & { total: number | string })[];
+    return {
+      items: rows.map(({ total: _t, ...u }) => u as AdminUser),
+      total: rows.length ? Number(rows[0]!.total) : 0,
+    };
+  }
+
+  async adminSetUser(id: string, patch: { role?: Profile['role']; status?: Profile['status'] }) {
+    const { data, error } = await this.db.rpc('admin_set_user', {
+      p_id: id,
+      p_role: patch.role ?? null,
+      p_status: patch.status ?? null,
+    });
+    if (error) {
+      if (error.code === 'P0002') return null;
+      throw error;
+    }
+    return (data as Profile | null) ?? null;
+  }
+
+  async adminDelete(id: string) {
+    const { error } = await this.db.rpc('admin_delete_user', { p_id: id });
+    if (error) {
+      if (error.code === 'P0002') return false;
+      throw error;
+    }
+    return true;
+  }
+}

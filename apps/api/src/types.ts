@@ -41,3 +41,47 @@ export interface EventRepository {
 }
 
 export type TokenVerifier = (token: string) => Promise<{ userId: string }>;
+
+export const ROLES = ['user', 'moderator', 'admin'] as const;
+export const STATUSES = ['active', 'suspended'] as const;
+export type Role = (typeof ROLES)[number];
+export type AccountStatus = (typeof STATUSES)[number];
+
+export interface Profile {
+  id: string;
+  username: string;
+  display_name: string | null;
+  city: string | null;
+  avatar_url: string | null;
+  role: Role;
+  status: AccountStatus;
+  created_at: string;
+}
+
+/** Vue administrateur : ajoute l'e-mail, visible uniquement des admins. */
+export interface AdminUser extends Profile {
+  email: string | null;
+}
+
+export interface ProfilePatch {
+  username?: string;
+  display_name?: string;
+  city?: string;
+}
+
+export interface AdminListParams {
+  q?: string;
+  role?: Role;
+  status?: AccountStatus;
+  page: number;
+  pageSize: number;
+}
+
+export interface ProfileRepository {
+  findById(id: string): Promise<Profile | null>;
+  /** Lève AppError(409, 'USERNAME_TAKEN') si le pseudo existe déjà. */
+  update(id: string, patch: ProfilePatch): Promise<Profile | null>;
+  adminList(p: AdminListParams): Promise<{ items: AdminUser[]; total: number }>;
+  adminSetUser(id: string, patch: { role?: Role; status?: AccountStatus }): Promise<Profile | null>;
+  adminDelete(id: string): Promise<boolean>;
+}

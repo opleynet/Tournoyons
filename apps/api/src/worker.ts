@@ -2,7 +2,9 @@ import { createClient } from '@supabase/supabase-js';
 import { createApp } from './app';
 import { createSupabaseVerifier } from './middlewares/auth';
 import { SupabaseEventRepository } from './repositories/supabaseEventRepository';
+import { SupabaseProfileRepository } from './repositories/supabaseProfileRepository';
 import { EventService } from './services/eventService';
+import { ProfileService } from './services/profileService';
 
 export interface Env {
   SUPABASE_URL?: string;
@@ -32,6 +34,7 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
   });
   const app = createApp({
     eventService: new EventService(new SupabaseEventRepository(db)),
+    profileService: new ProfileService(new SupabaseProfileRepository(db)),
     verifyToken: createSupabaseVerifier(url),
   });
   return app.fetch(req);
