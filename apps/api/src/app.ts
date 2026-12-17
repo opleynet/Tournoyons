@@ -1,0 +1,31 @@
+import { Hono } from 'hono';
+import { secureHeaders } from 'hono/secure-headers';
+import { eventController } from './controllers/eventController';
+import { AppError } from './errors';
+import type { AppEnv } from './middlewares/auth';
+import type { EventService } from './services/eventService';
+import type { TokenVerifier } from './types';
+
+export interface Deps {
+  eventService: EventService;
+  verifyToken: TokenVerifier;
+}
+
+const err = (code: string, message: string, details?: unknown) => ({ error: { code, message, details } });
+
+export function createApp({ eventService, verifyToken }: Deps) {
+  const app = new Hono<AppEnv>();
+
+  app.use('*', secureHeaders());
+  app.get('/health', (c) => c.json({ status: 'ok' }));
+  app.route('/events', eventController(eventService, verifyToken));
+
+  app.notFound((c) => c.json(err('NOT_FOUND', 'Ressource introuvable'), 404));
+  app.onError((e, c) => {
+    if (e instanceof AppError) return c.json(err(e.code, e.message, e.details), e.status);
+    console.error(e); // détail uniquement dans les logs serveur
+    return c.json(err('INTERNAL_ERROR', 'Erreur interne'), 500);
+  });
+
+  return app;
+}

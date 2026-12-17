@@ -1,0 +1,5 @@
+# Copier vers .dev.vars (ignoré par git). Les secrets de production se posent avec `wrangler secret put`.
+SUPABASE_URL=https://osxmohxirtqlbwuixoos.supabase.co
+SUPABASE_ANON_KEY=sb_publishable_uz4nQHu7re3SL0jA0WjWyA_Pud1QzuH
+# Dashboard Supabase > Project Settings > API > JWT Secret (jamais dans git)
+SUPABASE_JWT_SECRET=

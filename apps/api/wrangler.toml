@@ -1,0 +1,8 @@
+name = "tournoyons-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Secrets (jamais dans ce fichier) :
+#   wrangler secret put SUPABASE_URL
+#   wrangler secret put SUPABASE_ANON_KEY
+#   wrangler secret put SUPABASE_JWT_SECRET
