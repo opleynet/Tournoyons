@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { adminController } from './controllers/adminController';
 import { eventController } from './controllers/eventController';
@@ -13,14 +14,25 @@ export interface Deps {
   eventService: EventService;
   profileService: ProfileService;
   verifyToken: TokenVerifier;
+  /** Origines de sites autorisées à appeler l'API depuis un navigateur (jamais de joker). */
+  allowedOrigins?: string[];
 }
 
 const err = (code: string, message: string, details?: unknown) => ({ error: { code, message, details } });
 
-export function createApp({ eventService, profileService, verifyToken }: Deps) {
+export function createApp({ eventService, profileService, verifyToken, allowedOrigins = [] }: Deps) {
   const app = new Hono<AppEnv>();
 
   app.use('*', secureHeaders());
+  app.use(
+    '*',
+    cors({
+      origin: (origin) => (allowedOrigins.includes(origin) ? origin : null),
+      allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowHeaders: ['Authorization', 'Content-Type'],
+      maxAge: 600,
+    }),
+  );
   app.get('/health', (c) => c.json({ status: 'ok' }));
   app.route('/events', eventController(eventService, verifyToken, requireActive(profileService)));
   app.route('/me', meController(profileService, verifyToken));

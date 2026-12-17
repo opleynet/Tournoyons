@@ -9,6 +9,16 @@ import { ProfileService } from './services/profileService';
 export interface Env {
   SUPABASE_URL?: string;
   SUPABASE_ANON_KEY?: string;
+  /** Origines autorisées (CORS), séparées par des virgules. Ex. : https://tournoyons.example.dev */
+  ALLOWED_ORIGINS?: string;
+}
+
+/** Garde uniquement des origines complètes http(s) ; le joker « * » est refusé. */
+export function parseOrigins(raw: string | undefined): string[] {
+  return (raw ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter((o) => /^https?:\/\/[^/*\s]+$/.test(o));
 }
 
 const json = (status: number, body: unknown) =>
@@ -36,6 +46,7 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
     eventService: new EventService(new SupabaseEventRepository(db)),
     profileService: new ProfileService(new SupabaseProfileRepository(db)),
     verifyToken: createSupabaseVerifier(url),
+    allowedOrigins: parseOrigins(env.ALLOWED_ORIGINS),
   });
   return app.fetch(req);
 }

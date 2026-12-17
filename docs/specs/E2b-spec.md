@@ -34,8 +34,8 @@ Les deux thèmes partagent **la même mise en page** ; ils ne diffèrent que par
 ## 5. Exigences fonctionnelles
 - **E2B-F01 Thème.** Le thème actif se détermine dans cet ordre : choix du profil connecté (`GET /me`, `theme`) → choix mémorisé dans le navigateur (visiteur) → thème par défaut du site (`club`). Il est posé sur l'élément racine avant le premier affichage (pas de flash de l'autre thème).
 - **E2B-F02 Sélecteur d'apparence.** Le pied de page propose Club / Chaleureux. Pour un visiteur, le choix est mémorisé dans le navigateur. Pour un connecté, il est enregistré par `PATCH /me`.
-- **E2B-F03 Recherche.** La page `/tournois` lit ses filtres dans l'adresse (`q`, `country`, `from`, `to`, `cadence`, `page`), appelle `GET /events` et affiche les résultats. Une recherche est donc partageable et rechargeable. Aucun résultat → message explicite. Erreur de l'API → message et bouton Réessayer.
-- **E2B-F04 Fiche tournoi.** `/tournois/:id` affiche nom, dates, lieu, cadence, cadence détaillée, organisateur et lien officiel s'ils existent. Identifiant inconnu → page 404 du site. Le lien officiel s'ouvre avec `rel="noopener noreferrer"`.
+- **E2B-F03 Recherche.** La page `/tournois` lit ses filtres dans l'adresse (`q`, `country`, `from`, `to`, `cadence`, `page`), appelle `GET /events/search` et affiche les résultats. Une recherche est donc partageable et rechargeable. Aucun résultat → message explicite. Erreur de l'API → message et bouton Réessayer.
+- **E2B-F04 Fiche tournoi.** `/tournois/:id` affiche nom, dates, lieu, cadence, description et lien officiel s'ils existent (le modèle d'événement n'a pas d'organisateur : ajouté plus tard si besoin). Identifiant inconnu → page 404 du site. Le lien officiel s'ouvre avec `rel="noopener noreferrer"`.
 - **E2B-F05 Connexion.** Page `/connexion` : bouton « Continuer avec Google » et saisie d'e-mail pour un lien magique. Après connexion, retour à la page demandée. Déconnexion depuis le menu du profil.
 - **E2B-F06 Profil.** `/profil` (connecté) : nom affiché, pseudo, ville, choix d'apparence (Club, Chaleureux, Par défaut du site). Enregistrement par `PATCH /me`. Pseudo pris → erreur sous le champ. Compte suspendu → bandeau explicatif, formulaire désactivé.
 - **E2B-F07 Administration.** `/admin/utilisateurs` (admin seulement) : liste paginée et filtrable (recherche, rôle, statut), changement de rôle, suspension et réactivation, suppression avec confirmation. Un admin ne voit pas d'action sur sa propre ligne.
@@ -48,6 +48,7 @@ Les deux thèmes partagent **la même mise en page** ; ils ne diffèrent que par
 - **E2B-S03** Les liens externes ont `rel="noopener noreferrer"` ; seuls les liens `https://` sont rendus cliquables.
 - **E2B-S04** En-têtes de sécurité du site : `Content-Security-Policy` (scripts du site seulement, connexion limitée à l'API et à Supabase), `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`.
 - **E2B-S05** Le jeton n'est jamais écrit dans l'adresse ni dans les journaux ; la session est gérée par le client Supabase.
+- **E2B-S07** Le thème est aussi écrit dans un cookie d'affichage `theme` (valeurs `club` ou `chaleureux` uniquement, validées côté serveur) pour que le premier rendu serveur ait le bon thème. Ce cookie ne contient aucune donnée personnelle.
 - **E2B-S06** Redirection après connexion limitée aux chemins internes du site (pas de redirection ouverte).
 
 ## 7. Accessibilité et ergonomie
@@ -66,4 +67,5 @@ Tous les tests du cahier `docs/tests/E2b-cahier-de-tests.md` au vert ; typecheck
 ## 10. Points de vigilance
 - Le réglage Google (application en mode « Test ») limite la connexion aux comptes testeurs tant que l'application n'est pas passée en production.
 - Les URL de redirection Supabase Auth doivent inclure l'adresse du site déployé et `http://localhost:5173`.
-- Le CORS de l'API doit autoriser l'adresse du site : prévu en E2c, une règle minimale est ajoutée en E2b pour permettre le fonctionnement.
+- **CORS (ajouté à l'API en E2b, tests T140–T145)** : l'API n'autorise que les origines listées dans la variable `ALLOWED_ORIGINS` (jamais de joker, pas de cookies croisés). Le rendu serveur du site envoie son en-tête `Origin` : SvelteKit refuse sinon la réponse de l'API.
+- La CSP du site est fixée **au build** à partir de `PUBLIC_API_URL` et `PUBLIC_SUPABASE_URL` : ces deux variables doivent donc exister dans les variables de **build** Cloudflare, pas seulement à l'exécution.

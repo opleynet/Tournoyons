@@ -1,0 +1,11 @@
+import json, http.server
+EV=[{"id":"11111111-1111-1111-1111-111111111111","name":"Open de Paris","sport":"chess","description":"Neuf rondes.","start_date":"2027-03-17","end_date":"2027-03-21","country":"FR","city":"Paris","cadence":"classic","website_url":"https://exemple.fr/open"},
+{"id":"22222222-2222-2222-2222-222222222222","name":"<img src=x onerror=alert(1)>","sport":"chess","description":None,"start_date":"2027-04-02","end_date":"2027-04-02","country":"BE","city":"Liège","cadence":"blitz","website_url":"javascript:alert(1)"}]
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(s):
+        if s.path.startswith('/events/search'): b={"items":EV,"page":1,"pageSize":20,"total":2}; c=200
+        elif s.path.endswith(EV[0]['id']): b=EV[0]; c=200
+        else: b={"error":{"code":"NOT_FOUND","message":"x"}}; c=404
+        d=json.dumps(b).encode(); s.send_response(c); s.send_header('content-type','application/json'); o=s.headers.get('Origin'); (o and s.send_header('Access-Control-Allow-Origin',o)); s.end_headers(); s.wfile.write(d)
+    def log_message(*a): pass
+http.server.HTTPServer(('127.0.0.1',8788),H).serve_forever()

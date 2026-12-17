@@ -1,0 +1,62 @@
+import type { AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters } from '../types';
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string) {
+    super(message);
+  }
+}
+
+export interface ApiDeps {
+  baseUrl: string;
+  getToken: () => Promise<string | null>;
+  fetch: typeof fetch;
+}
+
+export function createApiClient(d: ApiDeps) {
+  async function call<T>(method: string, path: string, opts: { query?: Record<string, string | number | undefined>; body?: unknown } = {}): Promise<T> {
+    const url = new URL(path, d.baseUrl);
+    for (const [k, v] of Object.entries(opts.query ?? {})) {
+      if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
+    }
+    const headers: Record<string, string> = {};
+    const token = await d.getToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const init: { method: string; headers: Record<string, string>; body?: string } = { method, headers };
+    if (opts.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(opts.body);
+    }
+    let res: Response;
+    try {
+      res = await d.fetch(url.toString(), init);
+    } catch {
+      throw new ApiError(0, 'NETWORK', 'Impossible de joindre le serveur.');
+    }
+    if (res.status === 204) return undefined as T;
+    let data: unknown = null;
+    try {
+      data = await res.json();
+    } catch {
+      /* corps non JSON */
+    }
+    if (!res.ok) {
+      const e = (data as { error?: { code?: string; message?: string } } | null)?.error;
+      throw new ApiError(res.status, e?.code ?? 'HTTP_ERROR', e?.message ?? `Erreur ${res.status}`);
+    }
+    return data as T;
+  }
+
+  return {
+    searchEvents: (f: SearchFilters) =>
+      call<Page<EventItem>>('GET', '/events/search', { query: { q: f.q, country: f.country, from: f.from, to: f.to, cadence: f.cadence, page: f.page } }),
+    getEvent: (id: string) => call<EventItem>('GET', `/events/${encodeURIComponent(id)}`),
+    getMe: () => call<Profile>('GET', '/me'),
+    patchMe: (p: ProfilePatch) => call<Profile>('PATCH', '/me', { body: p }),
+    adminListUsers: (f: AdminFilters) =>
+      call<Page<AdminUser>>('GET', '/admin/users', { query: { q: f.q, role: f.role, status: f.status, page: f.page } }),
+    adminPatchUser: (id: string, p: { role?: Role; status?: AccountStatus }) =>
+      call<AdminUser>('PATCH', `/admin/users/${encodeURIComponent(id)}`, { body: p }),
+    adminDeleteUser: (id: string) => call<void>('DELETE', `/admin/users/${encodeURIComponent(id)}`),
+  };
+}
+export type ApiClient = ReturnType<typeof createApiClient>;

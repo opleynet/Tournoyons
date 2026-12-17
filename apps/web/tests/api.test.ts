@@ -1,0 +1,73 @@
+import { describe, it, expect, vi } from 'vitest';
+import { createApiClient, ApiError } from '../src/lib/api/client';
+
+const json = (status: number, body: unknown) =>
+  new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+const make = (res: Response, token: string | null = 'tok') => {
+  const fetchMock = vi.fn().mockResolvedValue(res);
+  const api = createApiClient({ baseUrl: 'https://api.test', getToken: async () => token, fetch: fetchMock });
+  return { api, fetchMock };
+};
+
+describe('client API', () => {
+  it('search : appelle /events/search avec les filtres non vides', async () => {
+    const { api, fetchMock } = make(json(200, { items: [], page: 1, pageSize: 20, total: 0 }));
+    await api.searchEvents({ q: 'paris', country: '', from: '', to: '', cadence: 'rapid', page: 2 });
+    const url = new URL(fetchMock.mock.calls[0]![0]);
+    expect(url.origin + url.pathname).toBe('https://api.test/events/search');
+    expect(url.searchParams.get('q')).toBe('paris');
+    expect(url.searchParams.get('cadence')).toBe('rapid');
+    expect(url.searchParams.get('page')).toBe('2');
+    expect(url.searchParams.has('country')).toBe(false);
+  });
+  it('T238 : envoie le jeton en Authorization: Bearer', async () => {
+    const { api, fetchMock } = make(json(200, { id: 'x' }));
+    await api.getMe();
+    expect(fetchMock.mock.calls[0]![1].headers.Authorization).toBe('Bearer tok');
+  });
+  it('sans session : pas d’en-tête Authorization', async () => {
+    const { api, fetchMock } = make(json(200, { id: 'x' }), null);
+    await api.getEvent('abc');
+    expect(fetchMock.mock.calls[0]![1].headers.Authorization).toBeUndefined();
+  });
+  it('T222 : 404 → ApiError avec statut et code', async () => {
+    const { api } = make(json(404, { error: { code: 'NOT_FOUND', message: 'Introuvable' } }));
+    await expect(api.getEvent('abc')).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' });
+  });
+  it('T214 : erreur réseau → ApiError NETWORK', async () => {
+    const api = createApiClient({ baseUrl: 'https://api.test', getToken: async () => null, fetch: vi.fn().mockRejectedValue(new TypeError('x')) });
+    await expect(api.searchEvents({ q: '', country: '', from: '', to: '', cadence: '', page: 1 })).rejects.toMatchObject({ code: 'NETWORK' });
+  });
+  it('réponse non JSON (500 HTML) → ApiError générique', async () => {
+    const { api } = make(new Response('<html>', { status: 500 }));
+    const err = await api.getMe().catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(500);
+  });
+  it('T241 : patchMe envoie un PATCH JSON', async () => {
+    const { api, fetchMock } = make(json(200, { id: 'x' }));
+    await api.patchMe({ theme: null });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe('https://api.test/me');
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body)).toEqual({ theme: null });
+    expect(init.headers['Content-Type']).toBe('application/json');
+  });
+  it('T252 : liste admin avec filtres', async () => {
+    const { api, fetchMock } = make(json(200, { items: [], page: 1, pageSize: 20, total: 0 }));
+    await api.adminListUsers({ q: 'al', role: 'user', status: '', page: 1 });
+    const url = new URL(fetchMock.mock.calls[0]![0]);
+    expect(url.pathname).toBe('/admin/users');
+    expect(url.searchParams.get('role')).toBe('user');
+    expect(url.searchParams.has('status')).toBe(false);
+  });
+  it('T253–T256 : patch et suppression admin (204)', async () => {
+    const { api, fetchMock } = make(json(204, null));
+    await api.adminDeleteUser('11111111-1111-1111-1111-111111111111');
+    expect(fetchMock.mock.calls[0]![1].method).toBe('DELETE');
+    const r = make(json(200, { id: 'u' }));
+    await r.api.adminPatchUser('u', { status: 'suspended' });
+    expect(JSON.parse(r.fetchMock.mock.calls[0]![1].body)).toEqual({ status: 'suspended' });
+  });
+});

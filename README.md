@@ -40,3 +40,25 @@ Le rôle n'est jamais modifiable par l'API pour soi-même : toute promotion ult�
 
 ### Avertissements du contrôle de sécurité Supabase (acceptés)
 `admin_list_users`, `admin_set_user`, `admin_delete_user`, `is_admin` et `is_active` sont appelables par les utilisateurs connectés. C'est voulu : les trois fonctions admin revérifient le rôle admin à chaque appel, et les deux autres ne renvoient qu'un booléen sur l'utilisateur appelant.
+
+
+## Étape 2b : site web (`apps/web`)
+SvelteKit sur Cloudflare Workers. Deux thèmes (Club, Chaleureux), une seule mise en page. Spécification : `docs/specs/E2b-spec.md`, tests : `docs/tests/E2b-cahier-de-tests.md`.
+
+```bash
+cd apps/web && npm ci
+cp .env.example .env     # puis adapter PUBLIC_API_URL
+npm run dev              # http://localhost:5173
+npm test                 # 89 tests
+npm run typecheck && npm run build
+```
+
+### Déploiement Cloudflare (second Worker : `tournoyons-web`)
+1. Workers & Pages > Créer > Importer le dépôt GitHub `opleynet/Tournoyons`.
+2. Répertoire racine : `apps/web` · commande de build : `npm ci && npm run typecheck && npm test && npm run build` · commande de déploiement : `npx wrangler deploy`.
+3. Variables **de build et d'exécution** (Production) : `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_API_URL` (adresse du Worker `tournoyons-api`). La CSP est calculée au build, donc les variables de build sont indispensables.
+4. Sur le Worker **API** : ajouter la variable `ALLOWED_ORIGINS` = adresse du site (ex. `https://tournoyons-web.<compte>.workers.dev`), séparées par des virgules si plusieurs (ajouter `http://localhost:5173` pour le développement).
+5. Supabase > Authentication > URL Configuration : `Site URL` = adresse du site ; `Redirect URLs` : `https://<site>/auth/callback` et `http://localhost:5173/auth/callback`.
+
+### Contrôles navigateur locaux
+`apps/web/e2e/` : `fausse-api.py` (API factice sur le port 8788), `parcours.py` et `captures.py` (Playwright Python avec Chrome). Lancer le site compilé avec `vite preview`.

@@ -1,0 +1,17 @@
+/* Deux thèmes, une seule mise en page : seules ces variables changent. */
+:root, :root[data-theme='club'] {
+  --bg: #14171a; --surface: #1d2126; --field: #14171a; --border: #2c3238; --field-border: #3a424a;
+  --text: #edeae3; --muted: #a9b0b7; --accent: #c9a24b; --accent-text: #e0bd6a; --on-accent: #14171a;
+  --hero: #1d2126; --danger: #ff8a80;
+  --font-display: 'Fraunces Variable', Georgia, serif; --font-body: 'Inter Variable', system-ui, sans-serif; --display-weight: 600;
+  --radius: 6px; --radius-big: 8px; --radius-btn: 6px; --radius-hero: 6px; --radius-bar: 6px;
+  color-scheme: dark;
+}
+:root[data-theme='chaleureux'] {
+  --bg: #fff8ef; --surface: #ffffff; --field: #ffffff; --border: #ebd9c4; --field-border: #ebd9c4;
+  --text: #2b2118; --muted: #6b5a49; --accent: #c2410c; --accent-text: #9a3412; --on-accent: #ffffff;
+  --hero: #ffe9d5; --danger: #b42318;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif; --font-body: 'DM Sans Variable', system-ui, sans-serif; --display-weight: 700;
+  --radius: 12px; --radius-big: 20px; --radius-btn: 999px; --radius-hero: 32px; --radius-bar: 28px;
+  color-scheme: light;
+}

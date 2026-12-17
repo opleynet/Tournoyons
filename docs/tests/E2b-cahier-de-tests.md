@@ -98,3 +98,20 @@
 | M12 | Changer de thème dans le profil, se connecter sur un autre appareil | le thème suit le compte |
 | M13 | Admin : suspendre un compte de test, tenter de s'y connecter | connexion refusée |
 | M14 | Installer le site sur l'écran d'accueil | icône et ouverture en plein écran |
+
+## Tests ajoutés à l'API (CORS)
+| ID | Scénario | Résultat attendu | Type |
+|---|---|---|---|
+| T140 | Préflight d'une origine autorisée | 204, origine renvoyée, méthodes et `Authorization` permis | A |
+| T141 | Requête d'une origine autorisée | origine renvoyée, `Vary: Origin` | A |
+| T142 | Origine non autorisée | aucun en-tête CORS | A |
+| T143 | Aucune liste configurée | CORS fermé | A |
+| T144 | Toute réponse | jamais `*`, jamais `Allow-Credentials` | A |
+| T145 | Liste avec espaces, vides ou `*` | entrées invalides ignorées | A |
+
+## Résultats d'exécution (étape 2b)
+- **Site** : 89 tests automatisés au vert (`npm test` dans `apps/web`), `svelte-check` sans erreur ni avertissement, build Cloudflare réussi.
+- **API** : 85 tests au vert (79 existants + T140–T145), `tsc` sans erreur.
+- **Parcours dans Chrome** (scripts `apps/web/e2e/`, site compilé + fausse API locale) : T205, T206, T218, T233, T261 (en-têtes), T265, T266, T267 contrôlés et conformes ; page 404 du site conforme.
+- **Pas encore automatisés sous Playwright** (contrôlés à la main ou en attente) : T247 (profil connecté), T269 (hors ligne). Ils exigent une vraie session Supabase : à rejouer avec M11 et M12.
+- **Manuels M10–M14** : à faire après déploiement sur Cloudflare.
