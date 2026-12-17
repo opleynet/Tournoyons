@@ -1,18 +1,44 @@
 import { createMiddleware } from 'hono/factory';
-import { jwtVerify } from 'jose';
+import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
 import { AppError } from '../errors';
 import type { TokenVerifier } from '../types';
 
 export type AppEnv = { Variables: { userId?: string } };
 
-/** Vérifie un JWT Supabase (HS256). Pour les projets à clés asymétriques : remplacer par createRemoteJWKSet. */
-export function createJwtVerifier(secret: string): TokenVerifier {
-  const key = new TextEncoder().encode(secret);
+/** Émetteur et URL des clés publiques (JWKS) d'un projet Supabase. */
+export function supabaseAuthUrls(projectUrl: string) {
+  const base = projectUrl.replace(/\/+$/, '');
+  return { issuer: `${base}/auth/v1`, jwksUrl: `${base}/auth/v1/.well-known/jwks.json` };
+}
+
+/**
+ * Vérifie un JWT Supabase signé en ES256 (clés asymétriques).
+ * Seul ES256 est accepté : un jeton HS256 est refusé (anti « confusion d'algorithme »).
+ */
+export function createJwtVerifier(getKey: JWTVerifyGetKey, issuer: string): TokenVerifier {
   return async (token) => {
-    const { payload } = await jwtVerify(token, key, { algorithms: ['HS256'], audience: 'authenticated' });
+    const { payload } = await jwtVerify(token, getKey, {
+      algorithms: ['ES256'],
+      audience: 'authenticated',
+      issuer,
+    });
     if (!payload.sub) throw new Error('sub manquant');
     return { userId: payload.sub };
   };
+}
+
+// Le jeu de clés distant est gardé en mémoire de l'isolat Worker entre les requêtes.
+const keySets = new Map<string, JWTVerifyGetKey>();
+
+/** Vérificateur de production : clés publiques récupérées depuis le projet Supabase. */
+export function createSupabaseVerifier(projectUrl: string): TokenVerifier {
+  const { issuer, jwksUrl } = supabaseAuthUrls(projectUrl);
+  let getKey = keySets.get(jwksUrl);
+  if (!getKey) {
+    getKey = createRemoteJWKSet(new URL(jwksUrl));
+    keySets.set(jwksUrl, getKey);
+  }
+  return createJwtVerifier(getKey, issuer);
 }
 
 const bearer = (h: string | undefined) => h?.match(/^Bearer (.+)$/)?.[1];

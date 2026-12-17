@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createJwtVerifier } from '../src/middlewares/auth';
-import { SECRET, USER_A, json, makeApp, token } from './helpers';
+import { createJwtVerifier, supabaseAuthUrls } from '../src/middlewares/auth';
+import { ISSUER, USER_A, jwks, json, makeApp, token } from './helpers';
 
-const verify = createJwtVerifier(SECRET);
+const verify = createJwtVerifier(jwks, ISSUER);
 
-describe('Vérification du jeton', () => {
+describe('Vérification du jeton (ES256 / JWKS)', () => {
   it('[T10] accepte un jeton valide', async () => {
     expect(await verify(await token())).toEqual({ userId: USER_A });
   });
@@ -12,12 +12,23 @@ describe('Vérification du jeton', () => {
     const t = await token(USER_A, { exp: Math.floor(Date.now() / 1000) - 60 });
     await expect(verify(t)).rejects.toThrow();
   });
-  it('[T12] rejette une mauvaise signature', async () => {
-    const t = await token(USER_A, { secret: 'another-secret-of-at-least-32-chars!!!' });
-    await expect(verify(t)).rejects.toThrow();
+  it('[T12] rejette une signature par une autre clé', async () => {
+    await expect(verify(await token(USER_A, { signWith: 'other' }))).rejects.toThrow();
   });
   it('[T13] rejette une mauvaise audience', async () => {
     await expect(verify(await token(USER_A, { aud: 'anon' }))).rejects.toThrow();
+  });
+  it('[T16] rejette un jeton HS256 (confusion d’algorithme)', async () => {
+    await expect(verify(await token(USER_A, { signWith: 'hs256' }))).rejects.toThrow();
+  });
+  it('[T17] rejette un mauvais émetteur', async () => {
+    await expect(verify(await token(USER_A, { iss: 'https://evil.example/auth/v1' }))).rejects.toThrow();
+  });
+  it('[T18] déduit émetteur et URL JWKS de l’URL du projet', () => {
+    expect(supabaseAuthUrls('https://abc.supabase.co/')).toEqual({
+      issuer: 'https://abc.supabase.co/auth/v1',
+      jwksUrl: 'https://abc.supabase.co/auth/v1/.well-known/jwks.json',
+    });
   });
 });
 

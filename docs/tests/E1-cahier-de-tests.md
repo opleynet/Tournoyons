@@ -9,8 +9,11 @@ Chaque test automatisé porte son identifiant (`[T..]`) dans son titre. Statut :
 | T04 | S03 | Le repository lève une erreur | 500 `INTERNAL_ERROR`, aucun détail interne | A |
 | T10 | S01 | Jeton valide | identifiant utilisateur extrait | A |
 | T11 | S01 | Jeton expiré | rejeté | A |
-| T12 | S01 | Mauvaise signature | rejeté | A |
+| T12 | S01 | Signature par une autre clé | rejeté | A |
 | T13 | S01 | Mauvaise audience | rejeté | A |
+| T16 | S01 | Jeton HS256 (confusion d'algorithme) | rejeté | A |
+| T17 | S01 | Mauvais émetteur | rejeté | A |
+| T18 | S01 | URL du projet | émetteur et URL JWKS corrects | A |
 | T14 | S01 | POST sans en-tête | 401 | A |
 | T15 | S01 | En-tête mal formé / jeton invalide | 401 | A |
 | T20 | F02 | Recherche | uniquement les événements publiés | A |

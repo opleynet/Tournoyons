@@ -32,7 +32,7 @@ Visiteur (anonyme) · Utilisateur connecté (JWT Supabase) · Système.
 - **E1-F04** `POST /events` (authentification requise) : crée un événement `pending`, renvoie 201. Les champs `status`, `created_by`, `id` envoyés par le client sont ignorés.
 
 ## 6. Exigences de sécurité
-- **E1-S01** Jeton `Authorization: Bearer` vérifié (signature HS256, expiration, audience `authenticated`). Échec → 401 `UNAUTHORIZED`.
+- **E1-S01** Jeton `Authorization: Bearer` vérifié : signature **ES256** contrôlée avec les clés publiques du projet (JWKS Supabase), expiration, audience `authenticated`, émetteur `<URL projet>/auth/v1`. Tout autre algorithme (dont HS256) est refusé. Aucun secret JWT n'est stocké côté Worker. Échec → 401 `UNAUTHORIZED`.
 - **E1-S02** En-têtes de sécurité sur toutes les réponses (`X-Content-Type-Options: nosniff`, HSTS, etc.).
 - **E1-S03** Format d'erreur unique `{error:{code,message,details?}}`. Une erreur inattendue renvoie 500 générique, sans détail interne.
 - **E1-S04** Toute entrée texte est validée (Zod) puis assainie (balises HTML supprimées).

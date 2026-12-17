@@ -1,13 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 import { createApp } from './app';
-import { createJwtVerifier } from './middlewares/auth';
+import { createSupabaseVerifier } from './middlewares/auth';
 import { SupabaseEventRepository } from './repositories/supabaseEventRepository';
 import { EventService } from './services/eventService';
 
 interface Env {
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
-  SUPABASE_JWT_SECRET: string;
 }
 
 export default {
@@ -19,7 +18,7 @@ export default {
     });
     const app = createApp({
       eventService: new EventService(new SupabaseEventRepository(db)),
-      verifyToken: createJwtVerifier(env.SUPABASE_JWT_SECRET),
+      verifyToken: createSupabaseVerifier(env.SUPABASE_URL),
     });
     return app.fetch(req);
   },

@@ -10,7 +10,7 @@ Covoiturage, logement partagé, forum et matériel d'occasion autour des événe
 ## Étape 1 (livrée)
 ```bash
 cd apps/api && npm install
-npm test            # 37 tests unitaires/API
+npm test            # 40 tests unitaires/API
 npm run typecheck
 supabase test db    # T60–T63 (RLS), nécessite `supabase start`
 ```

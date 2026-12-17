@@ -5,4 +5,4 @@ compatibility_date = "2026-12-01"
 # Secrets (jamais dans ce fichier) :
 #   wrangler secret put SUPABASE_URL
 #   wrangler secret put SUPABASE_ANON_KEY
-#   wrangler secret put SUPABASE_JWT_SECRET
+# Les jetons (ES256) sont vérifiés avec les clés publiques du projet : aucun secret JWT à configurer.
