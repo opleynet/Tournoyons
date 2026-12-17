@@ -47,3 +47,11 @@ Chaque test automatisé porte son identifiant (`[T..]`) dans son titre. Statut :
 | T61 | S05 | Insertion avec `status='published'` | refusée | I |
 | T62 | S05 | Insertion avec `created_by` d'un autre | refusée | I |
 | T63 | S05 | Modification d'un événement par un non-créateur | refusée | I |
+
+## Ajout : configuration du Worker
+| ID | Exigence | Scénario | Résultat attendu | Statut |
+|---|---|---|---|---|
+| T70 | S03 | `/health` sans configuration | 200 `{status:"ok"}` | A |
+| T71 | S03 | Secrets Supabase absents | 500 `CONFIG_ERROR`, aucun détail interne | A |
+| T72 | S03 | `SUPABASE_URL` non https | 500 `CONFIG_ERROR` | A |
+| T73 | F01 | Configuration valide, route inconnue | 404 JSON uniforme | A |
