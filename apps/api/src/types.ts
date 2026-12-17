@@ -94,4 +94,6 @@ export interface ProfileRepository {
   adminList(p: AdminListParams): Promise<{ items: AdminUser[]; total: number }>;
   adminSetUser(id: string, patch: { role?: Role; status?: AccountStatus }): Promise<Profile | null>;
   adminDelete(id: string): Promise<boolean>;
+  /** Supprime le compte de connexion de l'appelant (profil et données liées en cascade). */
+  deleteOwn(id: string): Promise<'deleted' | 'not_found' | 'last_admin'>;
 }

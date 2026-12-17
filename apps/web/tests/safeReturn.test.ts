@@ -20,3 +20,18 @@ describe('safeReturnPath (T234–T235)', () => {
     expect(safeReturnPath('/tournois?q=paris&page=2')).toBe('/tournois?q=paris&page=2');
   });
 });
+
+describe('safeReturnPath avec chemin par défaut (T420–T422)', () => {
+  it('T420 : absent → chemin par défaut', () => {
+    expect(safeReturnPath(null, '/profil')).toBe('/profil');
+    expect(safeReturnPath('', '/profil')).toBe('/profil');
+  });
+  it('T421 : externe ou dangereux → chemin par défaut', () => {
+    expect(safeReturnPath('https://evil.example', '/profil')).toBe('/profil');
+    expect(safeReturnPath('//evil.example', '/profil')).toBe('/profil');
+    expect(safeReturnPath('/connexion', '/profil')).toBe('/profil');
+  });
+  it('T422 : chemin interne valide conservé', () => {
+    expect(safeReturnPath('/tournois', '/profil')).toBe('/tournois');
+  });
+});

@@ -15,11 +15,11 @@
     }
     const { data } = await supabase.auth.getSession();
     if (!data.session) { failed = true; return; }
-    await goto(safeReturnPath(page.url.searchParams.get('retour')), { replaceState: true });
+    await goto(safeReturnPath(page.url.searchParams.get('retour'), '/profil'), { replaceState: true });
   });
 </script>
 {#if failed}
-  <p class="error" role="alert">La connexion a échoué ou le lien a expiré.</p><a class="btn" href="/connexion">Réessayer</a>
+  <p class="error" role="alert">La connexion a échoué ou le lien a expiré. Si vous avez demandé un lien par e-mail, ouvrez-le dans le même navigateur que celui où vous l’avez demandé.</p><a class="btn" href="/connexion">Réessayer</a>
 {:else}
   <p role="status">Connexion en cours…</p>
 {/if}

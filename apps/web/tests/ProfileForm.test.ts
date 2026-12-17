@@ -61,4 +61,12 @@ describe('ProfileForm', () => {
     expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled();
     expect(screen.getByLabelText('Pseudo')).toBeDisabled();
   });
+  it('T433 : pseudo provisoire → message d’accueil', () => {
+    render(ProfileForm, { profile: profile({ username: 'user_0a1b2c3d4e5f' }), onsave: vi.fn(), onpreview: vi.fn() });
+    expect(screen.getByRole('note')).toHaveTextContent('Bienvenue');
+  });
+  it('T434 : pseudo choisi → pas de message d’accueil', () => {
+    render(ProfileForm, { profile: profile(), onsave: vi.fn(), onpreview: vi.fn() });
+    expect(screen.queryByRole('note')).toBeNull();
+  });
 });

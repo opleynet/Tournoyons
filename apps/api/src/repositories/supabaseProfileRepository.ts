@@ -63,4 +63,13 @@ export class SupabaseProfileRepository implements ProfileRepository {
     }
     return true;
   }
+
+  async deleteOwn(_id: string) {
+    // La fonction SQL agit sur auth.uid() (le jeton de l'appelant), jamais sur un identifiant fourni.
+    const { error } = await this.db.rpc('delete_own_account');
+    if (!error) return 'deleted' as const;
+    if (error.code === 'P0002') return 'not_found' as const;
+    if (error.code === 'TN001') return 'last_admin' as const;
+    throw error;
+  }
 }

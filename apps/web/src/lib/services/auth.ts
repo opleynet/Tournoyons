@@ -16,6 +16,10 @@ export function createAuthService(supabase: Pick<SupabaseClient, 'auth'>, origin
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     },
+    /** Après suppression du compte : la session serveur n'existe plus, on n'efface que la session locale. */
+    async forgetSession() {
+      await supabase.auth.signOut({ scope: 'local' }); // l'erreur éventuelle est sans importance ici
+    },
     async getToken(): Promise<string | null> {
       const { data } = await supabase.auth.getSession();
       return data.session?.access_token ?? null;

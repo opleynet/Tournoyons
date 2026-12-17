@@ -55,4 +55,15 @@ export class InMemoryProfileRepository implements ProfileRepository {
     this.rows.splice(i, 1);
     return true;
   }
+
+  async deleteOwn(id: string) {
+    const i = this.rows.findIndex((p) => p.id === id);
+    if (i < 0) return 'not_found' as const;
+    const me = this.rows[i]!;
+    if (me.role === 'admin' && !this.rows.some((p) => p.id !== id && p.role === 'admin' && p.status === 'active')) {
+      return 'last_admin' as const;
+    }
+    this.rows.splice(i, 1);
+    return 'deleted' as const;
+  }
 }

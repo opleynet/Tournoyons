@@ -47,4 +47,14 @@ describe('service d’authentification', () => {
     const { svc } = fake();
     expect(await svc.getToken()).toBe('jwt-123');
   });
+  it('T424 : oublier la session efface seulement la session locale', async () => {
+    const { auth, svc } = fake();
+    await svc.forgetSession();
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+  it('T424 : oublier la session ne lève pas d’erreur même si Supabase en renvoie une', async () => {
+    const { auth, svc } = fake();
+    auth.signOut.mockResolvedValue({ error: new Error('user not found') });
+    await expect(svc.forgetSession()).resolves.toBeUndefined();
+  });
 });

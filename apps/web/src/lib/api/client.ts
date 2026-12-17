@@ -53,6 +53,7 @@ export function createApiClient(d: ApiDeps) {
     getEvent: (id: string) => call<EventItem>('GET', `/events/${encodeURIComponent(id)}`),
     getMe: () => call<Profile>('GET', '/me'),
     patchMe: (p: ProfilePatch) => call<Profile>('PATCH', '/me', { body: p }),
+    deleteMe: () => call<void>('DELETE', '/me'),
     adminListUsers: (f: AdminFilters) =>
       call<Page<AdminUser>>('GET', '/admin/users', { query: { q: f.q, role: f.role, status: f.status, page: f.page } }),
     adminPatchUser: (id: string, p: { role?: Role; status?: AccountStatus }) =>

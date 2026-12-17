@@ -80,3 +80,11 @@ export async function signOut() {
   app.signedIn = false;
   app.profile = null;
 }
+
+/** Après suppression du compte : on oublie la session locale et le profil, sans appel réseau fragile. */
+export async function afterAccountDeleted() {
+  await getAuth().forgetSession();
+  app.signedIn = false;
+  app.profile = null;
+  previewTheme(null);
+}

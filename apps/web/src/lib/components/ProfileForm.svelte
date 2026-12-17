@@ -55,6 +55,10 @@
   }
 </script>
 
+{#if /^user_[0-9a-f]{12}$/.test(profile.username)}
+  <p class="welcome" role="note">Bienvenue sur Tournoyons ! Votre compte est créé. Choisissez votre pseudo et l’apparence du site, puis enregistrez.</p>
+{/if}
+
 {#if suspended}<p class="error banner" role="alert">Votre compte est suspendu : vous ne pouvez plus modifier votre profil.</p>{/if}
 
 <form onsubmit={submit} aria-label="Mon profil" novalidate>
@@ -90,5 +94,6 @@
   .opt input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; }
   .opt span { display: flex; flex-direction: column; }
   small { color: var(--muted); font-size: 14px; }
+  .welcome { padding: 12px 16px; background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius); margin: 0 0 16px; max-width: 480px; }
   .banner { padding: 12px 16px; border: 1px solid var(--danger); border-radius: var(--radius); margin-bottom: 16px; }
 </style>

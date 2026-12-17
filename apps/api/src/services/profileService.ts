@@ -43,6 +43,15 @@ export class ProfileService {
     return toPublic(p);
   }
 
+  /** Droit à l'effacement : un compte suspendu peut se supprimer ; le dernier admin actif, non. */
+  async deleteMe(userId: string) {
+    const result = await this.repo.deleteOwn(userId);
+    if (result === 'not_found') throw new AppError(404, 'PROFILE_NOT_FOUND', 'Profil introuvable');
+    if (result === 'last_admin') {
+      throw new AppError(409, 'LAST_ADMIN', 'Vous êtes le dernier administrateur : désignez-en un autre avant de supprimer votre compte');
+    }
+  }
+
   async adminList(params: AdminListParams) {
     const { items, total } = await this.repo.adminList(params);
     return { items, page: params.page, pageSize: params.pageSize, total };

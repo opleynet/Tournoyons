@@ -54,6 +54,19 @@ describe('client API', () => {
     expect(JSON.parse(init.body)).toEqual({ theme: null });
     expect(init.headers['Content-Type']).toBe('application/json');
   });
+  it('T423 : deleteMe envoie DELETE /me avec le jeton et accepte le 204', async () => {
+    const { api, fetchMock } = make(json(204, null));
+    await expect(api.deleteMe()).resolves.toBeUndefined();
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe('https://api.test/me');
+    expect(init.method).toBe('DELETE');
+    expect(init.headers.Authorization).toBe('Bearer tok');
+    expect(init.body).toBeUndefined();
+  });
+  it('T423 : deleteMe 409 → ApiError LAST_ADMIN', async () => {
+    const { api } = make(json(409, { error: { code: 'LAST_ADMIN', message: 'dernier' } }));
+    await expect(api.deleteMe()).rejects.toMatchObject({ status: 409, code: 'LAST_ADMIN' });
+  });
   it('T320 : getStats appelle /stats', async () => {
     const { api, fetchMock } = make(json(200, { sports: [], totals: {}, generatedAt: 'x' }));
     await api.getStats();

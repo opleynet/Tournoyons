@@ -17,5 +17,10 @@ export function meController(profiles: ProfileService, verify: TokenVerifier) {
     return c.json(await profiles.updateMe(c.get('userId')!, patch));
   });
 
+  r.delete('/', async (c) => {
+    await profiles.deleteMe(c.get('userId')!);
+    return c.body(null, 204);
+  });
+
   return r;
 }

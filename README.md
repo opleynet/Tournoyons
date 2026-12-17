@@ -49,7 +49,7 @@ SvelteKit sur Cloudflare Workers. Deux thèmes (Club, Chaleureux), une seule mis
 cd apps/web && npm ci
 cp .env.example .env     # puis adapter PUBLIC_API_URL
 npm run dev              # http://localhost:5173
-npm test                 # 103 tests
+npm test                 # 120 tests
 npm run typecheck && npm run build
 ```
 
@@ -65,3 +65,8 @@ npm run typecheck && npm run build
 
 ### Page d'accueil et statistiques
 `/` affiche, par sport, le nombre de tournois, covoiturages, logements, sujets de forum et annonces du marché. Seuls les tournois existent pour l'instant ; les autres modules affichent « Bientôt » (valeur `null` dans `GET /stats`). Spécification : `docs/specs/E2b-accueil-spec.md`. Migration `0006_event_counts.sql` (fonction `published_event_counts`, `security invoker`) à appliquer avant de déployer l'API.
+
+### Compte : inscription, profil, suppression
+Google et lien magique créent le compte à la première connexion ; on arrive ensuite sur `/profil`. `DELETE /me` supprime le compte, la connexion (`auth.users`), le profil, les sessions et les tournois proposés. Le dernier administrateur actif ne peut pas se supprimer (409 `LAST_ADMIN`). Spécification : `docs/specs/E2b-compte-spec.md`. Migrations `0007` et `0008` (fonction `delete_own_account`, `security definer`, exécutable par `authenticated` uniquement) à appliquer avant de déployer l'API.
+
+Réglages Supabase nécessaires pour la connexion réelle : Authentication > Providers > Google activé ; Authentication > URL Configuration : `Site URL` = adresse du site et `Redirect URLs` contenant `https://<site>/auth/callback` (et `http://localhost:5173/auth/callback`). Le service d'e-mails par défaut de Supabase est limité à quelques messages par heure : prévoir un SMTP personnalisé avant l'ouverture au public.
