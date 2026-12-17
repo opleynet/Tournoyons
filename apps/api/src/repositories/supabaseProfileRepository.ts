@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { AppError } from '../errors';
 import type { AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository } from '../types';
 
-const COLS = 'id,username,display_name,city,avatar_url,role,status,created_at';
+const COLS = 'id,username,display_name,city,avatar_url,theme,role,status,created_at';
 
 /**
  * Le client doit porter le JWT de l'utilisateur : la RLS s'applique au profil propre,

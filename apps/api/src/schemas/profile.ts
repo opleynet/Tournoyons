@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ROLES, STATUSES } from '../types';
+import { ROLES, STATUSES, THEMES } from '../types';
 import { cleanText } from './event';
 
 const username = z
@@ -13,6 +13,7 @@ export const updateProfileSchema = z
     username: username.optional(),
     display_name: cleanText(1, 50).optional(),
     city: cleanText(1, 100).optional(),
+    theme: z.enum(THEMES).nullable().optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     message: 'Aucun champ modifiable fourni',

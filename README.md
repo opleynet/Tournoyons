@@ -10,7 +10,7 @@ Covoiturage, logement partagé, forum et matériel d'occasion autour des événe
 ## Étape 1 (livrée)
 ```bash
 cd apps/api && npm install
-npm test            # 74 tests unitaires/API
+npm test            # 79 tests unitaires/API
 npm run typecheck
 supabase test db    # T60–T63 (RLS), nécessite `supabase start`
 ```
@@ -22,7 +22,7 @@ Tests d'intégration en base : `supabase/tests/E2a_integration.sql` (annulés à
 ### Routes
 | Route | Accès |
 |---|---|
-| `GET /me`, `PATCH /me` | utilisateur connecté et actif |
+| `GET /me`, `PATCH /me` (pseudo, nom, ville, **thème** `club` / `chaleureux` / `null`) | utilisateur connecté et actif |
 | `GET /admin/users`, `PATCH /admin/users/:id`, `DELETE /admin/users/:id` | admin uniquement |
 
 ### Configurer la connexion Google / Facebook / e-mail

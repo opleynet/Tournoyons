@@ -50,6 +50,7 @@ export function prof(o: Partial<ProfileRow> = {}): ProfileRow {
     display_name: null,
     city: null,
     avatar_url: null,
+    theme: null,
     role: 'user',
     status: 'active',
     created_at: '2026-12-01T10:00:00.000Z',

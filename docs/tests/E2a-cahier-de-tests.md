@@ -15,6 +15,11 @@
 | T88 | F02 | Nom contenant du HTML | balises supprimées | A |
 | T89 | S03 | PATCH /me, compte suspendu | 403 `ACCOUNT_SUSPENDED` | A |
 | T90 | S03 | POST /events, compte suspendu | 403 `ACCOUNT_SUSPENDED` | A |
+| T130 | F06 | GET /me sans choix de thème | `theme: null` | A |
+| T131 | F02 | PATCH /me `theme: "chaleureux"` | 200, thème enregistré et relu par GET /me | A |
+| T132 | F02 | PATCH /me `theme: "rose"` | 400 | A |
+| T133 | F02 | PATCH /me `theme: null` | 200, retour au thème par défaut | A |
+| T134 | F02 | PATCH /me avec le seul champ `theme` | 200 (pas un corps vide) | A |
 
 ## Administration (API)
 | ID | Exigence | Scénario | Résultat attendu | Statut |
@@ -56,6 +61,8 @@
 | T121 | S05 | `admin_list_users` par un admin | e-mails visibles | I |
 | T122 | S03 | Suspendu modifie son profil | 0 ligne modifiée | I |
 | T123 | S03 | Réactivation | statut `active`, `banned_until` vidé | I |
+| T124 | F02 | Utilisateur choisit son thème | accepté (droit de colonne) | I |
+| T125 | F02 | Thème inconnu en base | refusé (contrainte) | I |
 
 ## Connexion (manuels, après configuration des fournisseurs)
 | ID | Scénario | Résultat attendu |

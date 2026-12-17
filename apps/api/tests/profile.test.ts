@@ -22,6 +22,36 @@ describe('GET /me', () => {
   });
 });
 
+describe('Thème du profil', () => {
+  it('[T130] GET /me : theme null par défaut', async () => {
+    const { app } = makeApp();
+    const body = await (await call(app, 'GET', '/me', USER_A)).json();
+    expect(body.theme).toBeNull();
+  });
+  it('[T131] PATCH /me enregistre le thème et GET /me le relit', async () => {
+    const { app } = makeApp();
+    const res = await call(app, 'PATCH', '/me', USER_A, { theme: 'chaleureux' });
+    expect(res.status).toBe(200);
+    expect((await res.json()).theme).toBe('chaleureux');
+    expect((await (await call(app, 'GET', '/me', USER_A)).json()).theme).toBe('chaleureux');
+  });
+  it('[T132] thème inconnu : 400', async () => {
+    const { app } = makeApp();
+    expect((await call(app, 'PATCH', '/me', USER_A, { theme: 'rose' })).status).toBe(400);
+  });
+  it('[T133] theme null : retour au thème par défaut', async () => {
+    const { app } = makeApp();
+    await call(app, 'PATCH', '/me', USER_A, { theme: 'club' });
+    const res = await call(app, 'PATCH', '/me', USER_A, { theme: null });
+    expect(res.status).toBe(200);
+    expect((await res.json()).theme).toBeNull();
+  });
+  it('[T134] le champ theme seul n’est pas un corps vide', async () => {
+    const { app } = makeApp();
+    expect((await call(app, 'PATCH', '/me', USER_A, { theme: 'club' })).status).toBe(200);
+  });
+});
+
 describe('PATCH /me', () => {
   it('[T83] met à jour nom, ville et pseudo (en minuscules)', async () => {
     const { app } = makeApp();

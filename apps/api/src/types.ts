@@ -44,8 +44,10 @@ export type TokenVerifier = (token: string) => Promise<{ userId: string }>;
 
 export const ROLES = ['user', 'moderator', 'admin'] as const;
 export const STATUSES = ['active', 'suspended'] as const;
+export const THEMES = ['club', 'chaleureux'] as const;
 export type Role = (typeof ROLES)[number];
 export type AccountStatus = (typeof STATUSES)[number];
+export type Theme = (typeof THEMES)[number];
 
 export interface Profile {
   id: string;
@@ -53,6 +55,8 @@ export interface Profile {
   display_name: string | null;
   city: string | null;
   avatar_url: string | null;
+  /** null = thème par défaut du site. */
+  theme: Theme | null;
   role: Role;
   status: AccountStatus;
   created_at: string;
@@ -67,6 +71,7 @@ export interface ProfilePatch {
   username?: string;
   display_name?: string;
   city?: string;
+  theme?: Theme | null;
 }
 
 export interface AdminListParams {

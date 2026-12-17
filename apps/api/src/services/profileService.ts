@@ -8,6 +8,7 @@ const toPublic = (p: Profile): Profile => ({
   display_name: p.display_name,
   city: p.city,
   avatar_url: p.avatar_url,
+  theme: p.theme,
   role: p.role,
   status: p.status,
   created_at: p.created_at,
