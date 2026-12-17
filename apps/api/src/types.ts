@@ -40,6 +40,11 @@ export interface EventRepository {
   create(data: NewEvent): Promise<EventRecord>;
 }
 
+/** Compte des tournois publiés et non terminés, par sport (contrat du « Modèle »). */
+export interface StatsRepository {
+  countPublishedBySport(today: string): Promise<Partial<Record<Sport, number>>>;
+}
+
 export type TokenVerifier = (token: string) => Promise<{ userId: string }>;
 
 export const ROLES = ['user', 'moderator', 'admin'] as const;

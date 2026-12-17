@@ -49,7 +49,7 @@ SvelteKit sur Cloudflare Workers. Deux thèmes (Club, Chaleureux), une seule mis
 cd apps/web && npm ci
 cp .env.example .env     # puis adapter PUBLIC_API_URL
 npm run dev              # http://localhost:5173
-npm test                 # 89 tests
+npm test                 # 103 tests
 npm run typecheck && npm run build
 ```
 
@@ -62,3 +62,6 @@ npm run typecheck && npm run build
 
 ### Contrôles navigateur locaux
 `apps/web/e2e/` : `fausse-api.py` (API factice sur le port 8788), `parcours.py` et `captures.py` (Playwright Python avec Chrome). Lancer le site compilé avec `vite preview`.
+
+### Page d'accueil et statistiques
+`/` affiche, par sport, le nombre de tournois, covoiturages, logements, sujets de forum et annonces du marché. Seuls les tournois existent pour l'instant ; les autres modules affichent « Bientôt » (valeur `null` dans `GET /stats`). Spécification : `docs/specs/E2b-accueil-spec.md`. Migration `0006_event_counts.sql` (fonction `published_event_counts`, `security invoker`) à appliquer avant de déployer l'API.

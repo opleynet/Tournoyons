@@ -1,4 +1,4 @@
-import type { AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters } from '../types';
+import type { Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -49,6 +49,7 @@ export function createApiClient(d: ApiDeps) {
   return {
     searchEvents: (f: SearchFilters) =>
       call<Page<EventItem>>('GET', '/events/search', { query: { q: f.q, country: f.country, from: f.from, to: f.to, cadence: f.cadence, page: f.page } }),
+    getStats: () => call<Stats>('GET', '/stats'),
     getEvent: (id: string) => call<EventItem>('GET', `/events/${encodeURIComponent(id)}`),
     getMe: () => call<Profile>('GET', '/me'),
     patchMe: (p: ProfilePatch) => call<Profile>('PATCH', '/me', { body: p }),

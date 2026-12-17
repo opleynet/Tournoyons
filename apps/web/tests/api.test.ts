@@ -54,6 +54,11 @@ describe('client API', () => {
     expect(JSON.parse(init.body)).toEqual({ theme: null });
     expect(init.headers['Content-Type']).toBe('application/json');
   });
+  it('T320 : getStats appelle /stats', async () => {
+    const { api, fetchMock } = make(json(200, { sports: [], totals: {}, generatedAt: 'x' }));
+    await api.getStats();
+    expect(new URL(fetchMock.mock.calls[0]![0]).pathname).toBe('/stats');
+  });
   it('T252 : liste admin avec filtres', async () => {
     const { api, fetchMock } = make(json(200, { items: [], page: 1, pageSize: 20, total: 0 }));
     await api.adminListUsers({ q: 'al', role: 'user', status: '', page: 1 });

@@ -36,3 +36,17 @@ export interface ProfilePatch { username?: string; display_name?: string; city?:
 
 export interface SearchFilters { q: string; country: string; from: string; to: string; cadence: Cadence | ''; page: number }
 export interface AdminFilters { q: string; role: Role | ''; status: AccountStatus | ''; page: number }
+
+export interface SportStats {
+  sport: string;
+  tournaments: number;
+  carpools: number | null;
+  housing: number | null;
+  forum: number | null;
+  market: number | null;
+}
+export interface Stats {
+  sports: SportStats[];
+  totals: Omit<SportStats, 'sport'>;
+  generatedAt: string;
+}

@@ -19,8 +19,9 @@
 
 <a class="skip sr" href="#contenu">Aller au contenu</a>
 <header>
-  <a class="logo" href="/tournois">Tournoyons</a>
+  <a class="logo" href="/">Tournoyons</a>
   <nav aria-label="Navigation principale" class="main">
+    <a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>Accueil</a>
     <a href="/tournois" aria-current={here('/tournois') ? 'page' : undefined}>Tournois</a>
     {#each soon as s (s)}<span class="soon" title="Bientôt disponible">{s}</span>{/each}
     {#if app.profile?.role === 'admin'}<a href="/admin/utilisateurs" aria-current={here('/admin') ? 'page' : undefined}>Utilisateurs</a>{/if}
@@ -43,6 +44,7 @@
 </footer>
 
 <nav aria-label="Navigation" class="bottom">
+  <a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>Accueil</a>
   <a href="/tournois" aria-current={here('/tournois') ? 'page' : undefined}>Tournois</a>
   <span class="soon">Annonces</span>
   <span class="soon">Forum</span>
@@ -67,7 +69,7 @@
     .who { display: none; }
     .content { padding: 16px 16px 88px; }
     footer { padding: 16px 16px 88px; }
-    .bottom { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; inset: auto 0 0 0; background: var(--surface); border-top: 1px solid var(--border); }
+    .bottom { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; inset: auto 0 0 0; background: var(--surface); border-top: 1px solid var(--border); }
     .bottom a, .bottom .soon { display: flex; align-items: center; justify-content: center; min-height: 56px; font-size: 13px; color: var(--muted); text-decoration: none; }
     .bottom a[aria-current='page'] { color: var(--accent-text); font-weight: 700; border-top: 3px solid var(--accent); margin-top: -1px; }
   }

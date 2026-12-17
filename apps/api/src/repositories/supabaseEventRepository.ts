@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { EventRecord, EventRepository, NewEvent, SearchParams } from '../types';
+import type { EventRecord, EventRepository, NewEvent, SearchParams, Sport, StatsRepository } from '../types';
 
 /** Le client doit être créé avec le JWT de l'utilisateur : la RLS s'applique. */
-export class SupabaseEventRepository implements EventRepository {
+export class SupabaseEventRepository implements EventRepository, StatsRepository {
   constructor(private db: SupabaseClient) {}
 
   async search(p: SearchParams) {
@@ -37,5 +37,13 @@ export class SupabaseEventRepository implements EventRepository {
     const { data, error } = await this.db.from('events').insert(input).select().single();
     if (error) throw error;
     return data as EventRecord;
+  }
+
+  async countPublishedBySport(today: string) {
+    const { data, error } = await this.db.rpc('published_event_counts', { p_today: today });
+    if (error) throw error;
+    const out: Partial<Record<Sport, number>> = {};
+    for (const row of (data ?? []) as { sport: Sport; total: number | string }[]) out[row.sport] = Number(row.total);
+    return out;
   }
 }

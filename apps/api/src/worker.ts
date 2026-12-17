@@ -5,6 +5,7 @@ import { SupabaseEventRepository } from './repositories/supabaseEventRepository'
 import { SupabaseProfileRepository } from './repositories/supabaseProfileRepository';
 import { EventService } from './services/eventService';
 import { ProfileService } from './services/profileService';
+import { StatsService } from './services/statsService';
 
 export interface Env {
   SUPABASE_URL?: string;
@@ -45,6 +46,7 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
   const app = createApp({
     eventService: new EventService(new SupabaseEventRepository(db)),
     profileService: new ProfileService(new SupabaseProfileRepository(db)),
+    statsService: new StatsService(new SupabaseEventRepository(db)),
     verifyToken: createSupabaseVerifier(url),
     allowedOrigins: parseOrigins(env.ALLOWED_ORIGINS),
   });

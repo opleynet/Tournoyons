@@ -4,15 +4,18 @@ import { secureHeaders } from 'hono/secure-headers';
 import { adminController } from './controllers/adminController';
 import { eventController } from './controllers/eventController';
 import { meController } from './controllers/meController';
+import { statsController } from './controllers/statsController';
 import { AppError } from './errors';
 import { requireActive, type AppEnv } from './middlewares/auth';
 import type { EventService } from './services/eventService';
 import type { ProfileService } from './services/profileService';
+import type { StatsService } from './services/statsService';
 import type { TokenVerifier } from './types';
 
 export interface Deps {
   eventService: EventService;
   profileService: ProfileService;
+  statsService: StatsService;
   verifyToken: TokenVerifier;
   /** Origines de sites autorisées à appeler l'API depuis un navigateur (jamais de joker). */
   allowedOrigins?: string[];
@@ -20,7 +23,7 @@ export interface Deps {
 
 const err = (code: string, message: string, details?: unknown) => ({ error: { code, message, details } });
 
-export function createApp({ eventService, profileService, verifyToken, allowedOrigins = [] }: Deps) {
+export function createApp({ eventService, profileService, statsService, verifyToken, allowedOrigins = [] }: Deps) {
   const app = new Hono<AppEnv>();
 
   app.use('*', secureHeaders());
@@ -34,6 +37,7 @@ export function createApp({ eventService, profileService, verifyToken, allowedOr
     }),
   );
   app.get('/health', (c) => c.json({ status: 'ok' }));
+  app.route('/stats', statsController(statsService));
   app.route('/events', eventController(eventService, verifyToken, requireActive(profileService)));
   app.route('/me', meController(profileService, verifyToken));
   app.route('/admin/users', adminController(profileService, verifyToken));
