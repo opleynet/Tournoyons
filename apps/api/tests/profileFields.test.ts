@@ -60,6 +60,15 @@ describe('champs du profil : identité, numéros, ChessBar', () => {
   });
 });
 
+describe('envoi complet du formulaire du site', () => {
+  it('[T527] ville vide (null) avec nom et prénom : accepté et tout est enregistré', async () => {
+    const { app } = makeApp();
+    const res = await call(app, 'PATCH', '/me', USER_A, { first_name: 'Marie', last_name: 'Dupont', username: 'alice', city: null, theme: null });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ first_name: 'Marie', last_name: 'Dupont', city: null });
+  });
+});
+
 describe('POST /me/federation/refresh', () => {
   const setup = (fide: string | null, ffe: string | null = null, f = fed(), now = () => new Date('2026-12-20T13:00:30.000Z')) => {
     const repo = new InMemoryProfileRepository([...seedProfiles().filter((p) => p.id !== USER_A), prof({ id: USER_A, username: 'alice', fide_id: fide, ffe_licence: ffe })]);

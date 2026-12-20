@@ -14,8 +14,8 @@ const trimmed = (re: RegExp, msg: string, upper = false) =>
 export const updateProfileSchema = z
   .object({
     username: username.optional(),
-    display_name: cleanText(1, 50).optional(),
-    city: cleanText(1, 100).optional(),
+    display_name: cleanText(1, 50).nullable().optional(),
+    city: cleanText(1, 100).nullable().optional(),
     theme: z.enum(THEMES).nullable().optional(),
     first_name: cleanText(1, 60).nullable().optional(),
     last_name: cleanText(1, 60).nullable().optional(),

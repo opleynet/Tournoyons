@@ -17,3 +17,4 @@
 | M33 | — | **Manuel** : profil à 3 colonnes sur ordinateur, empilé sur téléphone | OK | N |
 
 Exécution locale : API 145+ tests, site 153 tests, `svelte-check` 0 erreur ; Chrome (API simulée) : 3 colonnes à 1280 px, empilement à 390 px, aucune cible tactile < 44 px sur téléphone, aucun débordement horizontal. Le test M30 reste à faire sur le site réel : la page FIDE n'est pas accessible depuis mon environnement.
+| T527 | 01 | PATCH /me avec `city: null` (formulaire complet) | 200, tout est enregistré (régression : tout échouait en 400) | O |

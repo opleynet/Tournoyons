@@ -80,8 +80,8 @@ export interface AdminUser extends Profile {
 
 export interface ProfilePatch {
   username?: string;
-  display_name?: string;
-  city?: string;
+  display_name?: string | null;
+  city?: string | null;
   theme?: Theme | null;
   /** null efface la valeur. */
   first_name?: string | null;
