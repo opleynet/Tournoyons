@@ -6,3 +6,9 @@ compatibility_date = "2026-12-01"
 #   wrangler secret put SUPABASE_URL
 #   wrangler secret put SUPABASE_ANON_KEY
 # Les jetons (ES256) sont vérifiés avec les clés publiques du projet : aucun secret JWT à configurer.
+
+# Variable publique (pas un secret) : sites autorisés à appeler l'API depuis un navigateur (CORS).
+# Elle vit ici pour survivre aux déploiements automatiques depuis GitHub, qui effacent les variables
+# créées à la main dans le tableau de bord. Plusieurs adresses : séparer par des virgules.
+[vars]
+ALLOWED_ORIGINS = "https://tournoyons-web.opleynet.workers.dev"

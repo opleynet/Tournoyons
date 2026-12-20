@@ -57,7 +57,7 @@ npm run typecheck && npm run build
 1. Workers & Pages > Créer > Importer le dépôt GitHub `opleynet/Tournoyons`.
 2. Répertoire racine : `apps/web` · commande de build : `npm ci && npm run typecheck && npm test && npm run build` · commande de déploiement : `npx wrangler deploy`.
 3. Variables **de build et d'exécution** (Production) : `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_API_URL` (adresse du Worker `tournoyons-api`). La CSP est calculée au build, donc les variables de build sont indispensables.
-4. Sur le Worker **API** : ajouter la variable `ALLOWED_ORIGINS` = adresse du site (ex. `https://tournoyons-web.<compte>.workers.dev`), séparées par des virgules si plusieurs (ajouter `http://localhost:5173` pour le développement).
+4. Sur le Worker **API** : la variable `ALLOWED_ORIGINS` est dans `apps/api/wrangler.toml` (section `[vars]`, à modifier là et non dans le tableau de bord, qui serait écrasé au déploiement) ; = adresse du site (ex. `https://tournoyons-web.<compte>.workers.dev`), séparées par des virgules si plusieurs (ajouter `http://localhost:5173` pour le développement).
 5. Supabase > Authentication > URL Configuration : `Site URL` = adresse du site ; `Redirect URLs` : `https://<site>/auth/callback` et `http://localhost:5173/auth/callback`.
 
 ### Contrôles navigateur locaux
