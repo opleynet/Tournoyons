@@ -112,18 +112,47 @@ export interface ProfileRepository {
   deleteOwn(id: string): Promise<'deleted' | 'not_found' | 'last_admin'>;
 }
 
-/** Données publiques copiées depuis une fédération ; la source et la date sont toujours conservées. */
-export interface FederationData {
+type Ratings = { standard: number | null; rapid: number | null; blitz: number | null };
+
+/** Fiche publique FIDE (ratings.fide.com). */
+export interface FideRecord {
   source: 'FIDE';
   source_url: string;
-  fetched_at: string;
   name: string | null;
   federation: string | null;
   title: string | null;
   birth_year: number | null;
-  ratings: { standard: number | null; rapid: number | null; blitz: number | null };
+  ratings: Ratings;
+}
+
+/** Fiche publique FFE (echecs.asso.fr). `rating_status` : lettre FFE (F fixe, E estimé, N nouveau…). */
+export interface FfeRecord {
+  source: 'FFE';
+  source_url: string;
+  licence: string;
+  name: string | null;
+  affiliation: string | null;
+  category: string | null;
+  club: string | null;
+  ratings: Ratings;
+  rating_status: { standard: string | null; rapid: string | null; blitz: string | null };
+}
+
+export type FederationWarning =
+  | 'FIDE_NOT_FOUND' | 'FIDE_UNAVAILABLE' | 'FIDE_UNREADABLE'
+  | 'FFE_NOT_FOUND' | 'FFE_UNAVAILABLE' | 'FFE_UNREADABLE';
+
+/** Données de fédération d'un joueur : chaque fiche garde sa source ; `key` identifie les numéros utilisés. */
+export interface FederationData {
+  fetched_at: string;
+  key: string;
+  fide: FideRecord | null;
+  ffe: FfeRecord | null;
+  warnings: FederationWarning[];
 }
 
 export interface FederationClient {
-  fetchFide(id: string): Promise<FederationData>;
+  fetchFide(id: string): Promise<FideRecord>;
+  /** Cherche la licence à la FFE ; `fide_id` = numéro FIDE lié à la fiche FFE, s'il existe. */
+  fetchFfe(licence: string): Promise<{ record: FfeRecord; fide_id: string | null }>;
 }

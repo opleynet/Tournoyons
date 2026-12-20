@@ -1,5 +1,5 @@
 import { AppError } from '../errors';
-import type { FederationClient, AdminListParams, AccountStatus, Profile, ProfilePatch, ProfileRepository, Role } from '../types';
+import type { FederationData, FederationWarning, FideRecord, FfeRecord, FederationClient, AdminListParams, AccountStatus, Profile, ProfilePatch, ProfileRepository, Role } from '../types';
 
 /** Ne garde que les champs publics du profil (jamais d'e-mail). */
 const toPublic = (p: Profile): Profile => ({
@@ -54,25 +54,57 @@ export class ProfileService {
   }
 
   /**
-   * Récupère les infos publiques de la fédération : FIDE si un numéro FIDE est renseigné, sinon FFE.
-   * La FFE n'a pas d'accès automatique pour l'instant : on le dit clairement plutôt que d'inventer des données.
+   * Récupère les infos publiques des fédérations.
+   * - numéro FIDE renseigné : fiche FIDE ; licence FFE renseignée : fiche FFE (classements nationaux) ;
+   * - licence seule : la fiche FFE indique le numéro FIDE s'il existe, et on lit alors aussi la FIDE.
+   * Chaque fiche garde sa source. Une source en échec n'empêche pas d'enregistrer l'autre (avertissement) ;
+   * si tout échoue, l'erreur est renvoyée et les anciennes données restent en place.
    */
   async refreshFederation(userId: string) {
     const p = await this.requireActive(userId);
-    if (p.fide_id) {
-      const last = p.federation_data;
-      if (last && last.source_url.endsWith(`/${p.fide_id}`) && this.now().getTime() - Date.parse(last.fetched_at) < 60_000) {
-        throw new AppError(429, 'TOO_SOON', 'Patientez une minute avant de relancer la récupération');
-      }
-      if (!this.federation) throw new AppError(502, 'FIDE_UNAVAILABLE', 'Récupération FIDE indisponible');
-      const data = await this.federation.fetchFide(p.fide_id);
-      await this.repo.saveFederation(userId, data);
-      return data;
+    if (!p.fide_id && !p.ffe_licence) {
+      throw new AppError(400, 'NO_FEDERATION_ID', 'Renseignez votre numéro FIDE ou votre licence FFE');
     }
+    const key = `fide:${p.fide_id ?? ''}|ffe:${p.ffe_licence ?? ''}`;
+    const last = p.federation_data;
+    if (last && last.key === key && this.now().getTime() - Date.parse(last.fetched_at) < 60_000) {
+      throw new AppError(429, 'TOO_SOON', 'Patientez une minute avant de relancer la récupération');
+    }
+    if (!this.federation) throw new AppError(502, 'FIDE_UNAVAILABLE', 'Récupération indisponible');
+
+    const warnings: FederationWarning[] = [];
+    let fide: FideRecord | null = null;
+    let ffe: FfeRecord | null = null;
+    let fideId = p.fide_id;
+    let failure: AppError | null = null;
+    const fail = (e: unknown, fideSource: boolean) => {
+      if (!(e instanceof AppError) || !/^(FIDE|FFE)_(NOT_FOUND|UNAVAILABLE|UNREADABLE)$/.test(e.code)) throw e;
+      warnings.push(e.code as FederationWarning);
+      if (!failure || fideSource) failure = e; // en cas d'échec total, l'erreur FIDE est celle qu'on montre
+    };
+
     if (p.ffe_licence) {
-      throw new AppError(501, 'FFE_NOT_AVAILABLE', 'La récupération automatique des infos FFE n’est pas encore disponible');
+      try {
+        const r = await this.federation.fetchFfe(p.ffe_licence);
+        ffe = r.record;
+        if (!fideId && r.fide_id) fideId = r.fide_id;
+      } catch (e) {
+        fail(e, false);
+      }
     }
-    throw new AppError(400, 'NO_FEDERATION_ID', 'Renseignez votre numéro FIDE ou votre licence FFE');
+    if (fideId) {
+      try {
+        fide = await this.federation.fetchFide(fideId);
+      } catch (e) {
+        fail(e, true);
+      }
+    }
+    if (!fide && !ffe) throw failure!;
+
+    if (fideId && fideId !== p.fide_id) await this.repo.update(userId, { fide_id: fideId });
+    const data: FederationData = { fetched_at: this.now().toISOString(), key, fide, ffe, warnings };
+    await this.repo.saveFederation(userId, data);
+    return data;
   }
 
   /** Droit à l'effacement : un compte suspendu peut se supprimer ; le dernier admin actif, non. */

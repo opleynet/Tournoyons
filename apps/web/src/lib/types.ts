@@ -20,16 +20,39 @@ export interface EventItem {
 
 export interface Page<T> { items: T[]; page: number; pageSize: number; total: number }
 
-/** Données publiques copiées d'une fédération, toujours accompagnées de leur source et de leur date. */
-export interface FederationData {
+type Ratings = { standard: number | null; rapid: number | null; blitz: number | null };
+
+/** Fiche publique FIDE. */
+export interface FideRecord {
   source: 'FIDE';
   source_url: string;
-  fetched_at: string;
   name: string | null;
   federation: string | null;
   title: string | null;
   birth_year: number | null;
-  ratings: { standard: number | null; rapid: number | null; blitz: number | null };
+  ratings: Ratings;
+}
+
+/** Fiche publique FFE ; `rating_status` : lettre FFE (F fixe, E estimé, N nouveau…). */
+export interface FfeRecord {
+  source: 'FFE';
+  source_url: string;
+  licence: string;
+  name: string | null;
+  affiliation: string | null;
+  category: string | null;
+  club: string | null;
+  ratings: Ratings;
+  rating_status: { standard: string | null; rapid: string | null; blitz: string | null };
+}
+
+/** Données de fédération : chaque fiche garde sa source ; `warnings` = sources qui ont échoué. */
+export interface FederationData {
+  fetched_at: string;
+  key: string;
+  fide: FideRecord | null;
+  ffe: FfeRecord | null;
+  warnings: string[];
 }
 
 export interface Profile {

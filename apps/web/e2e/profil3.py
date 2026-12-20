@@ -12,7 +12,7 @@ with sync_playwright() as p:
         ctx.add_init_script("localStorage.setItem('sb-osxmohxirtqlbwuixoos-auth-token', %s)" % json.dumps(json.dumps(SESSION)))
         pg = ctx.new_page(); pg.goto(BASE + '/profil', wait_until='networkidle'); pg.wait_for_selector('form[aria-label="Mon profil"]')
         pg.get_by_role('button', name='Enregistrer et récupérer mes infos').click()
-        pg.get_by_text('Infos FIDE récupérées').wait_for()
+        pg.get_by_text('Infos FIDE et FFE récupérées').wait_for()
         print(theme, w, 'scrollWidth', pg.evaluate('document.documentElement.scrollWidth'), 'colonnes:', pg.locator('h2').all_inner_texts())
         small = pg.evaluate("""() => [...document.querySelectorAll('a,button,input')].filter(e => e.offsetParent !== null && e.type !== 'radio' && !e.classList.contains('sr')).map(e => ({t:(e.innerText||e.id||'').slice(0,24), h:Math.round(e.getBoundingClientRect().height)})).filter(x => x.h < 44)""")
         print('cibles <44px:', small)

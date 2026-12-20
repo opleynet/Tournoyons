@@ -13,7 +13,9 @@ class H(http.server.BaseHTTPRequestHandler):
         d=json.dumps(ME).encode(); s.send_response(200); s.send_header('content-type','application/json'); s._cors(); s.end_headers(); s.wfile.write(d)
     def do_POST(s):
         if s.path=='/me/federation/refresh':
-            ME['federation_data']={'source':'FIDE','source_url':'https://ratings.fide.com/profile/4123456','fetched_at':'2026-12-20T13:00:00.000Z','name':'Dupont, Marie','federation':'France','title':'Candidate Master','birth_year':1985,'ratings':{'standard':1723,'rapid':1675,'blitz':None}}
+            ME['federation_data']={'fetched_at':'2026-12-20T13:00:00.000Z','key':'k','warnings':[],
+              'fide':{'source':'FIDE','source_url':'https://ratings.fide.com/profile/4123456','name':'Dupont, Marie','federation':'France','title':None,'birth_year':1985,'ratings':{'standard':1889,'rapid':1948,'blitz':None}},
+              'ffe':{'source':'FFE','source_url':'https://www.echecs.asso.fr/FicheJoueur.aspx?Id=555123','licence':'K12345','name':'DUPONT Marie','affiliation':'A','category':'SenF','club':'CE Vitrolles','ratings':{'standard':1889,'rapid':1948,'blitz':2140},'rating_status':{'standard':'F','rapid':'F','blitz':'N'}}}
             d=json.dumps(ME['federation_data']).encode(); c=200
         else: d=b'{}'; c=404
         s.send_response(c); s.send_header('content-type','application/json'); s._cors(); s.end_headers(); s.wfile.write(d)

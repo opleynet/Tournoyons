@@ -1,20 +1,13 @@
 import { AppError } from '../errors';
-import type { FederationClient, FederationData } from '../types';
+import { decode, toText, MAX_BYTES } from './html';
+import type { FideRecord } from '../types';
 
-export type FideParsed = Omit<FederationData, 'source' | 'source_url' | 'fetched_at'>;
+export type FideParsed = Omit<FideRecord, 'source' | 'source_url'>;
 
 const TITLES = [
   'Woman Grandmaster', 'Woman International Master', 'Woman FIDE Master', 'Woman Candidate Master',
   'Grandmaster', 'International Master', 'FIDE Master', 'Candidate Master',
 ];
-const MAX_BYTES = 2_000_000;
-
-const decode = (s: string) =>
-  s.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-
-const toText = (html: string) =>
-  decode(html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-
 const num = (v: string | undefined) => (v && /^\d{3,4}$/.test(v) ? Number(v) : null);
 
 /**
@@ -52,11 +45,12 @@ export function parseFideProfile(html: string, id: string): FideParsed | null {
   return { name, federation, title, birth_year: by ? Number(by) : null, ratings };
 }
 
-export function createFideClient(fetchFn: typeof fetch = fetch, now: () => Date = () => new Date()): FederationClient {
+export function createFideClient(fetchFn: typeof fetch = fetch) {
   return {
-    async fetchFide(id: string) {
+    async fetchFide(rawId: string): Promise<FideRecord> {
       // Seule une suite de chiffres est acceptée : l'adresse appelée ne peut pas être détournée.
-      if (!/^\d{1,10}$/.test(id)) throw new AppError(400, 'INVALID_FIDE_ID', 'Numéro FIDE invalide');
+      if (!/^\d{1,10}$/.test(rawId)) throw new AppError(400, 'INVALID_FIDE_ID', 'Numéro FIDE invalide');
+      const id = rawId.replace(/^0+(?=\d)/, ''); // les liens de la FFE donnent des zéros initiaux
       const url = `https://ratings.fide.com/profile/${id}`;
       let res: Response;
       try {
@@ -73,7 +67,7 @@ export function createFideClient(fetchFn: typeof fetch = fetch, now: () => Date 
       const html = await res.text();
       const parsed = html.length <= MAX_BYTES ? parseFideProfile(html, id) : null;
       if (!parsed) throw new AppError(502, 'FIDE_UNREADABLE', 'La fiche FIDE n’a pas pu être lue');
-      return { source: 'FIDE', source_url: url, fetched_at: now().toISOString(), ...parsed };
+      return { source: 'FIDE', source_url: url, ...parsed };
     },
   };
 }

@@ -8,15 +8,16 @@
 | T530–T539 | 03,04,05,07,09 | POST /me/federation/refresh : 401, succès + source, FIDE prioritaire, FFE 501, aucun numéro, échec conserve l'ancien, 429, numéro changé, suspendu, isolation | codes attendus | O |
 | T600–T606 | 05,09 | Base (SQL, annulé) : colonnes, contraintes, `federation_data` non modifiable en direct, fonction dédiée, isolation, anonyme refusé | tous OK | O (SQL) |
 | T240,T247 | 01 | ProfileForm : Prénom/Nom, champs vidés → null | OK | O |
-| T540–T550 | 02,03,04,05 | FederationCard : préremplie, sans donnée, source+lien+date, récupération, validations, erreurs lisibles, FFE seule, effacement, priorité FIDE, suspendu | OK | O |
+| T540–T554 | 02,03,04,05 | FederationCard : fiches FIDE/FFE avec source+lien+date, licence FFE → FIDE retrouvée et numéro rempli, FFE seule, avertissements, validations, erreurs lisibles, effacement, suspendu | OK | O |
+| T800–T816, T504, T518, T530–T543 (API) | 03,04 | Parseurs FFE (liste, fiche), FIDE (zéros initiaux), refreshFederation deux sources, avertissements, limite 1/min | OK | O |
 | T560–T565 | 08 | ChessBarCard : « déclaré par vous », lien Google Play, enregistrement, null, validation, suspendu | OK | O |
 | T560 (api) | 03 | Client : `refreshFederation` | POST /me/federation/refresh | O |
 | M30 | 03 | **Manuel** : saisir votre vrai numéro FIDE sur le site déployé, cliquer, vérifier nom/classements/source | données exactes | N |
-| M31 | 04 | **Manuel** : saisir une licence FFE seule | message « pas encore disponible » | N |
+| M31 | 04 | **Manuel** : saisir uniquement votre licence FFE (J03290) | fiche FFE + fiche FIDE (623750) + numéro FIDE rempli | N |
 | M32 | 08 | **Manuel** : enregistrer un pseudo ChessBar | « enregistré » | N |
 | M33 | — | **Manuel** : profil à 3 colonnes sur ordinateur, empilé sur téléphone | OK | N |
 
-Exécution locale : API 145+ tests, site 153 tests, `svelte-check` 0 erreur ; Chrome (API simulée) : 3 colonnes à 1280 px, empilement à 390 px, aucune cible tactile < 44 px sur téléphone, aucun débordement horizontal. Le test M30 reste à faire sur le site réel : la page FIDE n'est pas accessible depuis mon environnement.
+Exécution locale : API 178 tests, site 171 tests, `svelte-check` 0 erreur ; Chrome (API simulée) : 3 colonnes à 1280 px, empilement à 390 px, aucune cible tactile < 44 px sur téléphone, aucun débordement horizontal. Le test M30 reste à faire sur le site réel : la page FIDE n'est pas accessible depuis mon environnement.
 | T527 | 01 | PATCH /me avec `city: null` (formulaire complet) | 200, tout est enregistré (régression : tout échouait en 400) | O |
 
 ## Ajout — recherche de communes

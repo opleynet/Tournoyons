@@ -5,6 +5,7 @@ import { SupabaseEventRepository } from './repositories/supabaseEventRepository'
 import { SupabaseProfileRepository } from './repositories/supabaseProfileRepository';
 import { EventService } from './services/eventService';
 import { createFideClient } from './services/fideClient';
+import { createFfeClient } from './services/ffeClient';
 import { ProfileService } from './services/profileService';
 import { createCityService } from './services/cityService';
 import { StatsService } from './services/statsService';
@@ -47,7 +48,7 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
   });
   const app = createApp({
     eventService: new EventService(new SupabaseEventRepository(db)),
-    profileService: new ProfileService(new SupabaseProfileRepository(db), createFideClient()),
+    profileService: new ProfileService(new SupabaseProfileRepository(db), { ...createFideClient(), ...createFfeClient() }),
     statsService: new StatsService(new SupabaseEventRepository(db)),
     cityService: createCityService(),
     verifyToken: createSupabaseVerifier(url),
