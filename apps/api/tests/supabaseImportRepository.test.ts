@@ -32,3 +32,18 @@ describe('SupabaseImportRepository', () => {
     expect(e.message).not.toContain('secret');
   });
 });
+
+describe('SupabaseImportRepository.status', () => {
+  it('T954b : appelle import_status et normalise la réponse', async () => {
+    const { repo, calls } = make({ data: { last_run_at: '2026-12-20T10:00:00Z', last_mode: 'auto', last_admin: null, valid: '12', past: 3 } });
+    expect(await repo.status()).toEqual({ last_run_at: '2026-12-20T10:00:00Z', last_mode: 'auto', last_admin: null, valid: 12, past: 3 });
+    expect(calls[0]!.name).toBe('import_status');
+  });
+  it('T955b : jamais importé → valeurs vides ; mode inconnu ignoré', async () => {
+    expect(await make({ data: { valid: 0, past: 0 } }).repo.status()).toEqual({ last_run_at: null, last_mode: null, last_admin: null, valid: 0, past: 0 });
+    expect((await make({ data: { last_mode: 'x' } }).repo.status()).last_mode).toBeNull();
+  });
+  it('T956b : refus (42501) → 403', async () => {
+    await expect(make({ error: { code: '42501', message: 'forbidden' } }).repo.status()).rejects.toMatchObject({ status: 403 });
+  });
+});

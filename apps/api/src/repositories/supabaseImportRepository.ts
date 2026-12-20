@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AppError } from '../errors';
-import type { ImportEventRow, ImportRepository, PendingRef } from '../services/importService';
+import type { ImportEventRow, ImportRepository, ImportStatus, PendingRef } from '../services/importService';
 
 /**
  * Écrit via les fonctions SQL `import_events` / `import_pending_refs` (SECURITY DEFINER).
@@ -26,5 +26,18 @@ export class SupabaseImportRepository implements ImportRepository {
     const { data, error } = await this.db.rpc('import_pending_refs', { p_limit: limit, p_token: this.token });
     if (error) this.fail(error);
     return (data ?? []) as PendingRef[];
+  }
+
+  async status(): Promise<ImportStatus> {
+    const { data, error } = await this.db.rpc('import_status');
+    if (error) this.fail(error);
+    const d = (data ?? {}) as Partial<ImportStatus>;
+    return {
+      last_run_at: d.last_run_at ?? null,
+      last_mode: d.last_mode === 'manual' || d.last_mode === 'auto' ? d.last_mode : null,
+      last_admin: d.last_admin ?? null,
+      valid: Number(d.valid ?? 0),
+      past: Number(d.past ?? 0),
+    };
   }
 }

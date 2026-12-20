@@ -1,7 +1,7 @@
 import json, http.server
 EV=[{"id":"11111111-1111-1111-1111-111111111111","name":"Open de Paris","sport":"chess","description":"Neuf rondes.","start_date":"2027-03-17","end_date":"2027-03-21","country":"FR","city":"Paris","cadence":"classic","website_url":"https://exemple.fr/open"},
 {"id":"22222222-2222-2222-2222-222222222222","name":"<img src=x onerror=alert(1)>","sport":"chess","description":None,"start_date":"2027-04-02","end_date":"2027-04-02","country":"BE","city":"Liège","cadence":"blitz","website_url":"javascript:alert(1)"}]
-ME={'id':'u1','username':'user_0a1b2c3d4e5f','display_name':'Alice','city':'Lyon','avatar_url':None,'theme':None,'first_name':'Marie','last_name':'Dupont','fide_id':'4123456','ffe_licence':None,'chessbar_username':None,'federation_data':None,'role':'user','status':'active','created_at':'2026-01-01T00:00:00Z'}
+ME={'id':'u1','username':'user_0a1b2c3d4e5f','display_name':'Alice','city':'Lyon','avatar_url':None,'theme':None,'first_name':'Marie','last_name':'Dupont','fide_id':'4123456','ffe_licence':None,'chessbar_username':None,'federation_data':None,'role':'admin','status':'active','created_at':'2026-01-01T00:00:00Z'}
 DELETED=[]
 class H(http.server.BaseHTTPRequestHandler):
     def _cors(s):
@@ -25,6 +25,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(s):
         if s.path=='/me':
             b=ME if not DELETED else {'error':{'code':'PROFILE_NOT_FOUND','message':'x'}}; c=200 if not DELETED else 404
+        elif s.path=='/admin/import/status': b={'last_run_at':'2026-12-20T10:05:00Z','last_mode':'manual','last_admin':'Olivier Pleynet','valid':412,'past':38}; c=200
         elif s.path.startswith('/cities'):
             b=[{'code':'69123','name':'Lyon','department_code':'69','department_name':'Rhône','postcodes':['69001'],'label':'Lyon (69)'},{'code':'27385','name':'Lyons-la-Forêt','department_code':'27','department_name':'Eure','postcodes':['27480'],'label':'Lyons-la-Forêt (27)'}]; c=200
         elif s.path.startswith('/stats'):

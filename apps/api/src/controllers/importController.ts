@@ -16,6 +16,8 @@ export function importController(imports: ImportService, profiles: ProfileServic
   const r = new Hono<AppEnv>();
   r.use('*', requireAuth(verify), requireAdmin(profiles));
 
+  r.get('/status', async (c) => c.json(await imports.status()));
+
   r.post('/ffe', async (c) => {
     const body = validate(bodySchema, await readJson(c));
     return c.json(body.step === 'list' ? await imports.importList(body.level) : await imports.importDetails(body.limit));

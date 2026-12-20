@@ -119,3 +119,12 @@ export interface City {
   postcodes: string[];
   label: string;
 }
+
+/** État de l'import des tournois, affiché dans l'administration. */
+export interface ImportStatus {
+  last_run_at: string | null;
+  last_mode: 'manual' | 'auto' | null;
+  last_admin: string | null;
+  valid: number;
+  past: number;
+}

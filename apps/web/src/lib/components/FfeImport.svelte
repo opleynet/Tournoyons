@@ -3,7 +3,7 @@
 
   type Body = { step: 'list'; level: number } | { step: 'details'; limit: number };
   type Result = Partial<Record<string, number>>;
-  let { run }: { run: (body: Body) => Promise<Result> } = $props();
+  let { run, onfinish }: { run: (body: Body) => Promise<Result>; onfinish?: () => void } = $props();
 
   const LEVELS = [
     { level: 1, label: 'cadence lente' },
@@ -51,6 +51,7 @@
       message = '';
     } finally {
       busy = false;
+      onfinish?.();
     }
   }
 </script>

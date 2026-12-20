@@ -1,4 +1,4 @@
-import type { City, FederationData, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters } from '../types';
+import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -60,6 +60,7 @@ export function createApiClient(d: ApiDeps) {
       call<Page<AdminUser>>('GET', '/admin/users', { query: { q: f.q, role: f.role, status: f.status, page: f.page } }),
     adminPatchUser: (id: string, p: { role?: Role; status?: AccountStatus }) =>
       call<AdminUser>('PATCH', `/admin/users/${encodeURIComponent(id)}`, { body: p }),
+    adminImportStatus: () => call<ImportStatus>('GET', '/admin/import/status'),
     adminImportFfe: (b: { step: 'list'; level: number } | { step: 'details'; limit: number }) =>
       call<Record<string, number>>('POST', '/admin/import/ffe', { body: b }),
     adminDeleteUser: (id: string) => call<void>('DELETE', `/admin/users/${encodeURIComponent(id)}`),

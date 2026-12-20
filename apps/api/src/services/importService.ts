@@ -34,6 +34,16 @@ export interface PendingRef {
 export interface ImportRepository {
   importEvents(rows: ImportEventRow[]): Promise<{ inserted: number; updated: number }>;
   pendingRefs(limit: number): Promise<PendingRef[]>;
+  /** Dernier import et nombre de tournois publiés valides / passés (admin seulement). */
+  status(): Promise<ImportStatus>;
+}
+
+export interface ImportStatus {
+  last_run_at: string | null;
+  last_mode: 'manual' | 'auto' | null;
+  last_admin: string | null;
+  valid: number;
+  past: number;
 }
 
 const CHUNK = 200;
@@ -45,6 +55,10 @@ export class ImportService {
     private client: FfeTournamentClient,
     private now: () => Date = () => new Date(),
   ) {}
+
+  status() {
+    return this.repo.status();
+  }
 
   /** Importe toutes les annonces d'un niveau (données de liste seulement). */
   async importList(level: number) {

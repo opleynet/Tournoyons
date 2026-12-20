@@ -14,7 +14,10 @@
 | T980–T986 | 10 | Composant FfeImport : bouton, ordre des appels, résumé, progression, erreurs lisibles, plafond de lots | OK |
 | T224–T226 (site) | 05 | Fiche tournoi : détails importés, lien « Fiche FFE », aucune ligne vide pour un tournoi saisi à la main | OK |
 | T949–T951b | 09 | Dépôt Supabase d'import : arguments des fonctions SQL, 42501 → 403, autre erreur → 502 | OK |
+| T961–T966 (SQL) | 12 | `import_status` : refus non-admin, mode manuel + nom, mode auto, compteurs valides/passés, journal fermé | OK |
+| T952–T956b | 12 | `GET /admin/import/status` (401/403/200) et dépôt Supabase | OK |
+| T990–T998 | 11,12 | Onglets admin, encart d'état (date Paris, manuel/auto, compteurs, jamais importé, chargement/erreur), rafraîchissement T987 | OK |
 | M40 | 05,07 | **Manuel** : cliquer sur le bouton admin ; les tournois apparaissent sur /tournois | à faire |
 | M41 | 08 | **Manuel** : vérifier dimanche la tâche planifiée dans Cloudflare | à faire |
 
-Exécution locale : API 243 tests, site 184 tests, `svelte-check` 0 erreur ; SQL T950–T960 OK sur le projet Supabase (annulés à la fin). Pagination vérifiée en direct depuis votre Chrome : niveau rapide = 10 pages, 369 annonces, sans doublon.
+Exécution locale : API 248 tests, site 194 tests, `svelte-check` 0 erreur ; SQL T950–T960 OK sur le projet Supabase (annulés à la fin). Pagination vérifiée en direct depuis votre Chrome : niveau rapide = 10 pages, 369 annonces, sans doublon.

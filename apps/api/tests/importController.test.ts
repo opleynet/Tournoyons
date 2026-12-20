@@ -55,3 +55,19 @@ describe('POST /admin/import/ffe', () => {
     expect((await call(app, 'POST', '/admin/import/ffe', ADMIN, { step: 'list', level: 1 })).status).toBe(404);
   });
 });
+
+describe('GET /admin/import/status', () => {
+  it('T952 : sans jeton → 401 ; utilisateur → 403', async () => {
+    const { app } = setup();
+    expect((await call(app, 'GET', '/admin/import/status')).status).toBe(401);
+    expect((await call(app, 'GET', '/admin/import/status', USER_A)).status).toBe(403);
+    expect((await call(app, 'GET', '/admin/import/status', MOD)).status).toBe(403);
+  });
+  it('T953b : admin → dernier import, tournois valides et passés', async () => {
+    const { app, repo } = setup();
+    repo.statusValue = { last_run_at: '2026-12-20T10:00:00Z', last_mode: 'manual', last_admin: 'Olivier Pleynet', valid: 412, past: 38 };
+    const res = await call(app, 'GET', '/admin/import/status', ADMIN);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(repo.statusValue);
+  });
+});

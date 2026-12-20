@@ -78,4 +78,17 @@ describe('FfeImport', () => {
     await screen.findByText(/Import terminé/);
     expect(run.mock.calls.filter((c) => c[0].step === 'details').length).toBeLessThanOrEqual(80);
   });
+
+  it('T987 : prévient la page à la fin de l’import (pour rafraîchir l’état) — aussi en cas d’erreur', async () => {
+    const onfinish = vi.fn();
+    render(FfeImport, { run: runner(), onfinish });
+    await userEvent.click(btn());
+    await screen.findByText(/Import terminé/);
+    expect(onfinish).toHaveBeenCalledTimes(1);
+    const onfinish2 = vi.fn();
+    render(FfeImport, { run: vi.fn(async () => { throw new ApiError(502, 'FFE_UNAVAILABLE', 'x'); }), onfinish: onfinish2 });
+    await userEvent.click(screen.getAllByRole('button', { name: /Importer les tournois FFE/ })[1]!);
+    await screen.findByRole('alert');
+    expect(onfinish2).toHaveBeenCalledTimes(1);
+  });
 });

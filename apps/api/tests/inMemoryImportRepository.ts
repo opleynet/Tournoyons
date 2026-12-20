@@ -1,4 +1,4 @@
-import type { ImportEventRow, ImportRepository, PendingRef } from '../src/services/importService';
+import type { ImportEventRow, ImportRepository, ImportStatus, PendingRef } from '../src/services/importService';
 
 export class InMemoryImportRepository implements ImportRepository {
   rows = new Map<string, ImportEventRow>();
@@ -17,5 +17,9 @@ export class InMemoryImportRepository implements ImportRepository {
   async pendingRefs(limit: number): Promise<PendingRef[]> {
     return [...this.rows.values()].filter((r) => !r.has_details).slice(0, limit)
       .map((r) => ({ source_ref: r.source_ref, name: r.name, city: r.city, start_date: r.start_date, end_date: r.end_date, cadence: r.cadence }));
+  }
+  statusValue: ImportStatus = { last_run_at: null, last_mode: null, last_admin: null, valid: 0, past: 0 };
+  async status() {
+    return this.statusValue;
   }
 }
