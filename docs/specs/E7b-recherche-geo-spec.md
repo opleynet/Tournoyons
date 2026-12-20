@@ -4,7 +4,7 @@
 Sur la page **Tournois** : afficher les **prochains tournois d'abord**, naviguer par **numéros de pages**, filtrer par **pays → région → département**, avec une zone **présélectionnée** d'après le profil, et une recherche **lancée d'office** avec ces valeurs.
 
 ## Règles
-- **E7B-01** Tri : par date de début croissante (déjà le tri serveur). Sans date de début dans l'adresse, le site cherche **à partir d'aujourd'hui (heure de Paris)**. `from=` explicitement vide = toutes les dates, passées comprises.
+- **E7B-01** Tri : par date de début croissante. Sans `from` ni `to` dans l’adresse, la recherche porte sur le **mois en cours** (du 1er au dernier jour, heure de Paris), champs Du/Au préremplis. `from=` explicitement vide = toutes les dates.
 - **E7B-02** Pagination : numéros de pages cliquables, page courante marquée (`aria-current="page"`), première et dernière toujours présentes, voisines de la page courante, « … » au-delà ; un trou d'une seule page est comblé. Plus de « Page précédente / suivante ». Cibles ≥ 44 px. Rien si une seule page.
 - **E7B-03** Filtres France : **Région** et **Département** n'apparaissent que si Pays = France. Choisir une région ne propose que ses départements ; changer de région efface un département incompatible ; choisir un département remplit sa région. Quitter la France efface région et département.
 - **E7B-04** API : `GET /geo/france` (régions INSEE et départements, cache 24 h) ; `GET /events/search` accepte `region` (2 chiffres) et `department` (01…95, 2A, 2B, 971…).

@@ -34,10 +34,16 @@ describe('filtres de recherche (T210, T211, T216)', () => {
     const f = parseFilters(new URLSearchParams('region=abc&department=x1'));
     expect(f).toMatchObject({ region: '', department: '' });
   });
-  it('T1112 : sans date de début dans l’adresse → aujourd’hui (prochains tournois)', () => {
-    expect(parseFilters(new URLSearchParams('q=paris'), '2027-03-10').from).toBe('2027-03-10');
-    expect(parseFilters(new URLSearchParams('from=2027-01-05'), '2027-03-10').from).toBe('2027-01-05');
-    expect(parseFilters(new URLSearchParams('from=n-importe-quoi'), '2027-03-10').from).toBe('2027-03-10');
+  it('T1112 : ni début ni fin dans l’adresse → mois en cours (1er au dernier jour)', () => {
+    const f = parseFilters(new URLSearchParams('q=paris'), '2027-02-10');
+    expect(f).toMatchObject({ from: '2027-02-01', to: '2027-02-28' });
+    expect(parseFilters(new URLSearchParams(''), '2028-02-10')).toMatchObject({ from: '2028-02-01', to: '2028-02-29' });
+    expect(parseFilters(new URLSearchParams(''), '2026-12-20')).toMatchObject({ from: '2026-12-01', to: '2026-12-31' });
+  });
+  it('T1115 : dates données dans l’adresse → respectées, sans mois par défaut', () => {
+    expect(parseFilters(new URLSearchParams('from=2027-01-05'), '2027-03-10')).toMatchObject({ from: '2027-01-05', to: '' });
+    expect(parseFilters(new URLSearchParams('to=2027-06-30'), '2027-03-10')).toMatchObject({ from: '', to: '2027-06-30' });
+    expect(parseFilters(new URLSearchParams('from='), '2027-03-10')).toMatchObject({ from: '', to: '' });
   });
   it('T1113 : la date du jour par défaut est aussi écrite dans l’adresse seulement si choisie', () => {
     expect(toSearchString({ ...EMPTY_FILTERS, from: '2027-03-10' })).toBe('from=2027-03-10');

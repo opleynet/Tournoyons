@@ -9,7 +9,7 @@
 | T1100–T1103 | E7B-02 | Web `pageItems` |
 | T1104–T1107 | E7B-02 | Web `Pagination` (liens, page courante, pas de précédente/suivante) |
 | T215 | E7B-02 | Web `ResultList` branché sur la pagination |
-| T1110–T1114 | E7B-01, 03 | Web `filters` : région/département, date du jour par défaut, `from=` vide |
+| T1110–T1115 | E7B-01, 03 | Web `filters` : région/département, mois en cours par défaut, `from=` vide |
 | T1120–T1128 | E7B-06 | Web `zone` : ville, club, priorité, cas inconnus |
 | T1130–T1138 | E7B-03, 09 | Web `SearchBar` |
 | T1139 | E7B-04 | Web client `getGeoFrance` |
