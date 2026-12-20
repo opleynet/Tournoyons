@@ -1,9 +1,18 @@
 <script lang="ts">
-  let { onGoogle, onEmail }: { onGoogle: () => void; onEmail: (email: string) => Promise<unknown> } = $props();
+  let { onGoogle, onEmail }: { onGoogle: () => unknown; onEmail: (email: string) => Promise<unknown> } = $props();
   let email = $state('');
   let error = $state('');
   let sent = $state(false);
   let busy = $state(false);
+
+  async function google() {
+    error = '';
+    try {
+      await onGoogle();
+    } catch {
+      error = 'Impossible de lancer la connexion Google. Réessayez ou utilisez votre e-mail.';
+    }
+  }
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
@@ -27,7 +36,8 @@
 </script>
 
 <div class="login">
-  <button class="btn primary" type="button" onclick={onGoogle}>Continuer avec Google</button>
+  <button class="btn primary" type="button" onclick={google}>Continuer avec Google</button>
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
   <p class="or">ou</p>
   <form onsubmit={submit} novalidate>
     <div class="field">
@@ -35,7 +45,6 @@
       <input id="email" type="email" autocomplete="email" bind:value={email} />
     </div>
     <button class="btn" type="submit" disabled={busy}>Recevoir un lien de connexion</button>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if sent}<p class="status" role="status">Vérifiez votre boîte mail : un lien de connexion vous a été envoyé.</p>{/if}
   </form>
 </div>

@@ -1,5 +1,7 @@
 import { browser } from '$app/environment';
-import { env } from '$env/dynamic/public';
+// Valeurs figées à la construction : les pages en ssr=false n'ont pas d'env dynamique côté navigateur.
+import * as pub from '$env/static/public';
+const env = pub as Record<string, string | undefined>;
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createApiClient, type ApiClient } from './api/client';
 import { createAuthService } from './services/auth';

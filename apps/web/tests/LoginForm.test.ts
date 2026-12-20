@@ -32,4 +32,16 @@ describe('LoginForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Recevoir un lien de connexion' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Impossible');
   });
+  it('T232 : échec du démarrage Google → message d’erreur visible', async () => {
+    const onGoogle = vi.fn().mockRejectedValue(new Error('supabaseUrl is required.'));
+    render(LoginForm, { onGoogle, onEmail: vi.fn() });
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer avec Google' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Google');
+  });
+  it('T233 : échec synchrone de Google → message d’erreur visible', async () => {
+    const onGoogle = vi.fn(() => { throw new Error('boom'); });
+    render(LoginForm, { onGoogle, onEmail: vi.fn() });
+    await userEvent.click(screen.getByRole('button', { name: 'Continuer avec Google' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Google');
+  });
 });
