@@ -91,7 +91,7 @@ export function makeApp(
     profileService: new ProfileService(profiles, federation, now),
     cityService,
     importService,
-    statsService: new StatsService(repo instanceof InMemoryEventRepository ? repo : new InMemoryEventRepository()),
+    statsService: new StatsService(repo instanceof InMemoryEventRepository ? repo : new InMemoryEventRepository(), profiles),
     verifyToken: createJwtVerifier(jwks, ISSUER),
   });
   return { app, repo, profiles };

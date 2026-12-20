@@ -96,17 +96,14 @@ export interface ProfilePatch {
 export interface SearchFilters { q: string; country: string; from: string; to: string; cadence: Cadence | ''; page: number }
 export interface AdminFilters { q: string; role: Role | ''; status: AccountStatus | ''; page: number }
 
-export interface SportStats {
-  sport: string;
-  tournaments: number;
+/** Statistiques publiques de l'accueil. `null` = module pas encore disponible (« Bientôt »). */
+export interface Stats {
+  users: { total: number; recent: number };
+  tournaments: { total: number; upcoming: number; past: number };
   carpools: number | null;
   housing: number | null;
   forum: number | null;
   market: number | null;
-}
-export interface Stats {
-  sports: SportStats[];
-  totals: Omit<SportStats, 'sport'>;
   generatedAt: string;
 }
 

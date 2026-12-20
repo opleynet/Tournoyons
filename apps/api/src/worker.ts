@@ -54,7 +54,7 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
   const app = createApp({
     eventService: new EventService(new SupabaseEventRepository(db)),
     profileService: new ProfileService(new SupabaseProfileRepository(db), { ...createFideClient(), ...createFfeClient() }),
-    statsService: new StatsService(new SupabaseEventRepository(db)),
+    statsService: new StatsService(new SupabaseEventRepository(db), new SupabaseProfileRepository(db)),
     cityService: createCityService(),
     importService: new ImportService(new SupabaseImportRepository(db), createFfeTournamentClient()),
     verifyToken: createSupabaseVerifier(url),

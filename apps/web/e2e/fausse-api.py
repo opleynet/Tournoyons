@@ -29,8 +29,7 @@ class H(http.server.BaseHTTPRequestHandler):
         elif s.path.startswith('/cities'):
             b=[{'code':'69123','name':'Lyon','department_code':'69','department_name':'Rhône','postcodes':['69001'],'label':'Lyon (69)'},{'code':'27385','name':'Lyons-la-Forêt','department_code':'27','department_name':'Eure','postcodes':['27480'],'label':'Lyons-la-Forêt (27)'}]; c=200
         elif s.path.startswith('/stats'):
-            row=lambda sp,n:{'sport':sp,'tournaments':n,'carpools':None,'housing':None,'forum':None,'market':None}
-            b={'sports':[row('chess',2),row('table_tennis',0),row('badminton',0)],'totals':{'tournaments':2,'carpools':None,'housing':None,'forum':None,'market':None},'generatedAt':'2027-03-10T12:00:00Z'}; c=200
+            b={'users':{'total':1240,'recent':18},'tournaments':{'total':635,'upcoming':629,'past':6},'carpools':None,'housing':None,'forum':None,'market':None,'generatedAt':'2027-03-10T12:00:00Z'}; c=200
         elif s.path.startswith('/events/search'): b={"items":EV,"page":1,"pageSize":20,"total":2}; c=200
         elif s.path.endswith(EV[0]['id']): b=EV[0]; c=200
         else: b={"error":{"code":"NOT_FOUND","message":"x"}}; c=404

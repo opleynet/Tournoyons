@@ -3,10 +3,10 @@
   import { page } from '$app/state';
   import LoginForm from '$lib/components/LoginForm.svelte';
   import { app, getAuth } from '$lib/app.svelte';
-  import { safeReturnPath } from '$lib/services/safeReturn';
+  import { afterLoginPath } from '$lib/services/safeReturn';
 
   // Après connexion, on arrive sur le profil, sauf demande explicite d'une autre page interne.
-  const retour = $derived(safeReturnPath(page.url.searchParams.get('retour'), '/profil'));
+  const retour = $derived(afterLoginPath(page.url.searchParams.get('retour')));
 
   $effect(() => {
     if (app.ready && app.signedIn) void goto(retour, { replaceState: true });

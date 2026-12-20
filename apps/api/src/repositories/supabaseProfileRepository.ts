@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AppError } from '../errors';
-import type { FederationData, AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository } from '../types';
+import type { FederationData, AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository, UserStatsRepository } from '../types';
 
 const COLS =
   'id,username,display_name,city,avatar_url,theme,first_name,last_name,fide_id,ffe_licence,chessbar_username,federation_data,role,status,created_at';
@@ -9,7 +9,7 @@ const COLS =
  * Le client doit porter le JWT de l'utilisateur : la RLS s'applique au profil propre,
  * et les opérations d'administration passent par des fonctions SQL qui revérifient le rôle admin.
  */
-export class SupabaseProfileRepository implements ProfileRepository {
+export class SupabaseProfileRepository implements ProfileRepository, UserStatsRepository {
   constructor(private db: SupabaseClient) {}
 
   async findById(id: string) {
@@ -78,5 +78,12 @@ export class SupabaseProfileRepository implements ProfileRepository {
     if (error.code === 'P0002') return 'not_found' as const;
     if (error.code === 'TN001') return 'last_admin' as const;
     throw error;
+  }
+
+  async userTotals(sinceIso: string) {
+    const { data, error } = await this.db.rpc('public_user_stats', { p_since: sinceIso });
+    if (error) throw error;
+    const row = (Array.isArray(data) ? data[0] : data) as { total?: number | string; recent?: number | string } | null;
+    return { total: Number(row?.total ?? 0), recent: Number(row?.recent ?? 0) };
   }
 }

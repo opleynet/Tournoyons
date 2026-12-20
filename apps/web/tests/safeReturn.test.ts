@@ -35,3 +35,18 @@ describe('safeReturnPath avec chemin par défaut (T420–T422)', () => {
     expect(safeReturnPath('/tournois', '/profil')).toBe('/tournois');
   });
 });
+
+describe('afterLoginPath', () => {
+  it('T240b : sans page demandée → accueil (et non plus le profil)', async () => {
+    const { afterLoginPath } = await import('../src/lib/services/safeReturn');
+    expect(afterLoginPath(null)).toBe('/');
+    expect(afterLoginPath('')).toBe('/');
+    expect(afterLoginPath('/connexion')).toBe('/');
+  });
+  it('T241b : page interne demandée → conservée ; adresse externe refusée', async () => {
+    const { afterLoginPath } = await import('../src/lib/services/safeReturn');
+    expect(afterLoginPath('/tournois?q=paris')).toBe('/tournois?q=paris');
+    expect(afterLoginPath('https://evil.example')).toBe('/');
+    expect(afterLoginPath('//evil.example')).toBe('/');
+  });
+});

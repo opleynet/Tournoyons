@@ -1,7 +1,7 @@
-import type { EventRecord, EventRepository, NewEvent, SearchParams, Sport, StatsRepository } from '../src/types';
+import type { EventRecord, EventRepository, NewEvent, SearchParams, EventStatsRepository } from '../src/types';
 
 /** Double de test : même contrat que SupabaseEventRepository. */
-export class InMemoryEventRepository implements EventRepository, StatsRepository {
+export class InMemoryEventRepository implements EventRepository, EventStatsRepository {
   constructor(public rows: EventRecord[] = []) {}
 
   async search(p: SearchParams) {
@@ -28,11 +28,12 @@ export class InMemoryEventRepository implements EventRepository, StatsRepository
     return row;
   }
 
-  async countPublishedBySport(today: string) {
-    const out: Partial<Record<Sport, number>> = {};
+  async eventTotals(today: string) {
+    let upcoming = 0, past = 0;
     for (const e of this.rows) {
-      if (e.status === 'published' && e.end_date >= today) out[e.sport] = (out[e.sport] ?? 0) + 1;
+      if (e.status !== 'published') continue;
+      if (e.end_date >= today) upcoming++; else past++;
     }
-    return out;
+    return { upcoming, past };
   }
 }

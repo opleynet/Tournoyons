@@ -1,15 +1,20 @@
 import { AppError } from '../src/errors';
-import type { FederationData, AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository } from '../src/types';
+import type { FederationData, AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository, UserStatsRepository } from '../src/types';
 
 export type ProfileRow = AdminUser;
 
 /** Double de test : même contrat que SupabaseProfileRepository. */
-export class InMemoryProfileRepository implements ProfileRepository {
+export class InMemoryProfileRepository implements ProfileRepository, UserStatsRepository {
   constructor(public rows: ProfileRow[] = []) {}
 
   private strip(r: ProfileRow): Profile {
     const { email: _email, ...profile } = r;
     return profile;
+  }
+
+  async userTotals(sinceIso: string) {
+    const active = this.rows.filter((r) => r.status === 'active');
+    return { total: active.length, recent: active.filter((r) => r.created_at >= sinceIso).length };
   }
 
   async findById(id: string) {

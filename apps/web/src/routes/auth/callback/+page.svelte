@@ -4,13 +4,13 @@
   import { page } from '$app/state';
   import { getSupabase } from '$lib/app.svelte';
   import { completeSignIn } from '$lib/services/auth';
-  import { safeReturnPath } from '$lib/services/safeReturn';
+  import { afterLoginPath } from '$lib/services/safeReturn';
 
   let failed = $state(false);
   onMount(async () => {
     const supabase = getSupabase();
     if (!(await completeSignIn(supabase, page.url.searchParams.get('code')))) { failed = true; return; }
-    await goto(safeReturnPath(page.url.searchParams.get('retour'), '/profil'), { replaceState: true });
+    await goto(afterLoginPath(page.url.searchParams.get('retour')), { replaceState: true });
   });
 </script>
 {#if failed}

@@ -2,15 +2,15 @@
 Version 1.0
 
 ## 1. Objectif
-Une personne qui clique sur « Continuer avec Google » ou envoie son e-mail **crée son compte** si elle n'en a pas, ou se reconnecte sinon. Une fois connectée, elle **arrive sur sa page profil**, où elle modifie et enregistre ses informations ou **supprime son compte**, ce qui supprime aussi sa connexion.
+Une personne qui clique sur « Continuer avec Google » ou envoie son e-mail **crée son compte** si elle n'en a pas, ou se reconnecte sinon. Une fois connectée, elle **arrive sur l'accueil** ; le lien « Profil » lui permet de modifier et enregistre ses informations ou **supprime son compte**, ce qui supprime aussi sa connexion.
 
 ## 2. Inscription et connexion
 - **E2B-CP01** (révisé) La page `/connexion` a deux parties : **Inscription** (Google ou lien e-mail, crée le compte) et **Connexion** (Google ou lien e-mail, pour un compte existant). Par e-mail, la partie Connexion ne crée jamais de compte (`shouldCreateUser=false`) et renvoie vers Inscription. Avec Google, Supabase crée le compte si besoin dans les deux parties. Titre : « Connexion ou inscription ».
 - **E2B-CP10** Le bouton Google demande toujours le choix du compte (`prompt=select_account`).
 - **E2B-CP09** Au retour de Google/e-mail, le site ne refait pas l'échange du code déjà fait par le client Supabase : il vérifie d'abord la session (correctif du faux « connexion échouée »).
 - **E2B-CP02** À la création, la base crée le profil automatiquement (pseudo provisoire `user_<12 caractères>`, rôle `user`, statut `active`, thème par défaut). Le rôle n'est jamais lu depuis les données envoyées par le navigateur.
-- **E2B-CP03** Après connexion, l'utilisateur arrive sur `/profil`, sauf s'il venait d'une page protégée précise (paramètre `retour` interne, voir E2B-S06).
-- **E2B-CP04** Une personne déjà connectée qui ouvre `/connexion` est envoyée vers `/profil`.
+- **E2B-CP03** *(modifié le 20/12/2026)* Après connexion, l'utilisateur arrive sur **l'accueil** (`/`), sauf s'il venait d'une page protégée précise (paramètre `retour` interne, voir E2B-S06).
+- **E2B-CP04** Une personne déjà connectée qui ouvre `/connexion` est envoyée vers l'accueil (ou vers la page demandée par `retour`).
 - **E2B-CP05** Un compte tout neuf (pseudo encore provisoire) voit un message d'accueil l'invitant à choisir son pseudo et son apparence.
 - **E2B-CP06** Lien magique : à ouvrir dans le **même navigateur** que celui où il a été demandé (limite de la connexion sécurisée PKCE) ; la page d'erreur de retour le rappelle.
 

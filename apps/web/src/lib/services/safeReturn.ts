@@ -9,3 +9,6 @@ export function safeReturnPath(raw: string | null | undefined, fallback = '/'): 
   if (raw === '/connexion' || raw.startsWith('/connexion?')) return fallback;
   return raw;
 }
+
+/** Où aller après une connexion réussie : la page demandée au départ, sinon l'accueil. */
+export const afterLoginPath = (raw: string | null | undefined): string => safeReturnPath(raw, '/');
