@@ -1,7 +1,7 @@
-import type { EventStatsRepository, UserStatsRepository } from '../types';
+import type { EventStatsRepository, ListingStatsRepository, UserStatsRepository } from '../types';
 
-/** Modules pas encore livrés (covoiturage et logement E3, forum E4, marché E5) : null = « bientôt ». */
-const NOT_AVAILABLE = { carpools: null, housing: null, forum: null, market: null } as const;
+/** Modules pas encore livrés (forum E4, marché E5) : null = « bientôt ». */
+const NOT_AVAILABLE = { forum: null, market: null } as const;
 const NEW_MEMBERS_DAYS = 30;
 
 export class StatsService {
@@ -9,15 +9,20 @@ export class StatsService {
     private events: EventStatsRepository,
     private users: UserStatsRepository,
     private now: () => Date = () => new Date(),
+    private listings?: ListingStatsRepository,
   ) {}
 
   async getStats() {
     const now = this.now();
     const since = new Date(now.getTime() - NEW_MEMBERS_DAYS * 86_400_000).toISOString();
     const [ev, us] = await Promise.all([this.events.eventTotals(now.toISOString().slice(0, 10)), this.users.userTotals(since)]);
+    // Un compteur d'annonces indisponible ne doit pas empêcher d'afficher le reste de l'accueil.
+    const ads = (await this.listings?.listingTotals().catch(() => null)) ?? null;
     return {
       users: { total: us.total, recent: us.recent },
       tournaments: { total: ev.upcoming + ev.past, upcoming: ev.upcoming, past: ev.past },
+      carpools: ads?.carpools ?? null,
+      housing: ads?.housing ?? null,
       ...NOT_AVAILABLE,
       generatedAt: now.toISOString(),
     };

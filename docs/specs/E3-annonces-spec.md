@@ -28,3 +28,6 @@ Sur la fiche d'un tournoi, deux colonnes à droite : **Covoiturages** (1re) et *
 
 ## Hors périmètre
 Notifications (E6), limitation de débit (E2c), signalement/modération avancée, annonces hors tournoi.
+
+## Accueil
+- **E3-13** Les colonnes « Covoiturage » et « Logement » de la communauté en chiffres comptent les annonces **actives** de tournois publiés (clôturées exclues), via `public_listing_totals()` (deux nombres publics). Forum et marché restent « Bientôt » jusqu'à leur livraison. Réponse de `/stats` mise en cache 15 s.

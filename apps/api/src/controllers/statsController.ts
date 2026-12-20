@@ -6,7 +6,7 @@ export function statsController(service: StatsService) {
   const r = new Hono();
   r.get('/', async (c) => {
     const stats = await service.getStats();
-    c.header('Cache-Control', 'public, max-age=60');
+    c.header('Cache-Control', 'public, max-age=15');
     return c.json(stats);
   });
   return r;

@@ -1,9 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../types';
+import type { ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../types';
 
 /** Le client doit porter le JWT de l'appelant : la RLS s'applique ; le nom d'auteur est posé par la base. */
-export class SupabaseListingRepository implements ListingRepository {
+export class SupabaseListingRepository implements ListingRepository, ListingStatsRepository {
   constructor(private db: SupabaseClient) {}
+
+  async listingTotals() {
+    const { data, error } = await this.db.rpc('public_listing_totals');
+    if (error) throw error;
+    const row = (Array.isArray(data) ? data[0] : data) as { carpools?: number | string; housing?: number | string } | null;
+    return { carpools: Number(row?.carpools ?? 0), housing: Number(row?.housing ?? 0) };
+  }
 
   async listByEvent(eventId: string, kind?: ListingKind) {
     let q = this.db.from('listings').select('*').eq('event_id', eventId);

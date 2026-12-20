@@ -25,3 +25,13 @@ describe('dépôts Supabase des statistiques', () => {
     await expect(new SupabaseEventRepository(db(null, { message: 'boom' }).client).eventTotals('x')).rejects.toBeDefined();
   });
 });
+
+import { SupabaseListingRepository } from '../src/repositories/supabaseListingRepository';
+describe('SupabaseListingRepository.listingTotals', () => {
+  it('[T314] lit public_listing_totals ; réponse vide → 0 ; erreur propagée', async () => {
+    const ok = db([{ carpools: '4', housing: 2 }]);
+    expect(await new SupabaseListingRepository(ok.client).listingTotals()).toEqual({ carpools: 4, housing: 2 });
+    expect(await new SupabaseListingRepository(db(null).client).listingTotals()).toEqual({ carpools: 0, housing: 0 });
+    await expect(new SupabaseListingRepository(db(null, { message: 'boom' }).client).listingTotals()).rejects.toBeDefined();
+  });
+});

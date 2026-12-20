@@ -54,11 +54,12 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
     auth: { persistSession: false },
   });
   const profileService = new ProfileService(new SupabaseProfileRepository(db), { ...createFideClient(), ...createFfeClient() });
+  const listingRepo = new SupabaseListingRepository(db);
   const app = createApp({
     eventService: new EventService(new SupabaseEventRepository(db)),
     profileService,
-    listingService: new ListingService(new SupabaseListingRepository(db), new SupabaseEventRepository(db), profileService),
-    statsService: new StatsService(new SupabaseEventRepository(db), new SupabaseProfileRepository(db)),
+    listingService: new ListingService(listingRepo, new SupabaseEventRepository(db), profileService),
+    statsService: new StatsService(new SupabaseEventRepository(db), new SupabaseProfileRepository(db), undefined, listingRepo),
     cityService: createCityService(),
     importService: new ImportService(new SupabaseImportRepository(db), createFfeTournamentClient()),
     verifyToken: createSupabaseVerifier(url),

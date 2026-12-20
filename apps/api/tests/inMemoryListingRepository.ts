@@ -1,12 +1,16 @@
-import type { ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../src/types';
+import type { ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../src/types';
 import type { InMemoryProfileRepository } from './inMemoryProfileRepository';
 
 /** Double de test : même contrat que SupabaseListingRepository (le nom d'auteur vient du profil, comme le déclencheur SQL). */
-export class InMemoryListingRepository implements ListingRepository {
+export class InMemoryListingRepository implements ListingRepository, ListingStatsRepository {
   listings: ListingRecord[] = [];
   replies: ReplyRecord[] = [];
   constructor(private profiles: InMemoryProfileRepository) {}
 
+  async listingTotals() {
+    const active = this.listings.filter((l) => l.status === 'active');
+    return { carpools: active.filter((l) => l.kind === 'carpool').length, housing: active.filter((l) => l.kind === 'housing').length };
+  }
   private name(userId: string) {
     const p = this.profiles.rows.find((r) => r.id === userId);
     return p?.display_name?.trim() || p?.username || '';

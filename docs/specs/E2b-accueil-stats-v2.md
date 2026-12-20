@@ -11,7 +11,7 @@ Remplace les cartes par sport : **six colonnes**, de gauche à droite.
 | Forum | Discussions | « Bientôt » (étape E4) |
 | Marché | Annonces | « Bientôt » (étape E5) |
 
-- API `GET /stats` (publique, cache 60 s) : `{ users: {total, recent}, tournaments: {total, upcoming, past}, carpools, housing, forum, market, generatedAt }` ; `null` = module non livré.
+- API `GET /stats` (publique, cache 15 s) : `{ users: {total, recent}, tournaments: {total, upcoming, past}, carpools, housing, forum, market, generatedAt }` ; `null` = module non livré.
 - Le nombre « À venir » est un lien vers `/tournois` (libellé accessible « Voir les N tournois à venir »).
 - Comptes suspendus non comptés dans les membres.
 - Disposition : 6 colonnes sur ordinateur, 2 colonnes sur téléphone ; aucune cible tactile < 44 px.

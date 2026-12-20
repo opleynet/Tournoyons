@@ -9,11 +9,11 @@ import { ISSUER, USER_A, call, ev, jwks, prof, seedProfiles } from './helpers';
 import { createJwtVerifier } from '../src/middlewares/auth';
 import { ListingService } from '../src/services/listingService';
 import { InMemoryListingRepository } from './inMemoryListingRepository';
-import type { EventStatsRepository, UserStatsRepository } from '../src/types';
+import type { EventStatsRepository, ListingStatsRepository, UserStatsRepository } from '../src/types';
 
 const TODAY = new Date('2027-03-10T12:00:00Z');
 
-function build(rows = [] as ReturnType<typeof ev>[], opts: { events?: EventStatsRepository; users?: UserStatsRepository; profiles?: ReturnType<typeof prof>[] } = {}) {
+function build(rows = [] as ReturnType<typeof ev>[], opts: { events?: EventStatsRepository; users?: UserStatsRepository; listings?: ListingStatsRepository; profiles?: ReturnType<typeof prof>[] } = {}) {
   const repo = new InMemoryEventRepository(rows);
   const profiles = new InMemoryProfileRepository(opts.profiles ?? seedProfiles());
   const profileService = new ProfileService(profiles);
@@ -21,7 +21,7 @@ function build(rows = [] as ReturnType<typeof ev>[], opts: { events?: EventStats
     eventService: new EventService(repo),
     profileService,
     listingService: new ListingService(new InMemoryListingRepository(profiles), repo, profileService),
-    statsService: new StatsService(opts.events ?? repo, opts.users ?? profiles, () => TODAY),
+    statsService: new StatsService(opts.events ?? repo, opts.users ?? profiles, () => TODAY, opts.listings ?? new InMemoryListingRepository(profiles)),
     cityService: { search: async () => [] },
     verifyToken: createJwtVerifier(jwks, ISSUER),
   });
@@ -66,9 +66,9 @@ describe('GET /stats', () => {
     expect((await get(build(rows), USER_A)).tournaments.total).toBe(0);
   });
 
-  it('[T307] les modules pas encore livrés valent null', async () => {
+  it('[T307] forum et marché (pas encore livrés) valent null ; covoiturage et logement sont des nombres', async () => {
     const body = await get(build([ev()]));
-    expect([body.carpools, body.housing, body.forum, body.market]).toEqual([null, null, null, null]);
+    expect([body.carpools, body.housing, body.forum, body.market]).toEqual([0, 0, null, null]);
   });
 
   it('[T308] membres : comptes actifs seulement, et nouveaux sur 30 jours', async () => {
@@ -81,9 +81,30 @@ describe('GET /stats', () => {
     expect((await get(build([], { profiles }))).users).toEqual({ total: 3, recent: 2 });
   });
 
-  it('[T309] réponse mise en cache 60 secondes', async () => {
+  it('[T309] réponse mise en cache 15 secondes', async () => {
     const res = await call(build(), 'GET', '/stats');
-    expect(res.headers.get('cache-control')).toBe('public, max-age=60');
+    expect(res.headers.get('cache-control')).toBe('public, max-age=15');
+  });
+
+  it('[T312] annonces actives de covoiturage et d’hébergement comptées (clôturées exclues)', async () => {
+    const profiles = new InMemoryProfileRepository(seedProfiles());
+    const listings = new InMemoryListingRepository(profiles);
+    const base = { event_id: 'e', user_id: USER_A, mode: 'offer' as const, city: 'Lyon', date_from: '2027-03-10', date_to: null, depart_time: null, seats: 2, price_cents: null, description: null, status: 'active' as const };
+    await listings.create({ ...base, kind: 'carpool' });
+    await listings.create({ ...base, kind: 'carpool' });
+    await listings.create({ ...base, kind: 'carpool', status: 'closed' });
+    await listings.create({ ...base, kind: 'housing', date_to: '2027-03-12' });
+    const body = await get(build([], { listings, profiles: seedProfiles() }));
+    expect([body.carpools, body.housing]).toEqual([2, 1]);
+  });
+
+  it('[T313] compteur d’annonces en panne : la page d’accueil reste servie (valeurs null)', async () => {
+    const failing: ListingStatsRepository = { listingTotals: async () => { throw new Error('boom'); } };
+    const res = await call(build([], { listings: failing }), 'GET', '/stats');
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect([body.carpools, body.housing]).toEqual([null, null]);
+    expect(body.users.total).toBeGreaterThan(0);
   });
 
   it('[T310] aucune donnée personnelle dans la réponse', async () => {
