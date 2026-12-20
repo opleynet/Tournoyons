@@ -1,11 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createAuthService } from '../src/lib/services/auth';
+import { createAuthService, completeSignIn } from '../src/lib/services/auth';
 
 const fake = () => {
   const auth = {
     signInWithOAuth: vi.fn().mockResolvedValue({ error: null }),
     signInWithOtp: vi.fn().mockResolvedValue({ error: null }),
     signOut: vi.fn().mockResolvedValue({ error: null }),
+    exchangeCodeForSession: vi.fn().mockResolvedValue({ error: null }),
     getSession: vi.fn().mockResolvedValue({ data: { session: { access_token: 'jwt-123' } } }),
   };
   return { auth, svc: createAuthService({ auth } as never, 'https://site.test') };
@@ -30,7 +31,7 @@ describe('service d’authentification', () => {
     await svc.sendMagicLink('alice@exemple.fr', '/');
     expect(auth.signInWithOtp).toHaveBeenCalledWith({
       email: 'alice@exemple.fr',
-      options: { emailRedirectTo: 'https://site.test/auth/callback?retour=%2F' },
+      options: { emailRedirectTo: 'https://site.test/auth/callback?retour=%2F', shouldCreateUser: true },
     });
   });
   it('une erreur Supabase est propagée', async () => {
@@ -56,5 +57,41 @@ describe('service d’authentification', () => {
     const { auth, svc } = fake();
     auth.signOut.mockResolvedValue({ error: new Error('user not found') });
     await expect(svc.forgetSession()).resolves.toBeUndefined();
+  });
+  it('T240 : inscription par e-mail autorise la création du compte', async () => {
+    const { auth, svc } = fake();
+    await svc.sendMagicLink('alice@exemple.fr', '/', true);
+    expect(auth.signInWithOtp.mock.calls[0]![0].options.shouldCreateUser).toBe(true);
+  });
+  it('T241 : connexion par e-mail ne crée pas de compte', async () => {
+    const { auth, svc } = fake();
+    await svc.sendMagicLink('alice@exemple.fr', '/', false);
+    expect(auth.signInWithOtp.mock.calls[0]![0].options.shouldCreateUser).toBe(false);
+  });
+});
+
+describe('fin de connexion (retour de Google / lien e-mail)', () => {
+  const sess = { access_token: 'jwt' };
+  it('T242 : session déjà établie par le client → succès sans second échange du code', async () => {
+    const { auth } = fake();
+    expect(await completeSignIn({ auth } as never, 'abc')).toBe(true);
+    expect(auth.exchangeCodeForSession).not.toHaveBeenCalled();
+  });
+  it('T243 : pas de session + code → échange puis succès', async () => {
+    const { auth } = fake();
+    auth.getSession.mockResolvedValueOnce({ data: { session: null } }).mockResolvedValueOnce({ data: { session: sess } });
+    expect(await completeSignIn({ auth } as never, 'abc')).toBe(true);
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledWith('abc');
+  });
+  it('T244 : échange refusé et toujours pas de session → échec', async () => {
+    const { auth } = fake();
+    auth.getSession.mockResolvedValue({ data: { session: null } });
+    auth.exchangeCodeForSession.mockResolvedValue({ error: new Error('x') });
+    expect(await completeSignIn({ auth } as never, 'abc')).toBe(false);
+  });
+  it('T245 : ni session ni code → échec', async () => {
+    const { auth } = fake();
+    auth.getSession.mockResolvedValue({ data: { session: null } });
+    expect(await completeSignIn({ auth } as never, null)).toBe(false);
   });
 });

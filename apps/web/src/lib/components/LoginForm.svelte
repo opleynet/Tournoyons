@@ -1,5 +1,11 @@
 <script lang="ts">
-  let { onGoogle, onEmail }: { onGoogle: () => unknown; onEmail: (email: string) => Promise<unknown> } = $props();
+  let { mode = 'connexion', onGoogle, onEmail }: {
+    mode?: 'connexion' | 'inscription';
+    onGoogle: () => unknown;
+    onEmail: (email: string) => Promise<unknown>;
+  } = $props();
+  const inscription = $derived(mode === 'inscription');
+  const emailId = $derived(`email-${mode}`);
   let email = $state('');
   let error = $state('');
   let sent = $state(false);
@@ -28,7 +34,7 @@
       await onEmail(value);
       sent = true;
     } catch {
-      error = 'Impossible d’envoyer le lien. Réessayez dans un instant.';
+      error = 'Impossible d’envoyer le lien. Réessayez dans un instant.' + (inscription ? '' : ' Pas encore de compte ? Utilisez la partie Inscription.');
     } finally {
       busy = false;
     }
@@ -36,15 +42,15 @@
 </script>
 
 <div class="login">
-  <button class="btn primary" type="button" onclick={google}>Continuer avec Google</button>
+  <button class="btn primary" type="button" onclick={google}>{inscription ? 'S’inscrire avec Google' : 'Se connecter avec Google'}</button>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <p class="or">ou</p>
   <form onsubmit={submit} novalidate>
     <div class="field">
-      <label for="email">Adresse e-mail</label>
-      <input id="email" type="email" autocomplete="email" bind:value={email} />
+      <label for={emailId}>Adresse e-mail</label>
+      <input id={emailId} type="email" autocomplete="email" bind:value={email} />
     </div>
-    <button class="btn" type="submit" disabled={busy}>Recevoir un lien de connexion</button>
+    <button class="btn" type="submit" disabled={busy}>{inscription ? 'Recevoir un lien d’inscription' : 'Recevoir un lien de connexion'}</button>
     {#if sent}<p class="status" role="status">Vérifiez votre boîte mail : un lien de connexion vous a été envoyé.</p>{/if}
   </form>
 </div>

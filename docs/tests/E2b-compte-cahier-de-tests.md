@@ -37,7 +37,7 @@
 | T432 | SC09 | Pendant l'appel | bouton désactivé (pas de double envoi) | C |
 | T433 | CP05 | Profil avec pseudo provisoire | message d'accueil | C |
 | T434 | CP05 | Profil avec pseudo choisi | pas de message d'accueil | C |
-| T435 | CP01/04 | Page de connexion dans Chrome | titre « Connexion ou création de compte » | N |
+| T435 | CP01/04 | Page de connexion dans Chrome | titre « Connexion ou inscription », deux parties | N |
 | T436 | SC08 | Zone de suppression dans Chrome, deux thèmes, 390 px | visible, cibles ≥ 44 px, pas de défilement horizontal | N |
 | M20 | CP01/03 | Se connecter avec Google (compte neuf) | arrivée sur `/profil`, message d'accueil | M |
 | M21 | CP01/06 | Se connecter par e-mail | lien reçu, arrivée sur `/profil` | M |
@@ -50,3 +50,7 @@
 - **Site** : 120 tests au vert, `svelte-check` sans erreur.
 - **Chrome** (`apps/web/e2e/compte.py`, session simulée, fausse API) : T433, T435, T436 conformes dans les deux thèmes à 390 px (pas de défilement horizontal, aucune cible < 44 px) ; suppression : bouton désactivé avant saisie, actif après `SUPPRIMER`, retour sur `/?compte=supprime` avec le message, session locale effacée.
 - **À faire par l'utilisateur** : M20 à M23 (connexion réelle Google et e-mail, suppression d'un compte de test).
+
+| T240–T241 | CP01 | `sendMagicLink` inscription / connexion | `shouldCreateUser` true / false | O (auto) |
+| T242–T245 | CP09 | `completeSignIn` : session déjà là, échange de secours, échecs | succès sans double échange ; échec sinon | O (auto) |
+| T250–T251 | CP01 | LoginForm mode inscription ; deux formulaires | libellés distincts, ids e-mail distincts | O (auto) |
