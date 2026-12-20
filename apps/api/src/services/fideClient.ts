@@ -56,7 +56,12 @@ export function createFideClient(fetchFn: typeof fetch = fetch) {
       try {
         res = await fetchFn(url, {
           redirect: 'manual',
-          headers: { accept: 'text/html', 'user-agent': 'Tournoyons/1.0 (profil joueur)' },
+          headers: {
+            accept: 'text/html,application/xhtml+xml',
+            'accept-language': 'en,fr;q=0.8',
+            // La FIDE renvoie une page vide aux clients qui ne se présentent pas comme un navigateur.
+            'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 Tournoyons/1.0',
+          },
           signal: AbortSignal.timeout(5000),
         });
       } catch {

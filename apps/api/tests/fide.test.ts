@@ -84,3 +84,12 @@ describe('diagnostic FIDE_UNREADABLE', () => {
     await expect(createFideClient(f).fetchFide('623750')).rejects.toMatchObject({ code: 'FIDE_UNREADABLE', message: expect.stringContaining('Just a moment') });
   });
 });
+
+describe('en-têtes FIDE', () => {
+  it('T520 : la requête se présente comme un navigateur', async () => {
+    const f = vi.fn(async () => new Response(realPage, { status: 200 }));
+    await createFideClient(f as unknown as typeof fetch).fetchFide('623750');
+    const h = (f.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
+    expect(h['user-agent']).toMatch(/^Mozilla\/5\.0/);
+  });
+});
