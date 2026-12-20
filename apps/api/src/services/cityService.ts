@@ -29,14 +29,15 @@ export function createCityService(fetchFn: typeof fetch = fetch): CityService {
       url.searchParams.set('boost', 'population');
       url.searchParams.set('limit', '5');
       try {
-        const res = await fetchFn(url.toString(), { redirect: 'manual', headers: { accept: 'application/json' }, signal: AbortSignal.timeout(4000) });
-        if (res.status !== 200) return null;
+        const res = await fetchFn(url.toString(), { redirect: 'manual', headers: { accept: 'application/json', 'user-agent': 'Tournoyons/1.0 (+https://github.com/opleynet/Tournoyons)' }, signal: AbortSignal.timeout(4000) });
+        if (res.status !== 200) { console.error('locate: geo.api.gouv.fr a répondu', res.status); return null; }
         const body = (await res.json()) as Record<string, any>[];
         if (!Array.isArray(body)) return null;
         const exact = body.find((c) => typeof c?.nom === 'string' && c.nom.toLowerCase() === name.toLowerCase()) ?? body[0];
         const xy = exact?.centre?.coordinates;
         return Array.isArray(xy) && typeof xy[0] === 'number' && typeof xy[1] === 'number' ? { lon: xy[0], lat: xy[1] } : null;
-      } catch {
+      } catch (e) {
+        console.error('locate: échec', e instanceof Error ? e.message : e);
         return null;
       }
     },
