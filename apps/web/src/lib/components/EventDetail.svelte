@@ -4,6 +4,8 @@
 
   let { event }: { event: EventItem } = $props();
   const link = $derived(safeHttpsUrl(event.website_url));
+  const fees = $derived([event.fee_senior && `Senior ${event.fee_senior}`, event.fee_junior && `Jeune ${event.fee_junior}`].filter(Boolean).join(' · '));
+  const fromFfe = $derived(event.source === 'ffe');
 </script>
 
 <article>
@@ -12,11 +14,17 @@
     <div><dt>Dates</dt><dd>{formatRange(event.start_date, event.end_date)}</dd></div>
     <div><dt>Lieu</dt><dd>{event.city}, {event.country}</dd></div>
     {#if event.cadence}<div><dt>Cadence</dt><dd>{cadenceLabel(event.cadence)}</dd></div>{/if}
+    {#if event.time_control}<div><dt>Temps de jeu</dt><dd>{event.time_control}</dd></div>{/if}
+    {#if event.rounds}<div><dt>Rondes</dt><dd>{event.rounds}</dd></div>{/if}
+    {#if event.address}<div><dt>Adresse</dt><dd>{event.address}</dd></div>{/if}
+    {#if event.organizer}<div><dt>Organisateur</dt><dd>{event.organizer}</dd></div>{/if}
+    {#if fees}<div><dt>Tarifs</dt><dd>{fees}</dd></div>{/if}
   </dl>
   {#if event.description}<p class="desc">{event.description}</p>{/if}
   {#if link}
-    <a class="btn primary" href={link} target="_blank" rel="noopener noreferrer">Site officiel</a>
+    <a class="btn primary" href={link} target="_blank" rel="noopener noreferrer">{fromFfe ? 'Fiche FFE' : 'Site officiel'}</a>
   {/if}
+  {#if fromFfe}<p class="src">Source : FFE (echecs.asso.fr)</p>{/if}
 </article>
 
 <style>
@@ -28,4 +36,5 @@
   dd { margin: 0; font-weight: 600; }
   .desc { white-space: pre-line; overflow-wrap: anywhere; margin: 0; }
   .btn { align-self: flex-start; }
+  .src { margin: 0; color: var(--muted); font-size: 14px; }
 </style>

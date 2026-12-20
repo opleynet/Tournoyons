@@ -6,6 +6,7 @@ import { createCityService, type CityService } from '../src/services/cityService
 import { StatsService } from '../src/services/statsService';
 import { ProfileService } from '../src/services/profileService';
 import type { EventRecord, EventRepository, FederationClient } from '../src/types';
+import type { ImportService } from '../src/services/importService';
 import { InMemoryProfileRepository, type ProfileRow } from './inMemoryProfileRepository';
 import { InMemoryEventRepository } from './inMemoryEventRepository';
 
@@ -83,11 +84,13 @@ export function makeApp(
   federation?: FederationClient,
   now?: () => Date,
   cityService: CityService = createCityService(async () => new Response('[]')),
+  importService?: ImportService,
 ) {
   const app = createApp({
     eventService: new EventService(repo),
     profileService: new ProfileService(profiles, federation, now),
     cityService,
+    importService,
     statsService: new StatsService(repo instanceof InMemoryEventRepository ? repo : new InMemoryEventRepository()),
     verifyToken: createJwtVerifier(jwks, ISSUER),
   });

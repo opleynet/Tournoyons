@@ -16,6 +16,14 @@ export interface EventItem {
   city: string;
   cadence: Cadence | null;
   website_url: string | null;
+  /** Détails des tournois importés (FFE) ; absents pour les tournois saisis à la main. */
+  address?: string | null;
+  organizer?: string | null;
+  rounds?: number | null;
+  time_control?: string | null;
+  fee_senior?: string | null;
+  fee_junior?: string | null;
+  source?: string | null;
 }
 
 export interface Page<T> { items: T[]; page: number; pageSize: number; total: number }

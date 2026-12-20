@@ -12,6 +12,8 @@ import { requireActive, type AppEnv } from './middlewares/auth';
 import type { EventService } from './services/eventService';
 import type { ProfileService } from './services/profileService';
 import type { StatsService } from './services/statsService';
+import type { ImportService } from './services/importService';
+import { importController } from './controllers/importController';
 import type { TokenVerifier } from './types';
 
 export interface Deps {
@@ -19,6 +21,8 @@ export interface Deps {
   profileService: ProfileService;
   statsService: StatsService;
   cityService: CityService;
+  /** Import des tournois FFE (absent : routes non montées). */
+  importService?: ImportService;
   verifyToken: TokenVerifier;
   /** Origines de sites autorisées à appeler l'API depuis un navigateur (jamais de joker). */
   allowedOrigins?: string[];
@@ -26,7 +30,7 @@ export interface Deps {
 
 const err = (code: string, message: string, details?: unknown) => ({ error: { code, message, details } });
 
-export function createApp({ eventService, profileService, statsService, cityService, verifyToken, allowedOrigins = [] }: Deps) {
+export function createApp({ eventService, profileService, statsService, cityService, importService, verifyToken, allowedOrigins = [] }: Deps) {
   const app = new Hono<AppEnv>();
 
   app.use('*', secureHeaders());
@@ -45,6 +49,7 @@ export function createApp({ eventService, profileService, statsService, cityServ
   app.route('/events', eventController(eventService, verifyToken, requireActive(profileService)));
   app.route('/me', meController(profileService, verifyToken));
   app.route('/admin/users', adminController(profileService, verifyToken));
+  if (importService) app.route('/admin/import', importController(importService, profileService, verifyToken));
 
   app.notFound((c) => c.json(err('NOT_FOUND', 'Ressource introuvable'), 404));
   app.onError((e, c) => {

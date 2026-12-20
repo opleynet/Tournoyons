@@ -9,12 +9,17 @@ import { createFfeClient } from './services/ffeClient';
 import { ProfileService } from './services/profileService';
 import { createCityService } from './services/cityService';
 import { StatsService } from './services/statsService';
+import { SupabaseImportRepository } from './repositories/supabaseImportRepository';
+import { ImportService } from './services/importService';
+import { createFfeTournamentClient } from './services/ffeTournamentClient';
 
 export interface Env {
   SUPABASE_URL?: string;
   SUPABASE_ANON_KEY?: string;
   /** Origines autorisées (CORS), séparées par des virgules. Ex. : https://tournoyons.example.dev */
   ALLOWED_ORIGINS?: string;
+  /** Secret de l'import hebdomadaire (`wrangler secret put IMPORT_TOKEN`) ; sa seule empreinte est en base. */
+  IMPORT_TOKEN?: string;
 }
 
 /** Garde uniquement des origines complètes http(s) ; le joker « * » est refusé. */
@@ -51,8 +56,33 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
     profileService: new ProfileService(new SupabaseProfileRepository(db), { ...createFideClient(), ...createFfeClient() }),
     statsService: new StatsService(new SupabaseEventRepository(db)),
     cityService: createCityService(),
+    importService: new ImportService(new SupabaseImportRepository(db), createFfeTournamentClient()),
     verifyToken: createSupabaseVerifier(url),
     allowedOrigins: parseOrigins(env.ALLOWED_ORIGINS),
   });
   return app.fetch(req);
+}
+
+/** Numéro du pas de l'import planifié : 0 à 3 = listes ; au-delà = fiches (toutes les 5 min à partir de 04:00 UTC). */
+export function scheduledSlot(at: Date): number {
+  return (at.getUTCHours() - 4) * 12 + Math.floor(at.getUTCMinutes() / 5);
+}
+
+/** Déclencheur planifié (dimanche matin, toutes les 5 minutes) : un pas d'import avec le secret d'import. Ne lève jamais d'exception. */
+export async function handleScheduled(env: Env, at: Date = new Date()): Promise<{ ok: boolean; reason?: string }> {
+  const { SUPABASE_URL: url, SUPABASE_ANON_KEY: anonKey, IMPORT_TOKEN: token } = env;
+  if (!url?.startsWith('https://') || !anonKey || !token) {
+    console.error('Import planifié ignoré : SUPABASE_URL, SUPABASE_ANON_KEY et IMPORT_TOKEN sont requis');
+    return { ok: false, reason: 'CONFIG' };
+  }
+  try {
+    const db = createClient(url, anonKey, { auth: { persistSession: false } });
+    const service = new ImportService(new SupabaseImportRepository(db, token), createFfeTournamentClient(), () => at);
+    const result = await service.tick(scheduledSlot(at));
+    console.log('Import FFE planifié', JSON.stringify(result));
+    return { ok: true };
+  } catch (e) {
+    console.error('Import FFE planifié en échec', e instanceof Error ? e.message : e);
+    return { ok: false, reason: 'FAILED' };
+  }
 }

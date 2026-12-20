@@ -24,7 +24,7 @@
     <a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>Accueil</a>
     <a href="/tournois" aria-current={here('/tournois') ? 'page' : undefined}>Tournois</a>
     {#each soon as s (s)}<span class="soon" title="Bientôt disponible">{s}</span>{/each}
-    {#if app.profile?.role === 'admin'}<a href="/admin/utilisateurs" aria-current={here('/admin') ? 'page' : undefined}>Utilisateurs</a>{/if}
+    {#if app.profile?.role === 'admin'}<a href="/admin/utilisateurs" aria-current={here('/admin') ? 'page' : undefined}>Utilisateurs</a><a href="/admin/import" aria-current={page.url.pathname === '/admin/import' ? 'page' : undefined}>Import FFE</a>{/if}
   </nav>
   <div class="who">
     {#if app.signedIn}

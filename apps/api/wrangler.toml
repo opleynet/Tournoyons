@@ -12,3 +12,9 @@ compatibility_date = "2026-12-01"
 # créées à la main dans le tableau de bord. Plusieurs adresses : séparer par des virgules.
 [vars]
 ALLOWED_ORIGINS = "https://tournoyons-web.opleynet.workers.dev"
+
+# Import hebdomadaire des tournois FFE : le dimanche de 04:00 à 07:55 UTC, un pas toutes les 5 minutes
+# (4 listes puis lots de 20 fiches), pour rester sous la limite d'appels sortants d'un Worker.
+# Le secret IMPORT_TOKEN se crée dans Cloudflare (Variables et secrets → Secret) ; il survit aux déploiements.
+[triggers]
+crons = ["*/5 4-7 * * 7"]

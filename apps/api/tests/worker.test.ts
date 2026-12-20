@@ -31,3 +31,29 @@ describe('Worker : configuration', () => {
     expect((await res.json()).error.code).toBe('NOT_FOUND');
   });
 });
+
+describe('Worker : import planifié', () => {
+  it('T970 : sans secret d’import → ne fait rien, journalise', async () => {
+    const { handleScheduled } = await import('../src/worker');
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await handleScheduled(okEnv)).toEqual({ ok: false, reason: 'CONFIG' });
+    expect(spy).toHaveBeenCalled();
+  });
+  it('T971 : configuration valide mais FFE/base injoignables → ok:false sans exception', async () => {
+    const { handleScheduled } = await import('../src/worker');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('réseau'); }));
+    expect(await handleScheduled({ ...okEnv, IMPORT_TOKEN: 'x'.repeat(40) })).toEqual({ ok: false, reason: 'FAILED' });
+    vi.unstubAllGlobals();
+  });
+  it('T973 : numéro de pas : 04:00→0, 04:15→3, 04:20→4, 07:55→47', async () => {
+    const { scheduledSlot } = await import('../src/worker');
+    const at = (h: number, m: number) => new Date(Date.UTC(2026, 11, 27, h, m));
+    expect([scheduledSlot(at(4, 0)), scheduledSlot(at(4, 15)), scheduledSlot(at(4, 20)), scheduledSlot(at(7, 55))]).toEqual([0, 3, 4, 47]);
+  });
+  it('T972 : l’entrée du Worker expose fetch et scheduled', async () => {
+    const mod = (await import('../src/index')).default;
+    expect(typeof mod.fetch).toBe('function');
+    expect(typeof mod.scheduled).toBe('function');
+  });
+});

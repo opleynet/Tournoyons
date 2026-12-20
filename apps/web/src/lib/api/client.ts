@@ -60,6 +60,8 @@ export function createApiClient(d: ApiDeps) {
       call<Page<AdminUser>>('GET', '/admin/users', { query: { q: f.q, role: f.role, status: f.status, page: f.page } }),
     adminPatchUser: (id: string, p: { role?: Role; status?: AccountStatus }) =>
       call<AdminUser>('PATCH', `/admin/users/${encodeURIComponent(id)}`, { body: p }),
+    adminImportFfe: (b: { step: 'list'; level: number } | { step: 'details'; limit: number }) =>
+      call<Record<string, number>>('POST', '/admin/import/ffe', { body: b }),
     adminDeleteUser: (id: string) => call<void>('DELETE', `/admin/users/${encodeURIComponent(id)}`),
   };
 }
