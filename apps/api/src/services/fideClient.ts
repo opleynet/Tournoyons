@@ -66,7 +66,11 @@ export function createFideClient(fetchFn: typeof fetch = fetch) {
       if (res.status !== 200) throw new AppError(502, 'FIDE_UNAVAILABLE', 'Le site de la FIDE ne répond pas');
       const html = await res.text();
       const parsed = html.length <= MAX_BYTES ? parseFideProfile(html, id) : null;
-      if (!parsed) throw new AppError(502, 'FIDE_UNREADABLE', 'La fiche FIDE n’a pas pu être lue');
+      if (!parsed) {
+        // Diagnostic court (titre de la page reçue) : aide à comprendre un changement de page ou un blocage.
+        const title = decode(/<title>\s*([^<]{0,80})/i.exec(html)?.[1] ?? '').trim();
+        throw new AppError(502, 'FIDE_UNREADABLE', `La fiche FIDE n’a pas pu être lue (reçu : ${html.length} octets, titre « ${title} »)`);
+      }
       return { source: 'FIDE', source_url: url, ...parsed };
     },
   };

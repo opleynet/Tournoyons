@@ -77,3 +77,10 @@ describe('client FIDE', () => {
     expect(f.mock.calls[0]![1]).toMatchObject({ redirect: 'manual' });
   });
 });
+
+describe('diagnostic FIDE_UNREADABLE', () => {
+  it('T519 : page inattendue → le message indique le titre reçu', async () => {
+    const f = (async () => new Response('<html><title>Just a moment...</title></html>', { status: 200 })) as unknown as typeof fetch;
+    await expect(createFideClient(f).fetchFide('623750')).rejects.toMatchObject({ code: 'FIDE_UNREADABLE', message: expect.stringContaining('Just a moment') });
+  });
+});
