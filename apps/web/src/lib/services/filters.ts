@@ -1,27 +1,38 @@
 import { CADENCES, type SearchFilters, type Cadence } from '../types';
 
-export const EMPTY_FILTERS: SearchFilters = { q: '', country: '', from: '', to: '', cadence: '', page: 1 };
+export const EMPTY_FILTERS: SearchFilters = { q: '', country: '', region: '', department: '', from: '', to: '', cadence: '', page: 1 };
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function parseFilters(p: URLSearchParams): SearchFilters {
+/** `today` : date de début par défaut quand l'adresse n'en précise pas (prochains tournois d'abord). */
+export function parseFilters(p: URLSearchParams, today = ''): SearchFilters {
   const cadence = p.get('cadence') ?? '';
   const page = Number.parseInt(p.get('page') ?? '1', 10);
   const date = (k: string) => (DATE.test(p.get(k) ?? '') ? (p.get(k) as string) : '');
+  const country = (p.get('country') ?? '').trim().toUpperCase().slice(0, 2);
+  const region = country === 'FR' && /^\d{2}$/.test(p.get('region') ?? '') ? (p.get('region') as string) : '';
+  const department = country === 'FR' && /^(\d{2,3}|2[abAB])$/.test(p.get('department') ?? '') ? (p.get('department') as string).toUpperCase() : '';
   return {
     q: (p.get('q') ?? '').trim().slice(0, 100),
-    country: (p.get('country') ?? '').trim().toUpperCase().slice(0, 2),
-    from: date('from'),
+    country,
+    region,
+    department,
+    // `from=` explicite et vide = « toutes les dates » ; absent ou illisible = aujourd'hui.
+    from: p.get('from') === '' ? '' : date('from') || today,
     to: date('to'),
     cadence: (CADENCES as readonly string[]).includes(cadence) ? (cadence as Cadence) : '',
     page: Number.isInteger(page) && page >= 1 ? page : 1,
   };
 }
 
-export function toSearchString(f: SearchFilters): string {
+/** `keepEmptyFrom` : écrit `from=` quand la date de début est vide, pour ne pas la confondre avec « aujourd'hui ». */
+export function toSearchString(f: SearchFilters, keepEmptyFrom = false): string {
   const p = new URLSearchParams();
   if (f.q) p.set('q', f.q);
   if (f.country) p.set('country', f.country);
+  if (f.region) p.set('region', f.region);
+  if (f.department) p.set('department', f.department);
   if (f.from) p.set('from', f.from);
+  else if (keepEmptyFrom) p.set('from', '');
   if (f.to) p.set('to', f.to);
   if (f.cadence) p.set('cadence', f.cadence);
   if (f.page > 1) p.set('page', String(f.page));

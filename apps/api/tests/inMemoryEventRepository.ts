@@ -9,6 +9,8 @@ export class InMemoryEventRepository implements EventRepository, EventStatsRepos
     const filtered = this.rows
       .filter((e) => e.status === 'published' && e.sport === p.sport)
       .filter((e) => !p.country || e.country === p.country)
+      .filter((e) => !p.region || e.region === p.region)
+      .filter((e) => !p.department || e.department === p.department)
       .filter((e) => !p.cadence || e.cadence === p.cadence)
       .filter((e) => !p.from || e.end_date >= p.from)
       .filter((e) => !p.to || e.start_date <= p.to)

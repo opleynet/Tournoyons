@@ -24,6 +24,12 @@ export const searchQuerySchema = z
     q: z.string().max(100).transform((s) => s.trim()).optional(),
     sport: z.enum(SPORTS).default('chess'),
     country: country.optional(),
+    region: z.string().regex(/^\d{2}$/, 'Code région à 2 chiffres').optional(),
+    department: z
+      .string()
+      .regex(/^(\d{2,3}|2[abAB])$/, 'Code département invalide')
+      .transform((s) => s.toUpperCase())
+      .optional(),
     from: isoDate.optional(),
     to: isoDate.optional(),
     cadence: z.enum(CADENCES).optional(),

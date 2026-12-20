@@ -1,7 +1,10 @@
 import json, http.server
+from urllib.parse import urlparse, parse_qs
+GEO={'regions':[{'code':'84','name':'Auvergne-Rhône-Alpes','departments':[{'code':'38','name':'Isère'},{'code':'69','name':'Rhône'}]},{'code':'93','name':'Provence-Alpes-Côte d’Azur','departments':[{'code':'13','name':'Bouches-du-Rhône'}]}]}
+SEEN=[]
 EV=[{"id":"11111111-1111-1111-1111-111111111111","name":"Open de Paris","sport":"chess","description":"Neuf rondes.","start_date":"2027-03-17","end_date":"2027-03-21","country":"FR","city":"Paris","cadence":"classic","website_url":"https://exemple.fr/open"},
 {"id":"22222222-2222-2222-2222-222222222222","name":"<img src=x onerror=alert(1)>","sport":"chess","description":None,"start_date":"2027-04-02","end_date":"2027-04-02","country":"BE","city":"Liège","cadence":"blitz","website_url":"javascript:alert(1)"}]
-ME={'id':'u1','username':'user_0a1b2c3d4e5f','display_name':'Alice','city':'Lyon','avatar_url':None,'theme':None,'first_name':'Marie','last_name':'Dupont','fide_id':'4123456','ffe_licence':None,'chessbar_username':None,'federation_data':None,'role':'admin','status':'active','created_at':'2026-01-01T00:00:00Z'}
+ME={'id':'u1','username':'user_0a1b2c3d4e5f','display_name':'Alice','city':'Lyon (69)','avatar_url':None,'theme':None,'first_name':'Marie','last_name':'Dupont','fide_id':'4123456','ffe_licence':None,'chessbar_username':None,'federation_data':None,'role':'admin','status':'active','created_at':'2026-01-01T00:00:00Z'}
 DELETED=[]
 class H(http.server.BaseHTTPRequestHandler):
     def _cors(s):
@@ -30,7 +33,10 @@ class H(http.server.BaseHTTPRequestHandler):
             b=[{'code':'69123','name':'Lyon','department_code':'69','department_name':'Rhône','postcodes':['69001'],'label':'Lyon (69)'},{'code':'27385','name':'Lyons-la-Forêt','department_code':'27','department_name':'Eure','postcodes':['27480'],'label':'Lyons-la-Forêt (27)'}]; c=200
         elif s.path.startswith('/stats'):
             b={'users':{'total':1240,'recent':18},'tournaments':{'total':635,'upcoming':629,'past':6},'carpools':None,'housing':None,'forum':None,'market':None,'generatedAt':'2027-03-10T12:00:00Z'}; c=200
-        elif s.path.startswith('/events/search'): b={"items":EV,"page":1,"pageSize":20,"total":2}; c=200
+        elif s.path.startswith('/geo/france'): b=GEO; c=200
+        elif s.path=='/_seen': b=SEEN; c=200
+        elif s.path.startswith('/events/search'):
+            q=parse_qs(urlparse(s.path).query); SEEN.append({k:v[0] for k,v in q.items()}); b={"items":EV,"page":int(q.get('page',['1'])[0]),"pageSize":20,"total":640}; c=200
         elif s.path.endswith(EV[0]['id']): b=EV[0]; c=200
         else: b={"error":{"code":"NOT_FOUND","message":"x"}}; c=404
         d=json.dumps(b).encode(); s.send_response(c); s.send_header('content-type','application/json'); s._cors(); s.end_headers(); s.wfile.write(d)

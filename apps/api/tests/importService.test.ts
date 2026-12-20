@@ -26,6 +26,13 @@ describe('ImportService.importList', () => {
       website_url: 'https://www.echecs.asso.fr/FicheTournoi.aspx?Ref=1', has_details: false,
     });
   });
+  it('T931b : département normalisé et région déduite (liste)', async () => {
+    const repo = new InMemoryImportRepository();
+    const rows = [{ ...row(1), department: '69' }, { ...row(2), department: '1' }, { ...row(3), department: '2a' }, { ...row(4), department: '99' }, { ...row(5), department: '' }];
+    await new ImportService(repo, client(rows), NOW).importList(1);
+    const z = (ref: string) => [repo.rows.get(ref)!.department, repo.rows.get(ref)!.region];
+    expect([z('1'), z('2'), z('3'), z('4'), z('5')]).toEqual([['69', '84'], ['01', '84'], ['2A', '94'], [null, null], [null, null]]);
+  });
   it('T932 : niveau blitz → blitz ; niveau rapide → rapid', async () => {
     const repo = new InMemoryImportRepository();
     await new ImportService(repo, client([row(7)]), NOW).importList(4);
@@ -69,7 +76,7 @@ describe('ImportService.importDetails', () => {
     const { repo, s } = await seeded();
     const r = await s.importDetails(10);
     expect(r).toMatchObject({ processed: 3, missing: 0 });
-    expect(repo.rows.get('1')).toMatchObject({ end_date: '2027-01-12', rounds: 5, address: '1 rue X', description: 'Annonce', has_details: true, cadence: 'classic' });
+    expect(repo.rows.get('1')).toMatchObject({ department: '69', region: '84', end_date: '2027-01-12', rounds: 5, address: '1 rue X', description: 'Annonce', has_details: true, cadence: 'classic' });
   });
   it('T938 : limite par appel (20 maximum)', async () => {
     const repo = new InMemoryImportRepository();

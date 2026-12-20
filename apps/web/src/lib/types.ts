@@ -16,6 +16,8 @@ export interface EventItem {
   city: string;
   cadence: Cadence | null;
   website_url: string | null;
+  department?: string | null;
+  region?: string | null;
   /** Détails des tournois importés (FFE) ; absents pour les tournois saisis à la main. */
   address?: string | null;
   organizer?: string | null;
@@ -50,6 +52,9 @@ export interface FfeRecord {
   affiliation: string | null;
   category: string | null;
   club: string | null;
+  /** Département et commune du club (annuaire FFE), si trouvés sans ambiguïté. */
+  club_department?: string | null;
+  club_city?: string | null;
   ratings: Ratings;
   rating_status: { standard: string | null; rapid: string | null; blitz: string | null };
 }
@@ -93,7 +98,11 @@ export interface ProfilePatch {
   chessbar_username?: string | null;
 }
 
-export interface SearchFilters { q: string; country: string; from: string; to: string; cadence: Cadence | ''; page: number }
+export interface SearchFilters { q: string; country: string; region: string; department: string; from: string; to: string; cadence: Cadence | ''; page: number }
+
+export interface GeoDepartment { code: string; name: string }
+export interface GeoRegion { code: string; name: string; departments: GeoDepartment[] }
+export interface FranceGeo { regions: GeoRegion[] }
 export interface AdminFilters { q: string; role: Role | ''; status: AccountStatus | ''; page: number }
 
 /** Statistiques publiques de l'accueil. `null` = module pas encore disponible (« Bientôt »). */

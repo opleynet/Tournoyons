@@ -1,6 +1,7 @@
 import { AppError } from '../errors';
 import type { Cadence } from '../types';
 import type { FfeTournamentClient } from './ffeTournamentClient';
+import { normalizeDepartment, regionOfDepartment } from '../data/franceGeo';
 import { cadenceForLevel, type Level } from './ffeTournamentParsers';
 
 export interface ImportEventRow {
@@ -11,6 +12,8 @@ export interface ImportEventRow {
   end_date: string;
   cadence: Cadence | null;
   website_url: string;
+  department: string | null;
+  region: string | null;
   description: string | null;
   address: string | null;
   organizer: string | null;
@@ -28,6 +31,7 @@ export interface PendingRef {
   start_date: string;
   end_date: string;
   cadence: Cadence | null;
+  department?: string | null;
 }
 
 /** Contrat du « Modèle » pour l'import : Supabase en production (fonctions SQL), en mémoire dans les tests. */
@@ -47,6 +51,10 @@ export interface ImportStatus {
 }
 
 const CHUNK = 200;
+const zone = (raw: string | null | undefined) => {
+  const department = normalizeDepartment(raw);
+  return { department, region: regionOfDepartment(department) };
+};
 const ficheUrl = (ref: string) => `https://www.echecs.asso.fr/FicheTournoi.aspx?Ref=${ref}`;
 
 export class ImportService {
@@ -73,6 +81,7 @@ export class ImportService {
       end_date: r.start_date,
       cadence,
       website_url: ficheUrl(r.ref),
+      ...zone(r.department),
       description: null, address: null, organizer: null, rounds: null, time_control: null, fee_senior: null, fee_junior: null,
       has_details: false,
     }));
@@ -102,6 +111,7 @@ export class ImportService {
         end_date: card?.end_date ?? p.end_date,
         cadence: p.cadence,
         website_url: ficheUrl(p.source_ref),
+        ...zone(card?.department ?? p.department),
         description: card?.announcement ?? null,
         address: card?.address ?? null,
         organizer: card?.organizer ?? null,

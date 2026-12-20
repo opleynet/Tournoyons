@@ -15,6 +15,9 @@ export interface EventRecord {
   city: string;
   cadence: Cadence | null;
   website_url: string | null;
+  /** Département (code INSEE) et région (code INSEE) : renseignés pour les tournois importés de France. */
+  department?: string | null;
+  region?: string | null;
   status: EventStatus;
   created_by: string;
   created_at: string;
@@ -26,6 +29,8 @@ export interface SearchParams {
   q?: string;
   sport: Sport;
   country?: string;
+  region?: string;
+  department?: string;
   from?: string;
   to?: string;
   cadence?: Cadence;
@@ -139,6 +144,9 @@ export interface FfeRecord {
   affiliation: string | null;
   category: string | null;
   club: string | null;
+  /** Département (code INSEE) et commune du club, d'après l'annuaire des clubs de la FFE (null si introuvable ou ambigu). */
+  club_department?: string | null;
+  club_city?: string | null;
   ratings: Ratings;
   rating_status: { standard: string | null; rapid: string | null; blitz: string | null };
 }

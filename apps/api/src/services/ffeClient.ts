@@ -1,5 +1,6 @@
 import { AppError } from '../errors';
 import { toText, MAX_BYTES } from './html';
+import { normalizeDepartment } from '../data/franceGeo';
 import type { FfeRecord } from '../types';
 
 const BASE = 'https://www.echecs.asso.fr';
@@ -58,6 +59,28 @@ export function parseFfeCard(html: string): { fide_id: string | null } {
   return { fide_id: m ? m[1]!.replace(/^0+(?=\d)/, '') : null };
 }
 
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * Annuaire des clubs FFE (colonnes : Dep., Commune, Club, …) : département et commune du club au nom EXACT demandé.
+ * Si le même nom existe dans plusieurs départements, on ne devine pas : null.
+ */
+export function parseFfeClubs(html: string, clubName: string): { department: string; city: string } | null {
+  const wanted = fold(clubName);
+  if (!wanted) return null;
+  const found = new Map<string, string>();
+  for (const tr of html.matchAll(/<tr[^>]*class="?liste_(?:clair|fonce)"?[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...tr[1]!.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((c) => toText(c[1]!));
+    if (cells.length < 3 || fold(cells[2]!) !== wanted) continue;
+    const dep = normalizeDepartment(cells[0]);
+    if (dep) found.set(dep, cells[1]!);
+    else return null;
+  }
+  if (found.size !== 1) return null;
+  const [department, city] = [...found.entries()][0]!;
+  return { department, city };
+}
+
 export function createFfeClient(fetchFn: typeof fetch = fetch) {
   const headers = { 'user-agent': 'Tournoyons/1.0 (profil joueur)' };
   const unavailable = () => new AppError(502, 'FFE_UNAVAILABLE', 'Le site de la FFE ne répond pas');
@@ -94,10 +117,34 @@ export function createFfeClient(fetchFn: typeof fetch = fetch) {
           /* la ligne de liste suffit : on garde les classements, sans le lien FIDE */
         }
       }
+      let place: { department: string; city: string } | null = null;
+      if (row.club) {
+        try {
+          const res = await fetchFn(`${BASE}/ListeClubs.aspx?Action=CLUB`, {
+            method: 'POST',
+            redirect: 'manual',
+            headers: { ...headers, 'content-type': 'application/x-www-form-urlencoded', accept: 'text/html' },
+            body: `ClubNom=${encodeURIComponent(row.club)}`,
+            signal: AbortSignal.timeout(5000),
+          });
+          if (res.status === 200) {
+            const clubsHtml = await res.text();
+            if (clubsHtml.length <= MAX_BYTES) place = parseFfeClubs(clubsHtml, row.club);
+          }
+        } catch {
+          /* la localisation du club est facultative */
+        }
+      }
       const { ffe_id, ...rest } = row;
       return {
         fide_id,
-        record: { source: 'FFE', source_url: ffe_id ? `${BASE}/FicheJoueur.aspx?Id=${ffe_id}` : `${BASE}/Joueurs.aspx`, ...rest },
+        record: {
+          source: 'FFE',
+          source_url: ffe_id ? `${BASE}/FicheJoueur.aspx?Id=${ffe_id}` : `${BASE}/Joueurs.aspx`,
+          ...rest,
+          club_department: place?.department ?? null,
+          club_city: place?.city ?? null,
+        },
       };
     },
   };

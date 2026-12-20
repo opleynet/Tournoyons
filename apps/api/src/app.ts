@@ -6,6 +6,7 @@ import { eventController } from './controllers/eventController';
 import { meController } from './controllers/meController';
 import { cityController } from './controllers/cityController';
 import type { CityService } from './services/cityService';
+import { FRANCE_REGIONS } from './data/franceGeo';
 import { statsController } from './controllers/statsController';
 import { AppError } from './errors';
 import { requireActive, type AppEnv } from './middlewares/auth';
@@ -46,6 +47,10 @@ export function createApp({ eventService, profileService, statsService, cityServ
   app.get('/health', (c) => c.json({ status: 'ok' }));
   app.route('/stats', statsController(statsService));
   app.route('/cities', cityController(cityService));
+  app.get('/geo/france', (c) => {
+    c.header('Cache-Control', 'public, max-age=86400');
+    return c.json({ regions: FRANCE_REGIONS });
+  });
   app.route('/events', eventController(eventService, verifyToken, requireActive(profileService)));
   app.route('/me', meController(profileService, verifyToken));
   app.route('/admin/users', adminController(profileService, verifyToken));

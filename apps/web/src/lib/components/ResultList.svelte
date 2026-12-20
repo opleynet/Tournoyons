@@ -1,13 +1,11 @@
 <script lang="ts">
   import { cadenceLabel, dayAndMonth } from '../services/format';
+  import Pagination from './Pagination.svelte';
   import type { EventItem, Page } from '../types';
 
   let { result, error, onretry, pageHref }: {
     result: Page<EventItem> | null; error: string | null; onretry: () => void; pageHref: (page: number) => string;
   } = $props();
-
-  const hasPrev = $derived(!!result && result.page > 1);
-  const hasNext = $derived(!!result && result.page * result.pageSize < result.total);
 </script>
 
 {#if error}
@@ -29,12 +27,7 @@
       </li>
     {/each}
   </ol>
-  {#if hasPrev || hasNext}
-    <nav class="pager" aria-label="Pagination">
-      {#if hasPrev}<a class="btn" href={pageHref(result.page - 1)}>Page précédente</a>{/if}
-      {#if hasNext}<a class="btn" href={pageHref(result.page + 1)}>Page suivante</a>{/if}
-    </nav>
-  {/if}
+  <Pagination page={result.page} pageSize={result.pageSize} total={result.total} href={pageHref} />
 {/if}
 
 <style>
@@ -46,7 +39,6 @@
   h3 { font-size: 20px; overflow-wrap: anywhere; }
   .place { color: var(--muted); margin: 2px 0 8px; }
   .empty, .box { padding: 32px 0; color: var(--muted); }
-  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
   @media (max-width: 899px) {
     li { grid-template-columns: 64px minmax(0, 1fr); padding: 14px; gap: 14px; }
     li .btn { grid-column: 1 / -1; }

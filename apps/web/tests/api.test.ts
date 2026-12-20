@@ -13,13 +13,21 @@ const make = (res: Response, token: string | null = 'tok') => {
 describe('client API', () => {
   it('search : appelle /events/search avec les filtres non vides', async () => {
     const { api, fetchMock } = make(json(200, { items: [], page: 1, pageSize: 20, total: 0 }));
-    await api.searchEvents({ q: 'paris', country: '', from: '', to: '', cadence: 'rapid', page: 2 });
+    await api.searchEvents({ q: 'paris', country: 'FR', region: '84', department: '69', from: '', to: '', cadence: 'rapid', page: 2 });
     const url = new URL(fetchMock.mock.calls[0]![0]);
     expect(url.origin + url.pathname).toBe('https://api.test/events/search');
     expect(url.searchParams.get('q')).toBe('paris');
     expect(url.searchParams.get('cadence')).toBe('rapid');
     expect(url.searchParams.get('page')).toBe('2');
-    expect(url.searchParams.has('country')).toBe(false);
+    expect(url.searchParams.get('country')).toBe('FR');
+    expect(url.searchParams.get('region')).toBe('84');
+    expect(url.searchParams.get('department')).toBe('69');
+    expect(url.searchParams.has('from')).toBe(false);
+  });
+  it('T1139 : getGeoFrance appelle /geo/france', async () => {
+    const { api, fetchMock } = make(json(200, { regions: [] }));
+    await api.getGeoFrance();
+    expect(new URL(fetchMock.mock.calls[0]![0]).pathname).toBe('/geo/france');
   });
   it('T238 : envoie le jeton en Authorization: Bearer', async () => {
     const { api, fetchMock } = make(json(200, { id: 'x' }));
@@ -37,7 +45,7 @@ describe('client API', () => {
   });
   it('T214 : erreur réseau → ApiError NETWORK', async () => {
     const api = createApiClient({ baseUrl: 'https://api.test', getToken: async () => null, fetch: vi.fn().mockRejectedValue(new TypeError('x')) });
-    await expect(api.searchEvents({ q: '', country: '', from: '', to: '', cadence: '', page: 1 })).rejects.toMatchObject({ code: 'NETWORK' });
+    await expect(api.searchEvents({ q: '', country: '', region: '', department: '', from: '', to: '', cadence: '', page: 1 })).rejects.toMatchObject({ code: 'NETWORK' });
   });
   it('réponse non JSON (500 HTML) → ApiError générique', async () => {
     const { api } = make(new Response('<html>', { status: 500 }));

@@ -31,10 +31,11 @@ describe('ResultList', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(onretry).toHaveBeenCalled();
   });
-  it('T215 : pagination, liens précédent et suivant', () => {
+  it('T215 : pagination par numéros de pages', () => {
     render(ResultList, { ...base, result: { items: [ev()], page: 2, pageSize: 1, total: 3 } });
-    expect(screen.getByRole('link', { name: 'Page précédente' })).toHaveAttribute('href', '/tournois?page=1');
-    expect(screen.getByRole('link', { name: 'Page suivante' })).toHaveAttribute('href', '/tournois?page=3');
+    expect(screen.getByRole('link', { name: 'Page 1' })).toHaveAttribute('href', '/tournois?page=1');
+    expect(screen.getByRole('link', { name: 'Page 3' })).toHaveAttribute('href', '/tournois?page=3');
+    expect(screen.getByText('2')).toHaveAttribute('aria-current', 'page');
   });
   it('T217 : un nom piégé reste du texte', () => {
     const { container } = render(ResultList, { ...base, result: { items: [ev({ name: '<img src=x onerror=alert(1)>' })], page: 1, pageSize: 20, total: 1 } });

@@ -67,3 +67,47 @@ describe('client FFE', () => {
     await expect(createFfeClient(vi.fn().mockResolvedValue(resp('x'.repeat(3_000_000))) as never).fetchFfe('J03290')).rejects.toMatchObject({ code: 'FFE_UNREADABLE' });
   });
 });
+
+import clubs from './fixtures/ffe-clubs.html?raw';
+import { parseFfeClubs } from '../src/services/ffeClient';
+
+describe('localisation du club FFE', () => {
+  it('T820 : nom exact (sans tenir compte de la casse ni des accents) → département et commune', () => {
+    expect(parseFfeClubs(clubs, 'CE Vitrolles')).toEqual({ department: '13', city: 'VITROLLES' });
+    expect(parseFfeClubs(clubs, 'ce vitrolles')).toEqual({ department: '13', city: 'VITROLLES' });
+    expect(parseFfeClubs(clubs, 'Échiquier Ajaccien')).toEqual({ department: '2A', city: 'AJACCIO' });
+  });
+  it('T821 : le nom doit être exact (pas de correspondance partielle)', () => {
+    expect(parseFfeClubs(clubs, 'CE Vitrolles Jeunes')).toEqual({ department: '13', city: 'VITROLLES' });
+    expect(parseFfeClubs(clubs, 'Vitrolles')).toBeNull();
+  });
+  it('T822 : même nom dans deux départements → ambigu, null', () => {
+    expect(parseFfeClubs(clubs, 'Echiquier Lyonnais')).toBeNull();
+  });
+  it('T823 : aucune ligne, page vide ou département inconnu → null', () => {
+    expect(parseFfeClubs('<html></html>', 'CE Vitrolles')).toBeNull();
+    expect(parseFfeClubs(clubs.replace('<td align=center>13</td><td align=left>VITROLLES</td><td align=left><a href=FicheClub.aspx?Ref=1615', '<td align=center>99</td><td align=left>VITROLLES</td><td align=left><a href=FicheClub.aspx?Ref=1615'), 'CE Vitrolles')).toBeNull();
+  });
+});
+
+describe('fetchFfe : club localisé', () => {
+  const route = (clubsHtml: string | Error) => async (url: string | URL | Request, init?: RequestInit) => {
+    const u = String(url);
+    if (u.includes('ListeJoueurs')) return new Response(liste, { status: 200 });
+    if (u.includes('FicheJoueur')) return new Response('<html>pas de lien</html>', { status: 200 });
+    if (u.includes('ListeClubs')) {
+      if (clubsHtml instanceof Error) throw clubsHtml;
+      expect(String(init?.body)).toBe('ClubNom=CE%20Vitrolles');
+      return new Response(clubsHtml, { status: 200 });
+    }
+    return new Response('', { status: 404 });
+  };
+  it('T824 : club_department et club_city ajoutés à la fiche FFE', async () => {
+    const r = await createFfeClient(route(clubs) as unknown as typeof fetch).fetchFfe('J03290');
+    expect(r.record).toMatchObject({ club: 'CE Vitrolles', club_department: '13', club_city: 'VITROLLES' });
+  });
+  it('T825 : localisation impossible (site muet) → fiche FFE quand même, sans localisation', async () => {
+    const r = await createFfeClient(route(new Error('réseau')) as unknown as typeof fetch).fetchFfe('J03290');
+    expect(r.record).toMatchObject({ club: 'CE Vitrolles', club_department: null, club_city: null });
+  });
+});

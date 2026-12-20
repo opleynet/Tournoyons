@@ -2,11 +2,25 @@
   import { goto, invalidateAll } from '$app/navigation';
   import SearchBar from '$lib/components/SearchBar.svelte';
   import ResultList from '$lib/components/ResultList.svelte';
+  import { app } from '$lib/app.svelte';
   import { toSearchString } from '$lib/services/filters';
+  import { defaultZone } from '$lib/services/zone';
   import type { SearchFilters } from '$lib/types';
 
   let { data } = $props();
-  const href = (f: SearchFilters) => `/tournois${toSearchString(f) ? `?${toSearchString(f)}` : ''}`;
+  const href = (f: SearchFilters) => {
+    const qs = toSearchString(f, true);
+    return `/tournois${qs ? `?${qs}` : ''}`;
+  };
+
+  // Arrivée sans critères : on lance la recherche dans la zone du joueur (ville du profil, sinon club FFE).
+  let applied = false;
+  $effect(() => {
+    if (applied || data.hasParams || !app.ready || !app.profile) return;
+    applied = true;
+    const zone = defaultZone(app.profile, data.geo);
+    if (zone) goto(href({ ...data.filters, ...zone }), { replaceState: true });
+  });
 </script>
 
 <svelte:head><title>Tournois d’échecs · Tournoyons</title></svelte:head>
@@ -14,7 +28,7 @@
 <section class="hero">
   <h1>Trouvez votre prochain tournoi d’échecs</h1>
   <p>En France, en Europe, dans le monde. Puis partagez la route et le logement avec d’autres joueurs.</p>
-  {#key data.filters}<SearchBar filters={data.filters} onsearch={(f) => goto(href(f))} />{/key}
+  {#key data.filters}<SearchBar filters={data.filters} geo={data.geo} onsearch={(f) => goto(href(f))} />{/key}
 </section>
 
 <section class="results" aria-live="polite">

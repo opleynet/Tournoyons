@@ -12,6 +12,8 @@ export class SupabaseEventRepository implements EventRepository, EventStatsRepos
       .eq('status', 'published')
       .eq('sport', p.sport);
     if (p.country) q = q.eq('country', p.country);
+    if (p.region) q = q.eq('region', p.region);
+    if (p.department) q = q.eq('department', p.department);
     if (p.cadence) q = q.eq('cadence', p.cadence);
     if (p.from) q = q.gte('end_date', p.from);
     if (p.to) q = q.lte('start_date', p.to);
