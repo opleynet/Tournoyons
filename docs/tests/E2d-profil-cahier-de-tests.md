@@ -18,3 +18,11 @@
 
 Exécution locale : API 145+ tests, site 153 tests, `svelte-check` 0 erreur ; Chrome (API simulée) : 3 colonnes à 1280 px, empilement à 390 px, aucune cible tactile < 44 px sur téléphone, aucun débordement horizontal. Le test M30 reste à faire sur le site réel : la page FIDE n'est pas accessible depuis mon environnement.
 | T527 | 01 | PATCH /me avec `city: null` (formulaire complet) | 200, tout est enregistré (régression : tout échouait en 400) | O |
+
+## Ajout — recherche de communes
+| N° | Exigence | Test | Résultat attendu | Auto |
+|---|---|---|---|---|
+| T700–T708 | 10,11 | API `/cities` : libellés, < 2 car., > 60 car., URL fixe et encodée, code postal, panne, réponse inattendue, cache, sans département | OK | O |
+| T710–T718 | 12 | CityInput : valeur initiale, propositions, 1 caractère, clic, clavier, texte libre, panne, réponse tardive, désactivé | OK | O |
+| T719, T248 | 12 | Client `searchCities` ; ProfileForm enregistre « Lyon (69) » | OK | O |
+| M34 | 10 | **Manuel** : taper « marseil », « 69001 », « Saint-Éti » sur le site déployé, choisir, enregistrer, recharger | communes proposées et valeur conservée | N |

@@ -6,6 +6,7 @@ import { SupabaseProfileRepository } from './repositories/supabaseProfileReposit
 import { EventService } from './services/eventService';
 import { createFideClient } from './services/fideClient';
 import { ProfileService } from './services/profileService';
+import { createCityService } from './services/cityService';
 import { StatsService } from './services/statsService';
 
 export interface Env {
@@ -48,6 +49,7 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
     eventService: new EventService(new SupabaseEventRepository(db)),
     profileService: new ProfileService(new SupabaseProfileRepository(db), createFideClient()),
     statsService: new StatsService(new SupabaseEventRepository(db)),
+    cityService: createCityService(),
     verifyToken: createSupabaseVerifier(url),
     allowedOrigins: parseOrigins(env.ALLOWED_ORIGINS),
   });

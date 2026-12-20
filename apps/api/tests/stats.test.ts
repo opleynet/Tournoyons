@@ -17,6 +17,7 @@ function build(rows = [] as ReturnType<typeof ev>[], statsRepo?: StatsRepository
     eventService: new EventService(repo),
     profileService: new ProfileService(new InMemoryProfileRepository(seedProfiles())),
     statsService: new StatsService(statsRepo ?? repo, () => TODAY),
+    cityService: { search: async () => [] },
     verifyToken: createJwtVerifier(jwks, ISSUER),
   });
   return app;

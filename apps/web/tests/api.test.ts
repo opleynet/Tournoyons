@@ -94,4 +94,11 @@ describe('client API', () => {
     expect(fetchMock.mock.calls[0]![0]).toBe('https://api.test/me/federation/refresh');
     expect(fetchMock.mock.calls[0]![1].method).toBe('POST');
   });
+  it('T719 : searchCities appelle GET /cities?q=', async () => {
+    const { api, fetchMock } = make(json(200, [{ label: 'Lyon (69)' }]));
+    expect(await api.searchCities('lyo n')).toEqual([{ label: 'Lyon (69)' }]);
+    const u = new URL(fetchMock.mock.calls[0]![0]);
+    expect(u.origin + u.pathname).toBe('https://api.test/cities');
+    expect(u.searchParams.get('q')).toBe('lyo n');
+  });
 });

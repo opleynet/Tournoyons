@@ -1,9 +1,11 @@
 <script lang="ts">
   import { ApiError } from '../api/client';
-  import type { Profile, ProfilePatch, Theme } from '../types';
+  import CityInput from './CityInput.svelte';
+  import type { City, Profile, ProfilePatch, Theme } from '../types';
 
-  let { profile, onsave, onpreview }: {
+  let { profile, onsave, onpreview, searchCities }: {
     profile: Profile; onsave: (p: ProfilePatch) => Promise<unknown>; onpreview: (t: Theme | null) => void;
+    searchCities?: (q: string) => Promise<City[]>;
   } = $props();
 
   /* svelte-ignore state_referenced_locally */
@@ -75,7 +77,11 @@
     <input id="pseudo" type="text" maxlength="30" bind:value={username} disabled={suspended} aria-invalid={usernameError ? 'true' : undefined} aria-describedby={usernameError ? 'pseudo-err' : undefined} />
     {#if usernameError}<p id="pseudo-err" class="error">{usernameError}</p>{/if}
   </div>
-  <div class="field"><label for="ville">Ville</label><input id="ville" type="text" maxlength="100" bind:value={city} disabled={suspended} /></div>
+  {#if searchCities}
+    <CityInput id="ville" label="Ville" value={city} onchange={(v) => (city = v)} search={searchCities} disabled={suspended} />
+  {:else}
+    <div class="field"><label for="ville">Ville</label><input id="ville" type="text" maxlength="100" bind:value={city} disabled={suspended} /></div>
+  {/if}
 
   <fieldset disabled={suspended}>
     <legend>Apparence du site</legend>

@@ -23,6 +23,8 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(s):
         if s.path=='/me':
             b=ME if not DELETED else {'error':{'code':'PROFILE_NOT_FOUND','message':'x'}}; c=200 if not DELETED else 404
+        elif s.path.startswith('/cities'):
+            b=[{'code':'69123','name':'Lyon','department_code':'69','department_name':'Rhône','postcodes':['69001'],'label':'Lyon (69)'},{'code':'27385','name':'Lyons-la-Forêt','department_code':'27','department_name':'Eure','postcodes':['27480'],'label':'Lyons-la-Forêt (27)'}]; c=200
         elif s.path.startswith('/stats'):
             row=lambda sp,n:{'sport':sp,'tournaments':n,'carpools':None,'housing':None,'forum':None,'market':None}
             b={'sports':[row('chess',2),row('table_tennis',0),row('badminton',0)],'totals':{'tournaments':2,'carpools':None,'housing':None,'forum':None,'market':None},'generatedAt':'2027-03-10T12:00:00Z'}; c=200

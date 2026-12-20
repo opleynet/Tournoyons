@@ -1,4 +1,4 @@
-import type { FederationData, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters } from '../types';
+import type { City, FederationData, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -53,6 +53,7 @@ export function createApiClient(d: ApiDeps) {
     getEvent: (id: string) => call<EventItem>('GET', `/events/${encodeURIComponent(id)}`),
     getMe: () => call<Profile>('GET', '/me'),
     patchMe: (p: ProfilePatch) => call<Profile>('PATCH', '/me', { body: p }),
+    searchCities: (q: string) => call<City[]>('GET', '/cities', { query: { q } }),
     refreshFederation: () => call<FederationData>('POST', '/me/federation/refresh'),
     deleteMe: () => call<void>('DELETE', '/me'),
     adminListUsers: (f: AdminFilters) =>

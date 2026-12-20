@@ -17,3 +17,9 @@ Sur « Mon profil », trois blocs séparés : à gauche le **compte du site** (p
 ## Limites connues
 - La lecture FIDE s'appuie sur la mise en page de la page publique, qui peut changer : dans ce cas l'API répond `FIDE_UNREADABLE` plutôt que d'enregistrer des données douteuses.
 - FFE : récupération automatique à faire quand une page ou un export public stable sera identifié.
+
+## Ajout — Recherche de communes de France (champ « Ville »)
+- **E2D-10** `GET /cities?q=` (public, sans donnée personnelle) interroge l'API Découpage administratif `geo.api.gouv.fr` (service public) : nom (préfixe ou approchant, tri par population) ou code postal (5 chiffres). 8 résultats au plus. Adresse fixe, requête encodée, pas de redirection, 4 s max. Réponse mise en cache 1 h.
+- **E2D-11** La requête fait 2 à 60 caractères ; moins de 2 : liste vide sans appel externe ; plus de 60 : 400. Panne du service : 502 `CITIES_UNAVAILABLE`, réponse inattendue : rien d'inventé.
+- **E2D-12** Le champ « Ville » du profil propose les communes pendant la saisie (délai 250 ms, clavier et souris, accessibilité `combobox`). La valeur enregistrée est le libellé « Nom (n° de département) », ex. « Lyon (69) », qui distingue les homonymes. Le texte libre reste possible (ville hors de France, service indisponible).
+- Prévu plus tard (E2c) : enregistrer aussi les coordonnées de la commune pour la recherche par rayon.

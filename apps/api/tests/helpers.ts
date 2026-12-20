@@ -2,6 +2,7 @@ import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from 'jose';
 import { createApp } from '../src/app';
 import { createJwtVerifier } from '../src/middlewares/auth';
 import { EventService } from '../src/services/eventService';
+import { createCityService, type CityService } from '../src/services/cityService';
 import { StatsService } from '../src/services/statsService';
 import { ProfileService } from '../src/services/profileService';
 import type { EventRecord, EventRepository, FederationClient } from '../src/types';
@@ -81,10 +82,12 @@ export function makeApp(
   profiles: InMemoryProfileRepository = new InMemoryProfileRepository(seedProfiles()),
   federation?: FederationClient,
   now?: () => Date,
+  cityService: CityService = createCityService(async () => new Response('[]')),
 ) {
   const app = createApp({
     eventService: new EventService(repo),
     profileService: new ProfileService(profiles, federation, now),
+    cityService,
     statsService: new StatsService(repo instanceof InMemoryEventRepository ? repo : new InMemoryEventRepository()),
     verifyToken: createJwtVerifier(jwks, ISSUER),
   });

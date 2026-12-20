@@ -78,3 +78,13 @@ export interface Stats {
   totals: Omit<SportStats, 'sport'>;
   generatedAt: string;
 }
+
+/** Commune de France proposée à la recherche. `label` est la valeur enregistrée dans le profil. */
+export interface City {
+  code: string;
+  name: string;
+  department_code: string | null;
+  department_name: string | null;
+  postcodes: string[];
+  label: string;
+}

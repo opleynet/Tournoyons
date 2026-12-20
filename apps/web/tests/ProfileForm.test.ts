@@ -80,4 +80,13 @@ describe('ProfileForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     expect(onsave).toHaveBeenCalledWith(expect.objectContaining({ first_name: null, last_name: null, city: null }));
   });
+  it('T248 : avec une recherche de communes, la ville est un champ à propositions', async () => {
+    const searchCities = vi.fn().mockResolvedValue([{ code: '1', name: 'Lyon', department_code: '69', department_name: 'Rhône', postcodes: [], label: 'Lyon (69)' }]);
+    const onsave = vi.fn().mockResolvedValue(undefined);
+    render(ProfileForm, { profile: profile({ city: null }), onsave, onpreview: vi.fn(), searchCities });
+    await userEvent.type(screen.getByRole('combobox', { name: 'Ville' }), 'lyo');
+    await userEvent.click(await screen.findByRole('option', { name: /Lyon \(69\)/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(onsave).toHaveBeenCalledWith(expect.objectContaining({ city: 'Lyon (69)' }));
+  });
 });

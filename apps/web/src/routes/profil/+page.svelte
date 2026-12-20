@@ -38,7 +38,7 @@
   <div class="cols">
     <section aria-labelledby="h-site">
       <h2 id="h-site">Mon compte du site</h2>
-      <ProfileForm profile={app.profile} onsave={save} onpreview={previewTheme} />
+      <ProfileForm profile={app.profile} onsave={save} onpreview={previewTheme} searchCities={(q) => getApi().searchCities(q)} />
       <DeleteAccount ondelete={deleteAccount} />
     </section>
     <section aria-labelledby="h-fed">
