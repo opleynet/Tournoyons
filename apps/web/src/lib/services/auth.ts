@@ -5,7 +5,7 @@ export function createAuthService(supabase: Pick<SupabaseClient, 'auth'>, origin
   const callback = (retour: string) => `${origin}/auth/callback?retour=${encodeURIComponent(safeReturnPath(retour))}`;
   return {
     async signInWithGoogle(retour: string) {
-      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: callback(retour) } });
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: callback(retour), queryParams: { prompt: 'select_account' } } });
       if (error) throw error;
     },
     /** `creer` = true pour l'inscription ; false pour la connexion (aucun compte n'est créé). */

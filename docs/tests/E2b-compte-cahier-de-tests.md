@@ -54,3 +54,4 @@
 | T240–T241 | CP01 | `sendMagicLink` inscription / connexion | `shouldCreateUser` true / false | O (auto) |
 | T242–T245 | CP09 | `completeSignIn` : session déjà là, échange de secours, échecs | succès sans double échange ; échec sinon | O (auto) |
 | T250–T251 | CP01 | LoginForm mode inscription ; deux formulaires | libellés distincts, ids e-mail distincts | O (auto) |
+| T246 | CP10 | Google : `prompt=select_account` | choix du compte Google toujours proposé | O (auto) |

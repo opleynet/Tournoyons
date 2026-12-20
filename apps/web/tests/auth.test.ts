@@ -18,8 +18,13 @@ describe('service d’authentification', () => {
     await svc.signInWithGoogle('/profil');
     expect(auth.signInWithOAuth).toHaveBeenCalledWith({
       provider: 'google',
-      options: { redirectTo: 'https://site.test/auth/callback?retour=%2Fprofil' },
+      options: { redirectTo: 'https://site.test/auth/callback?retour=%2Fprofil', queryParams: { prompt: 'select_account' } },
     });
+  });
+  it('T246 : Google propose toujours le choix du compte', async () => {
+    const { auth, svc } = fake();
+    await svc.signInWithGoogle('/');
+    expect(auth.signInWithOAuth.mock.calls[0]![0].options.queryParams).toEqual({ prompt: 'select_account' });
   });
   it('T234 : un retour externe est neutralisé', async () => {
     const { auth, svc } = fake();
