@@ -17,6 +17,8 @@ export function meController(profiles: ProfileService, verify: TokenVerifier) {
     return c.json(await profiles.updateMe(c.get('userId')!, patch));
   });
 
+  r.post('/federation/refresh', async (c) => c.json(await profiles.refreshFederation(c.get('userId')!)));
+
   r.delete('/', async (c) => {
     await profiles.deleteMe(c.get('userId')!);
     return c.body(null, 204);

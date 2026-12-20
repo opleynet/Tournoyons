@@ -6,14 +6,16 @@ import { ApiError } from '../src/lib/api/client';
 import type { Profile } from '../src/lib/types';
 
 const profile = (o: Partial<Profile> = {}): Profile => ({
-  id: 'u1', username: 'alice_m', display_name: 'Alice Martin', city: 'Lyon', avatar_url: null,
+  id: 'u1', username: 'alice_m', display_name: null, city: 'Lyon', avatar_url: null,
+  first_name: 'Alice', last_name: 'Martin', fide_id: null, ffe_licence: null, chessbar_username: null, federation_data: null,
   theme: null, role: 'user', status: 'active', created_at: '2026-01-01T00:00:00Z', ...o,
 });
 
 describe('ProfileForm', () => {
   it('T240 : champs préremplis', () => {
     render(ProfileForm, { profile: profile(), onsave: vi.fn(), onpreview: vi.fn() });
-    expect(screen.getByLabelText('Nom affiché')).toHaveValue('Alice Martin');
+    expect(screen.getByLabelText('Prénom')).toHaveValue('Alice');
+    expect(screen.getByLabelText('Nom')).toHaveValue('Martin');
     expect(screen.getByLabelText('Pseudo')).toHaveValue('alice_m');
     expect(screen.getByLabelText('Ville')).toHaveValue('Lyon');
     expect(screen.getByRole('radio', { name: /Par défaut du site/ })).toBeChecked();
@@ -21,11 +23,11 @@ describe('ProfileForm', () => {
   it('T241 : enregistre nom, pseudo, ville et thème', async () => {
     const onsave = vi.fn().mockResolvedValue(undefined);
     render(ProfileForm, { profile: profile(), onsave, onpreview: vi.fn() });
-    const nom = screen.getByLabelText('Nom affiché');
+    const nom = screen.getByLabelText('Nom');
     await userEvent.clear(nom);
-    await userEvent.type(nom, 'Alice M.');
+    await userEvent.type(nom, 'Martin-Durand');
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
-    expect(onsave).toHaveBeenCalledWith({ display_name: 'Alice M.', username: 'alice_m', city: 'Lyon', theme: null });
+    expect(onsave).toHaveBeenCalledWith({ first_name: 'Alice', last_name: 'Martin-Durand', username: 'alice_m', city: 'Lyon', theme: null });
     expect(await screen.findByRole('status')).toHaveTextContent('enregistré');
   });
   it('T242 : pseudo pris → message sous le champ', async () => {
@@ -68,5 +70,14 @@ describe('ProfileForm', () => {
   it('T434 : pseudo choisi → pas de message d’accueil', () => {
     render(ProfileForm, { profile: profile(), onsave: vi.fn(), onpreview: vi.fn() });
     expect(screen.queryByRole('note')).toBeNull();
+  });
+  it('T247 : champs vidés → null (efface la valeur)', async () => {
+    const onsave = vi.fn().mockResolvedValue(undefined);
+    render(ProfileForm, { profile: profile(), onsave, onpreview: vi.fn() });
+    await userEvent.clear(screen.getByLabelText('Prénom'));
+    await userEvent.clear(screen.getByLabelText('Nom'));
+    await userEvent.clear(screen.getByLabelText('Ville'));
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(onsave).toHaveBeenCalledWith(expect.objectContaining({ first_name: null, last_name: null, city: null }));
   });
 });

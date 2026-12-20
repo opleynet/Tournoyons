@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AppError } from '../errors';
-import type { AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository } from '../types';
+import type { FederationData, AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository } from '../types';
 
-const COLS = 'id,username,display_name,city,avatar_url,theme,role,status,created_at';
+const COLS =
+  'id,username,display_name,city,avatar_url,theme,first_name,last_name,fide_id,ffe_licence,chessbar_username,federation_data,role,status,created_at';
 
 /**
  * Le client doit porter le JWT de l'utilisateur : la RLS s'applique au profil propre,
@@ -24,6 +25,12 @@ export class SupabaseProfileRepository implements ProfileRepository {
       throw error;
     }
     return (data as Profile | null) ?? null;
+  }
+
+  async saveFederation(_id: string, data: FederationData | null) {
+    // La fonction SQL écrit pour l'appelant authentifié (auth.uid()) : le champ n'est pas modifiable directement.
+    const { error } = await this.db.rpc('set_my_federation_data', { p_data: data });
+    if (error) throw error;
   }
 
   async adminList(p: AdminListParams) {

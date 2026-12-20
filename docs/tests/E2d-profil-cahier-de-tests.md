@@ -1,0 +1,19 @@
+# Cahier de tests — Étape 2d (profil 3 colonnes)
+
+| N° | Exigence | Test | Résultat attendu | Auto |
+|---|---|---|---|---|
+| T500–T503 | 03,06 | Lecture fiche FIDE (page récente, ancienne, autre numéro, page vide) | données extraites ou `null` | O |
+| T510–T517 | 03,06 | Client FIDE : URL fixe, numéro invalide, 404, injoignable, 5xx, illisible, taille, redirection | erreurs `INVALID_FIDE_ID`, `FIDE_NOT_FOUND`, `FIDE_UNAVAILABLE`, `FIDE_UNREADABLE` | O |
+| T520–T526 | 01,02,08,05 | PATCH /me : nom/prénom, FIDE, FFE, ChessBar, effacement, `federation_data` ignoré, suspendu | validations et 403 | O |
+| T530–T539 | 03,04,05,07,09 | POST /me/federation/refresh : 401, succès + source, FIDE prioritaire, FFE 501, aucun numéro, échec conserve l'ancien, 429, numéro changé, suspendu, isolation | codes attendus | O |
+| T600–T606 | 05,09 | Base (SQL, annulé) : colonnes, contraintes, `federation_data` non modifiable en direct, fonction dédiée, isolation, anonyme refusé | tous OK | O (SQL) |
+| T240,T247 | 01 | ProfileForm : Prénom/Nom, champs vidés → null | OK | O |
+| T540–T550 | 02,03,04,05 | FederationCard : préremplie, sans donnée, source+lien+date, récupération, validations, erreurs lisibles, FFE seule, effacement, priorité FIDE, suspendu | OK | O |
+| T560–T565 | 08 | ChessBarCard : « déclaré par vous », lien Google Play, enregistrement, null, validation, suspendu | OK | O |
+| T560 (api) | 03 | Client : `refreshFederation` | POST /me/federation/refresh | O |
+| M30 | 03 | **Manuel** : saisir votre vrai numéro FIDE sur le site déployé, cliquer, vérifier nom/classements/source | données exactes | N |
+| M31 | 04 | **Manuel** : saisir une licence FFE seule | message « pas encore disponible » | N |
+| M32 | 08 | **Manuel** : enregistrer un pseudo ChessBar | « enregistré » | N |
+| M33 | — | **Manuel** : profil à 3 colonnes sur ordinateur, empilé sur téléphone | OK | N |
+
+Exécution locale : API 145+ tests, site 153 tests, `svelte-check` 0 erreur ; Chrome (API simulée) : 3 colonnes à 1280 px, empilement à 390 px, aucune cible tactile < 44 px sur téléphone, aucun débordement horizontal. Le test M30 reste à faire sur le site réel : la page FIDE n'est pas accessible depuis mon environnement.

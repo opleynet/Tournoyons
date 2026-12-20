@@ -20,6 +20,18 @@ export interface EventItem {
 
 export interface Page<T> { items: T[]; page: number; pageSize: number; total: number }
 
+/** Données publiques copiées d'une fédération, toujours accompagnées de leur source et de leur date. */
+export interface FederationData {
+  source: 'FIDE';
+  source_url: string;
+  fetched_at: string;
+  name: string | null;
+  federation: string | null;
+  title: string | null;
+  birth_year: number | null;
+  ratings: { standard: number | null; rapid: number | null; blitz: number | null };
+}
+
 export interface Profile {
   id: string;
   username: string;
@@ -27,12 +39,28 @@ export interface Profile {
   city: string | null;
   avatar_url: string | null;
   theme: Theme | null;
+  first_name: string | null;
+  last_name: string | null;
+  fide_id: string | null;
+  ffe_licence: string | null;
+  chessbar_username: string | null;
+  federation_data: FederationData | null;
   role: Role;
   status: AccountStatus;
   created_at: string;
 }
 export interface AdminUser extends Profile { email: string | null }
-export interface ProfilePatch { username?: string; display_name?: string; city?: string; theme?: Theme | null }
+export interface ProfilePatch {
+  username?: string;
+  display_name?: string;
+  city?: string | null;
+  theme?: Theme | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  fide_id?: string | null;
+  ffe_licence?: string | null;
+  chessbar_username?: string | null;
+}
 
 export interface SearchFilters { q: string; country: string; from: string; to: string; cadence: Cadence | ''; page: number }
 export interface AdminFilters { q: string; role: Role | ''; status: AccountStatus | ''; page: number }

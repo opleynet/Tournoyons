@@ -88,4 +88,10 @@ describe('client API', () => {
     await r.api.adminPatchUser('u', { status: 'suspended' });
     expect(JSON.parse(r.fetchMock.mock.calls[0]![1].body)).toEqual({ status: 'suspended' });
   });
+  it('T560 : refreshFederation appelle POST /me/federation/refresh avec le jeton', async () => {
+    const { api, fetchMock } = make(json(200, { source: 'FIDE' }));
+    expect(await api.refreshFederation()).toEqual({ source: 'FIDE' });
+    expect(fetchMock.mock.calls[0]![0]).toBe('https://api.test/me/federation/refresh');
+    expect(fetchMock.mock.calls[0]![1].method).toBe('POST');
+  });
 });

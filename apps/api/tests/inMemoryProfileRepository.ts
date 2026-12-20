@@ -1,5 +1,5 @@
 import { AppError } from '../src/errors';
-import type { AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository } from '../src/types';
+import type { FederationData, AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository } from '../src/types';
 
 export type ProfileRow = AdminUser;
 
@@ -25,6 +25,11 @@ export class InMemoryProfileRepository implements ProfileRepository {
     }
     Object.assign(r, patch);
     return this.strip(r);
+  }
+
+  async saveFederation(id: string, data: FederationData | null) {
+    const r = this.rows.find((p) => p.id === id);
+    if (r) r.federation_data = data;
   }
 
   async adminList(p: AdminListParams) {

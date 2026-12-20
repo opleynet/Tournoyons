@@ -1,5 +1,5 @@
 import { AppError } from '../errors';
-import type { AdminListParams, AccountStatus, Profile, ProfilePatch, ProfileRepository, Role } from '../types';
+import type { FederationClient, AdminListParams, AccountStatus, Profile, ProfilePatch, ProfileRepository, Role } from '../types';
 
 /** Ne garde que les champs publics du profil (jamais d'e-mail). */
 const toPublic = (p: Profile): Profile => ({
@@ -9,13 +9,23 @@ const toPublic = (p: Profile): Profile => ({
   city: p.city,
   avatar_url: p.avatar_url,
   theme: p.theme,
+  first_name: p.first_name,
+  last_name: p.last_name,
+  fide_id: p.fide_id,
+  ffe_licence: p.ffe_licence,
+  chessbar_username: p.chessbar_username,
+  federation_data: p.federation_data,
   role: p.role,
   status: p.status,
   created_at: p.created_at,
 });
 
 export class ProfileService {
-  constructor(private repo: ProfileRepository) {}
+  constructor(
+    private repo: ProfileRepository,
+    private federation?: FederationClient,
+    private now: () => Date = () => new Date(),
+  ) {}
 
   async getMe(userId: string) {
     const p = await this.repo.findById(userId);
@@ -41,6 +51,28 @@ export class ProfileService {
     const p = await this.repo.update(userId, patch);
     if (!p) throw new AppError(404, 'PROFILE_NOT_FOUND', 'Profil introuvable');
     return toPublic(p);
+  }
+
+  /**
+   * Récupère les infos publiques de la fédération : FIDE si un numéro FIDE est renseigné, sinon FFE.
+   * La FFE n'a pas d'accès automatique pour l'instant : on le dit clairement plutôt que d'inventer des données.
+   */
+  async refreshFederation(userId: string) {
+    const p = await this.requireActive(userId);
+    if (p.fide_id) {
+      const last = p.federation_data;
+      if (last && last.source_url.endsWith(`/${p.fide_id}`) && this.now().getTime() - Date.parse(last.fetched_at) < 60_000) {
+        throw new AppError(429, 'TOO_SOON', 'Patientez une minute avant de relancer la récupération');
+      }
+      if (!this.federation) throw new AppError(502, 'FIDE_UNAVAILABLE', 'Récupération FIDE indisponible');
+      const data = await this.federation.fetchFide(p.fide_id);
+      await this.repo.saveFederation(userId, data);
+      return data;
+    }
+    if (p.ffe_licence) {
+      throw new AppError(501, 'FFE_NOT_AVAILABLE', 'La récupération automatique des infos FFE n’est pas encore disponible');
+    }
+    throw new AppError(400, 'NO_FEDERATION_ID', 'Renseignez votre numéro FIDE ou votre licence FFE');
   }
 
   /** Droit à l'effacement : un compte suspendu peut se supprimer ; le dernier admin actif, non. */

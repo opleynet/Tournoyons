@@ -62,6 +62,12 @@ export interface Profile {
   avatar_url: string | null;
   /** null = thème par défaut du site. */
   theme: Theme | null;
+  first_name: string | null;
+  last_name: string | null;
+  fide_id: string | null;
+  ffe_licence: string | null;
+  chessbar_username: string | null;
+  federation_data: FederationData | null;
   role: Role;
   status: AccountStatus;
   created_at: string;
@@ -77,6 +83,12 @@ export interface ProfilePatch {
   display_name?: string;
   city?: string;
   theme?: Theme | null;
+  /** null efface la valeur. */
+  first_name?: string | null;
+  last_name?: string | null;
+  fide_id?: string | null;
+  ffe_licence?: string | null;
+  chessbar_username?: string | null;
 }
 
 export interface AdminListParams {
@@ -95,5 +107,23 @@ export interface ProfileRepository {
   adminSetUser(id: string, patch: { role?: Role; status?: AccountStatus }): Promise<Profile | null>;
   adminDelete(id: string): Promise<boolean>;
   /** Supprime le compte de connexion de l'appelant (profil et données liées en cascade). */
+  /** Enregistre les données de fédération de l'appelant (seul le serveur peut les écrire). */
+  saveFederation(id: string, data: FederationData | null): Promise<void>;
   deleteOwn(id: string): Promise<'deleted' | 'not_found' | 'last_admin'>;
+}
+
+/** Données publiques copiées depuis une fédération ; la source et la date sont toujours conservées. */
+export interface FederationData {
+  source: 'FIDE';
+  source_url: string;
+  fetched_at: string;
+  name: string | null;
+  federation: string | null;
+  title: string | null;
+  birth_year: number | null;
+  ratings: { standard: number | null; rapid: number | null; blitz: number | null };
+}
+
+export interface FederationClient {
+  fetchFide(id: string): Promise<FederationData>;
 }

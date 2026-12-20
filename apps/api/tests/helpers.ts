@@ -4,7 +4,7 @@ import { createJwtVerifier } from '../src/middlewares/auth';
 import { EventService } from '../src/services/eventService';
 import { StatsService } from '../src/services/statsService';
 import { ProfileService } from '../src/services/profileService';
-import type { EventRecord, EventRepository } from '../src/types';
+import type { EventRecord, EventRepository, FederationClient } from '../src/types';
 import { InMemoryProfileRepository, type ProfileRow } from './inMemoryProfileRepository';
 import { InMemoryEventRepository } from './inMemoryEventRepository';
 
@@ -52,6 +52,12 @@ export function prof(o: Partial<ProfileRow> = {}): ProfileRow {
     city: null,
     avatar_url: null,
     theme: null,
+    first_name: null,
+    last_name: null,
+    fide_id: null,
+    ffe_licence: null,
+    chessbar_username: null,
+    federation_data: null,
     role: 'user',
     status: 'active',
     created_at: '2026-12-01T10:00:00.000Z',
@@ -73,10 +79,12 @@ export function seedProfiles(): ProfileRow[] {
 export function makeApp(
   repo: EventRepository = new InMemoryEventRepository(),
   profiles: InMemoryProfileRepository = new InMemoryProfileRepository(seedProfiles()),
+  federation?: FederationClient,
+  now?: () => Date,
 ) {
   const app = createApp({
     eventService: new EventService(repo),
-    profileService: new ProfileService(profiles),
+    profileService: new ProfileService(profiles, federation, now),
     statsService: new StatsService(repo instanceof InMemoryEventRepository ? repo : new InMemoryEventRepository()),
     verifyToken: createJwtVerifier(jwks, ISSUER),
   });

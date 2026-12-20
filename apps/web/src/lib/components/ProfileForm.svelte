@@ -7,7 +7,9 @@
   } = $props();
 
   /* svelte-ignore state_referenced_locally */
-  let name = $state(profile.display_name ?? '');
+  let firstName = $state(profile.first_name ?? '');
+  /* svelte-ignore state_referenced_locally */
+  let lastName = $state(profile.last_name ?? '');
   /* svelte-ignore state_referenced_locally */
   let username = $state(profile.username);
   /* svelte-ignore state_referenced_locally */
@@ -39,9 +41,13 @@
       usernameError = 'Le pseudo doit faire 3 à 30 caractères : lettres, chiffres ou _.';
       return;
     }
-    const patch: ProfilePatch = { username, theme: theme === '' ? null : (theme as Theme) };
-    if (name.trim()) patch.display_name = name.trim();
-    if (city.trim()) patch.city = city.trim();
+    const patch: ProfilePatch = {
+      first_name: firstName.trim() || null,
+      last_name: lastName.trim() || null,
+      username,
+      city: city.trim() || null,
+      theme: theme === '' ? null : (theme as Theme),
+    };
     busy = true;
     try {
       await onsave(patch);
@@ -62,7 +68,8 @@
 {#if suspended}<p class="error banner" role="alert">Votre compte est suspendu : vous ne pouvez plus modifier votre profil.</p>{/if}
 
 <form onsubmit={submit} aria-label="Mon profil" novalidate>
-  <div class="field"><label for="nom">Nom affiché</label><input id="nom" type="text" maxlength="50" bind:value={name} disabled={suspended} /></div>
+  <div class="field"><label for="prenom">Prénom</label><input id="prenom" type="text" maxlength="60" autocomplete="given-name" bind:value={firstName} disabled={suspended} /></div>
+  <div class="field"><label for="nom">Nom</label><input id="nom" type="text" maxlength="60" autocomplete="family-name" bind:value={lastName} disabled={suspended} /></div>
   <div class="field">
     <label for="pseudo">Pseudo</label>
     <input id="pseudo" type="text" maxlength="30" bind:value={username} disabled={suspended} aria-invalid={usernameError ? 'true' : undefined} aria-describedby={usernameError ? 'pseudo-err' : undefined} />
@@ -86,7 +93,7 @@
 </form>
 
 <style>
-  form { display: flex; flex-direction: column; gap: 20px; max-width: 480px; }
+  form { display: flex; flex-direction: column; gap: 20px; }
   fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   legend { padding: 0; margin-bottom: 10px; }
   .opt { display: flex; align-items: center; gap: 12px; padding: 15px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-big); cursor: pointer; color: var(--text); font-weight: 400; font-size: 16px; }
@@ -94,6 +101,6 @@
   .opt input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; }
   .opt span { display: flex; flex-direction: column; }
   small { color: var(--muted); font-size: 14px; }
-  .welcome { padding: 12px 16px; background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius); margin: 0 0 16px; max-width: 480px; }
+  .welcome { padding: 12px 16px; background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius); margin: 0 0 16px; }
   .banner { padding: 12px 16px; border: 1px solid var(--danger); border-radius: var(--radius); margin-bottom: 16px; }
 </style>

@@ -28,7 +28,7 @@
   </nav>
   <div class="who">
     {#if app.signedIn}
-      <a class="btn" href="/profil">{app.profile?.display_name ?? app.profile?.username ?? 'Mon profil'}</a>
+      <a class="btn" href="/profil">{app.profile?.first_name ?? app.profile?.username ?? 'Mon profil'}</a>
       <button class="btn" type="button" onclick={async () => { await signOut(); location.assign('/'); }}>Déconnexion</button>
     {:else}
       <a class="btn" href="/connexion">Se connecter</a>

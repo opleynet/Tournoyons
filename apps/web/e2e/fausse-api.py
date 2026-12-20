@@ -1,13 +1,22 @@
 import json, http.server
 EV=[{"id":"11111111-1111-1111-1111-111111111111","name":"Open de Paris","sport":"chess","description":"Neuf rondes.","start_date":"2027-03-17","end_date":"2027-03-21","country":"FR","city":"Paris","cadence":"classic","website_url":"https://exemple.fr/open"},
 {"id":"22222222-2222-2222-2222-222222222222","name":"<img src=x onerror=alert(1)>","sport":"chess","description":None,"start_date":"2027-04-02","end_date":"2027-04-02","country":"BE","city":"Liège","cadence":"blitz","website_url":"javascript:alert(1)"}]
-ME={'id':'u1','username':'user_0a1b2c3d4e5f','display_name':'Alice','city':'Lyon','avatar_url':None,'theme':None,'role':'user','status':'active','created_at':'2026-01-01T00:00:00Z'}
+ME={'id':'u1','username':'user_0a1b2c3d4e5f','display_name':'Alice','city':'Lyon','avatar_url':None,'theme':None,'first_name':'Marie','last_name':'Dupont','fide_id':'4123456','ffe_licence':None,'chessbar_username':None,'federation_data':None,'role':'user','status':'active','created_at':'2026-01-01T00:00:00Z'}
 DELETED=[]
 class H(http.server.BaseHTTPRequestHandler):
     def _cors(s):
         o=s.headers.get('Origin')
         if o: s.send_header('Access-Control-Allow-Origin',o); s.send_header('Access-Control-Allow-Headers','Authorization,Content-Type'); s.send_header('Access-Control-Allow-Methods','GET,POST,PATCH,DELETE,OPTIONS')
     def do_OPTIONS(s): s.send_response(204); s._cors(); s.end_headers()
+    def do_PATCH(s):
+        n=int(s.headers.get('content-length') or 0); ME.update(json.loads(s.rfile.read(n) or b'{}'))
+        d=json.dumps(ME).encode(); s.send_response(200); s.send_header('content-type','application/json'); s._cors(); s.end_headers(); s.wfile.write(d)
+    def do_POST(s):
+        if s.path=='/me/federation/refresh':
+            ME['federation_data']={'source':'FIDE','source_url':'https://ratings.fide.com/profile/4123456','fetched_at':'2026-12-20T13:00:00.000Z','name':'Dupont, Marie','federation':'France','title':'Candidate Master','birth_year':1985,'ratings':{'standard':1723,'rapid':1675,'blitz':None}}
+            d=json.dumps(ME['federation_data']).encode(); c=200
+        else: d=b'{}'; c=404
+        s.send_response(c); s.send_header('content-type','application/json'); s._cors(); s.end_headers(); s.wfile.write(d)
     def do_DELETE(s):
         if s.path=='/me': DELETED.append(1); s.send_response(204); s._cors(); s.end_headers()
         else: s.send_response(404); s._cors(); s.end_headers()

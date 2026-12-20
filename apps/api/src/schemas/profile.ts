@@ -7,6 +7,9 @@ const username = z
   .transform((s) => s.trim().toLowerCase())
   .pipe(z.string().regex(/^[a-z0-9_]{3,30}$/, '3 à 30 caractères : lettres, chiffres, _'));
 
+const trimmed = (re: RegExp, msg: string, upper = false) =>
+  z.string().transform((v) => (upper ? v.trim().toUpperCase() : v.trim())).pipe(z.string().regex(re, msg));
+
 // Les champs inconnus (role, status, id…) sont retirés par zod : ils n'atteignent jamais le service.
 export const updateProfileSchema = z
   .object({
@@ -14,6 +17,11 @@ export const updateProfileSchema = z
     display_name: cleanText(1, 50).optional(),
     city: cleanText(1, 100).optional(),
     theme: z.enum(THEMES).nullable().optional(),
+    first_name: cleanText(1, 60).nullable().optional(),
+    last_name: cleanText(1, 60).nullable().optional(),
+    fide_id: trimmed(/^\d{1,10}$/, '1 à 10 chiffres').nullable().optional(),
+    ffe_licence: trimmed(/^[A-Z0-9]{4,12}$/, '4 à 12 lettres ou chiffres', true).nullable().optional(),
+    chessbar_username: trimmed(/^[A-Za-z0-9_.-]{2,40}$/, '2 à 40 caractères : lettres, chiffres, _ . -').nullable().optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     message: 'Aucun champ modifiable fourni',
