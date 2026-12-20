@@ -84,6 +84,15 @@ export class ListingService {
     });
   }
 
+  /** Prix par place estimé avant publication : mêmes distances et même partage que l'annonce publiée. */
+  async previewFares(userId: string, eventId: string, i: { city: string; stops: string[]; seats: number; kmCostCents: number }) {
+    await this.profiles.requireActive(userId);
+    const e = await this.publishedEvent(eventId);
+    const route = [i.city, ...i.stops, this.eventLabel(e)];
+    const legs = await this.legs(route);
+    return { route, legs_km: legs, full_car: legs ? fullCarFares(legs, i.kmCostCents, i.seats) : null };
+  }
+
   async detail(userId: string, id: string) {
     await this.profiles.requireActive(userId);
     const listing = await this.listing(id);

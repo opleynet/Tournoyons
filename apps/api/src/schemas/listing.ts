@@ -60,3 +60,11 @@ export const requestSchema = z.object({
   after: z.number().int().min(0).max(5),
   message: cleanText(0, 300).optional(),
 });
+
+const many = (v: unknown) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+export const farePreviewSchema = z.object({
+  city: cleanText(1, 100),
+  stop: z.preprocess(many, z.array(cleanText(1, 100)).max(5)),
+  seats: z.coerce.number().int().min(1).max(8),
+  km: z.coerce.number().int().min(0).max(100).default(15),
+});

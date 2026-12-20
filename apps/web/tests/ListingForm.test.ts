@@ -142,4 +142,38 @@ describe('ListingForm', () => {
     render(ListingForm, { kind: 'housing', event, onsubmit: vi.fn() });
     expect(screen.queryByRole('button', { name: 'Ajouter une étape' })).toBeNull();
   });
+
+  describe('prix estimé par place', () => {
+    const fares = { route: ['Lyon', 'Paris'], legs_km: [465], full_car: [1740] };
+    it('T1415 : ville saisie → prix par personne et distance affichés', async () => {
+      const previewFares = vi.fn().mockResolvedValue(fares);
+      render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn(), previewFares, previewDebounceMs: 0 });
+      expect(screen.queryByText(/Prix estimé/)).toBeNull();
+      await userEvent.type(screen.getByLabelText('Ville de départ'), 'Lyon');
+      expect(await screen.findByText(/17,40 € par personne/)).toBeInTheDocument();
+      expect(screen.getByText(/465 km/)).toBeInTheDocument();
+      expect(previewFares).toHaveBeenLastCalledWith({ city: 'Lyon', stops: [], seats: 1, kmCostCents: 15 });
+    });
+    it('T1416 : changer le coût au km ou les places recalcule', async () => {
+      const previewFares = vi.fn().mockResolvedValue(fares);
+      render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn(), previewFares, previewDebounceMs: 0 });
+      await userEvent.type(screen.getByLabelText('Ville de départ'), 'Lyon');
+      await screen.findByText(/17,40/);
+      await userEvent.clear(screen.getByLabelText('Places')); await userEvent.type(screen.getByLabelText('Places'), '3');
+      await vi.waitFor(() => expect(previewFares).toHaveBeenLastCalledWith({ city: 'Lyon', stops: [], seats: 3, kmCostCents: 15 }));
+    });
+    it('T1417 : distances indisponibles → message, la publication reste possible', async () => {
+      render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn(), previewFares: vi.fn().mockResolvedValue({ route: [], legs_km: null, full_car: null }), previewDebounceMs: 0 });
+      await userEvent.type(screen.getByLabelText('Ville de départ'), 'Lyon');
+      expect(await screen.findByText(/calculé après publication|indisponible/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Publier l’annonce' })).toBeEnabled();
+    });
+    it('T1418 : pas d’estimation pour une demande de place ni pour un hébergement', async () => {
+      const previewFares = vi.fn().mockResolvedValue(fares);
+      render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn(), previewFares, previewDebounceMs: 0 });
+      await userEvent.click(screen.getByRole('radio', { name: 'Je cherche une place' }));
+      await userEvent.type(screen.getByLabelText('Ville de départ'), 'Lyon');
+      expect(previewFares).not.toHaveBeenCalled();
+    });
+  });
 });

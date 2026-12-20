@@ -1,4 +1,4 @@
-import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent, ListingDetailData, RequestItem } from '../types';
+import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent, ListingDetailData, RequestItem, FarePreview } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -54,6 +54,11 @@ export function createApiClient(d: ApiDeps) {
       call<Page<ListingWithEvent>>('GET', '/listings', { query: { kind: f.kind, region: f.region, department: f.department, q: f.q, event: f.event, from: f.from, page: f.page } }),
     listListings: (eventId: string, kind?: ListingKind) =>
       call<{ items: ListingItem[] }>('GET', `/events/${encodeURIComponent(eventId)}/listings`, { query: { kind } }),
+    previewFares: (eventId: string, i: { city: string; stops: string[]; seats: number; kmCostCents: number }) => {
+      const url = new URLSearchParams({ city: i.city, seats: String(i.seats), km: String(i.kmCostCents) });
+      for (const s of i.stops) url.append('stop', s);
+      return call<FarePreview>('GET', `/events/${encodeURIComponent(eventId)}/fare-preview?${url}`);
+    },
     createListing: (eventId: string, b: ListingInput) => call<ListingItem>('POST', `/events/${encodeURIComponent(eventId)}/listings`, { body: b }),
     getListing: (id: string) => call<ListingDetailData>('GET', `/listings/${encodeURIComponent(id)}`),
     requestSeat: (id: string, b: { city: string; after: number; message?: string }) => call<RequestItem>('POST', `/listings/${encodeURIComponent(id)}/requests`, { body: b }),

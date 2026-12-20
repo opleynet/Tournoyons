@@ -1,12 +1,14 @@
 <script lang="ts">
   import CityInput from './CityInput.svelte';
-  import { kindLabels, parseEuros } from '../services/listings';
-  import type { City, ListingInput, ListingKind, ListingMode } from '../types';
+  import { formatPrice, kindLabels, parseEuros } from '../services/listings';
+  import type { City, FarePreview, ListingInput, ListingKind, ListingMode } from '../types';
 
   const MAX_STOPS = 5;
-  let { kind, event, onsubmit, searchCities = async () => [] }: {
+  let { kind, event, onsubmit, searchCities = async () => [], previewFares, previewDebounceMs = 500 }: {
     kind: ListingKind; event: { start_date: string; end_date: string }; onsubmit: (i: ListingInput) => Promise<unknown>;
     searchCities?: (q: string) => Promise<City[]>;
+    previewFares?: (i: { city: string; stops: string[]; seats: number; kmCostCents: number }) => Promise<FarePreview>;
+    previewDebounceMs?: number;
   } = $props();
 
   const housing = $derived(kind === 'housing');
@@ -27,6 +29,29 @@
   let nextKey = 0;
   const addStop = () => { if (stops.length < MAX_STOPS) stops.push({ key: nextKey++, value: '' }); };
   const removeStop = (key: number) => { stops = stops.filter((s) => s.key !== key); };
+  // Estimation du prix par place : mêmes distances et même partage que l'annonce publiée.
+  let preview = $state<{ state: 'idle' | 'loading' | 'ok' | 'none'; fare?: number; km?: number }>({ state: 'idle' });
+  let ticket = 0;
+  $effect(() => {
+    const start = city.trim();
+    const steps = stops.map((x) => x.value.trim()).filter(Boolean);
+    const n = Number(seats);
+    const perKm = parseEuros(kmCost);
+    const ok = !!previewFares && !housing && mode === 'offer' && start.length >= 2 && Number.isInteger(n) && n >= 1 && n <= 8 && typeof perKm === 'number' && perKm <= 100;
+    const mine = ++ticket;
+    if (!ok) { preview = { state: 'idle' }; return; }
+    preview = { state: 'loading' };
+    const t = setTimeout(async () => {
+      try {
+        const r = await previewFares!({ city: start, stops: steps, seats: n, kmCostCents: perKm as number });
+        if (mine !== ticket) return;
+        preview = r.legs_km && r.full_car ? { state: 'ok', fare: r.full_car[0]!, km: r.legs_km.reduce((a, b) => a + b, 0) } : { state: 'none' };
+      } catch {
+        if (mine === ticket) preview = { state: 'none' };
+      }
+    }, previewDebounceMs);
+    return () => clearTimeout(t);
+  });
   let error = $state('');
   let busy = $state(false);
 
@@ -106,6 +131,13 @@
       <div class="f"><label for="kmcost">Coût par km (€)</label><input id="kmcost" inputmode="decimal" bind:value={kmCost} /></div>
     {/if}
   </div>
+  {#if !housing && mode === 'offer' && previewFares && preview.state !== 'idle'}
+    <p class="estimate" role="status">
+      {#if preview.state === 'loading'}Calcul du prix par place…
+      {:else if preview.state === 'ok'}Prix estimé : <strong>{preview.fare === 0 ? 'Gratuit' : `${formatPrice(preview.fare!)} par personne`}</strong> ({preview.km} km de {city.trim()} au tournoi, voiture pleine).
+      {:else}Distances indisponibles pour le moment : le prix sera calculé après publication si possible.{/if}
+    </p>
+  {/if}
   {#if !housing && mode === 'offer'}<p class="hint">Les distances sont calculées par la route ; chaque tronçon est partagé entre les personnes à bord, conducteur compris. Les frais par personne s’affichent dans l’annonce.</p>{/if}
   <div class="f"><label for="desc">Description</label><textarea id="desc" rows="4" maxlength="1000" bind:value={description}></textarea></div>
   <p class="hint">Ne publiez ni téléphone ni adresse précise : les échanges se font par les réponses à l’annonce.</p>
@@ -122,6 +154,7 @@
   fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
   legend { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
   .radio { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 400; font-size: 16px; }
+  .estimate { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
   .hint { color: var(--muted); font-size: 14px; margin: 0; }
   .btn { align-self: flex-start; }
   .stop { display: flex; gap: 8px; align-items: flex-end; }

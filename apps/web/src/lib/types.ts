@@ -170,6 +170,7 @@ export interface ListingDetailData {
   listing: ListingItem; replies: ReplyItem[]; route: string[]; fares: FaresInfo | null;
   passengers: PassengerItem[]; requests: RequestItem[]; members: Record<string, MemberCardInfo>;
 }
+export interface FarePreview { route: string[]; legs_km: number[] | null; full_car: number[] | null }
 export interface ReplyItem { id: string; listing_id: string; user_id: string; author_name: string; body: string; created_at: string }
 export interface ListingInput {
   kind: ListingKind;
