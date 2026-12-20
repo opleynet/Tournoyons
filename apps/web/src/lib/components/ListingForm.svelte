@@ -19,6 +19,7 @@
   let time = $state('');
   let seats = $state('1');
   let price = $state('');
+  let kmCost = $state('0,15');
   let description = $state('');
   let mode = $state<ListingMode>('offer');
   // Chaque étape a un identifiant stable : retirer l'une ne mélange pas le texte des autres.
@@ -42,12 +43,15 @@
     if (!from) return void (error = 'Indiquez la date.');
     if (housing && (!to || to < from)) return void (error = 'La date de fin doit suivre la date de début.');
     if (!Number.isInteger(n) || n < 1 || n > max) return void (error = `Le nombre doit être entre 1 et ${max}.`);
-    const cents = parseEuros(price);
+    const cents = housing ? parseEuros(price) : undefined;
     if (cents === null) return void (error = 'Montant invalide (exemple : 12,50).');
+    const perKm = !housing && mode === 'offer' ? parseEuros(kmCost) : undefined;
+    if (perKm === null || (perKm ?? 0) > 100 || kmCost.trim() === '') return void (error = 'Coût par km invalide (exemple : 0,15 ; 1 € maximum).');
     const input: ListingInput = { kind, mode: housing ? 'offer' : mode, city: city.trim(), date_from: from, seats: n };
     if (housing) input.date_to = to;
     if (!housing && time) input.depart_time = time;
     if (cents !== undefined) input.price_cents = cents;
+    if (perKm !== undefined) input.km_cost_cents = perKm;
     const steps = stops.map((x) => x.value.trim()).filter(Boolean);
     if (!housing && steps.length) input.stops = steps;
     if (description.trim()) input.description = description.trim();
@@ -96,8 +100,13 @@
   {/if}
   <div class="row">
     <div class="f"><label for="seats">{housing ? 'Couchages' : 'Places'}</label><input id="seats" inputmode="numeric" bind:value={seats} /></div>
-    <div class="f"><label for="price">{housing ? 'Prix par nuit (€)' : 'Participation aux frais (€)'}</label><input id="price" inputmode="decimal" placeholder="Vide = à discuter, 0 = gratuit" bind:value={price} /></div>
+    {#if housing}
+      <div class="f"><label for="price">Prix par nuit (€)</label><input id="price" inputmode="decimal" placeholder="Vide = à discuter, 0 = gratuit" bind:value={price} /></div>
+    {:else if mode === 'offer'}
+      <div class="f"><label for="kmcost">Coût par km (€)</label><input id="kmcost" inputmode="decimal" bind:value={kmCost} /></div>
+    {/if}
   </div>
+  {#if !housing && mode === 'offer'}<p class="hint">Les distances sont calculées par la route ; chaque tronçon est partagé entre les personnes à bord, conducteur compris. Les frais par personne s’affichent dans l’annonce.</p>{/if}
   <div class="f"><label for="desc">Description</label><textarea id="desc" rows="4" maxlength="1000" bind:value={description}></textarea></div>
   <p class="hint">Ne publiez ni téléphone ni adresse précise : les échanges se font par les réponses à l’annonce.</p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}

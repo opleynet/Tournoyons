@@ -19,6 +19,8 @@ export const createListingSchema = z
     date_to: isoDate.optional(),
     depart_time: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Heure HH:MM').optional(),
     seats: z.number().int(),
+    /** Coût partagé par kilomètre, en centimes (covoiturage). */
+    km_cost_cents: z.number().int().min(0).max(100).optional(),
     price_cents: z.number().int().min(0).max(100000).optional(),
     description: cleanText(0, 1000).optional(),
   })
@@ -51,4 +53,10 @@ export const listingSearchSchema = z.object({
   from: isoDate.optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const requestSchema = z.object({
+  city: cleanText(1, 100),
+  after: z.number().int().min(0).max(5),
+  message: cleanText(0, 300).optional(),
 });

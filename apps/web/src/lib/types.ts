@@ -90,6 +90,7 @@ export interface ProfilePatch {
   username?: string;
   display_name?: string;
   city?: string | null;
+  avatar_url?: string | null;
   theme?: Theme | null;
   first_name?: string | null;
   last_name?: string | null;
@@ -149,6 +150,8 @@ export interface ListingItem {
   city: string;
   /** Étapes intermédiaires (covoiturage), dans l'ordre du trajet. */
   stops?: string[];
+  km_cost_cents?: number;
+  legs_km?: number[] | null;
   date_from: string;
   date_to: string | null;
   depart_time: string | null;
@@ -157,6 +160,15 @@ export interface ListingItem {
   description: string | null;
   status: ListingStatus;
   created_at: string;
+}
+export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'withdrawn';
+export interface RequestItem { id: string; listing_id: string; user_id: string; author_name: string; city: string; after_index: number; message: string | null; status: RequestStatus; created_at: string }
+export interface PassengerItem { request_id: string; user_id: string; name: string; city: string; boarding_index: number }
+export interface FaresInfo { rate_cents: number; legs_km: number[]; full_car: number[]; passengers: Record<string, number> }
+export interface MemberCardInfo { name: string; avatar_url: string | null }
+export interface ListingDetailData {
+  listing: ListingItem; replies: ReplyItem[]; route: string[]; fares: FaresInfo | null;
+  passengers: PassengerItem[]; requests: RequestItem[]; members: Record<string, MemberCardInfo>;
 }
 export interface ReplyItem { id: string; listing_id: string; user_id: string; author_name: string; body: string; created_at: string }
 export interface ListingInput {
@@ -169,6 +181,8 @@ export interface ListingInput {
   depart_time?: string;
   seats: number;
   price_cents?: number;
+  /** Coût partagé par km, en centimes (covoiturage proposé). */
+  km_cost_cents?: number;
   description?: string;
 }
 

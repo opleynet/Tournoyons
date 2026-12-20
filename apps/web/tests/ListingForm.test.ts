@@ -15,7 +15,8 @@ describe('ListingForm', () => {
     expect(screen.getByLabelText('Date')).toHaveValue('2027-03-10');
     expect(screen.getByLabelText('Heure de départ')).toBeInTheDocument();
     expect(screen.getByLabelText('Places')).toBeInTheDocument();
-    expect(screen.getByLabelText('Participation aux frais (€)')).toBeInTheDocument();
+    expect(screen.getByLabelText('Coût par km (€)')).toHaveValue('0,15');
+    expect(screen.queryByLabelText('Participation aux frais (€)')).toBeNull();
     expect(screen.getByRole('radio', { name: 'Je propose des places' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Je cherche une place' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Du')).toBeNull();
@@ -30,15 +31,34 @@ describe('ListingForm', () => {
     expect(screen.queryByRole('radio')).toBeNull();
     expect(screen.queryByLabelText('Heure de départ')).toBeNull();
   });
-  it('T1412 : envoi d’un covoiturage — prix converti en centimes', async () => {
+  it('T1412 : envoi d’un covoiturage — coût au km converti en centimes', async () => {
     const onsubmit = vi.fn().mockResolvedValue(undefined);
     render(ListingForm, { kind: 'carpool', event, onsubmit });
     await userEvent.type(screen.getByLabelText('Ville de départ'), 'Lyon');
     await userEvent.type(screen.getByLabelText('Heure de départ'), '07:30');
     await userEvent.clear(screen.getByLabelText('Places')); await userEvent.type(screen.getByLabelText('Places'), '3');
-    await userEvent.type(screen.getByLabelText('Participation aux frais (€)'), '12,50');
+    await userEvent.clear(screen.getByLabelText('Coût par km (€)')); await userEvent.type(screen.getByLabelText('Coût par km (€)'), '0,2');
     await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
-    expect(onsubmit).toHaveBeenCalledWith({ kind: 'carpool', mode: 'offer', city: 'Lyon', date_from: '2027-03-10', depart_time: '07:30', seats: 3, price_cents: 1250 });
+    expect(onsubmit).toHaveBeenCalledWith({ kind: 'carpool', mode: 'offer', city: 'Lyon', date_from: '2027-03-10', depart_time: '07:30', seats: 3, km_cost_cents: 20 });
+  });
+  it('T1412b : coût au km invalide ou supérieur à 1 € → erreur, aucun envoi ; 0 = gratuit', async () => {
+    const onsubmit = vi.fn().mockResolvedValue(undefined);
+    render(ListingForm, { kind: 'carpool', event, onsubmit });
+    await userEvent.type(screen.getByLabelText('Ville de départ'), 'Lyon');
+    for (const bad of ['abc', '1,5', '-1']) {
+      await userEvent.clear(screen.getByLabelText('Coût par km (€)')); await userEvent.type(screen.getByLabelText('Coût par km (€)'), bad);
+      await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
+      expect(screen.getByRole('alert')).toHaveTextContent(/Coût par km/);
+    }
+    expect(onsubmit).not.toHaveBeenCalled();
+    await userEvent.clear(screen.getByLabelText('Coût par km (€)')); await userEvent.type(screen.getByLabelText('Coût par km (€)'), '0');
+    await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
+    expect(onsubmit).toHaveBeenCalledWith(expect.objectContaining({ km_cost_cents: 0 }));
+  });
+  it('T1412c : demande de place : pas de coût au km', async () => {
+    render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn() });
+    await userEvent.click(screen.getByRole('radio', { name: 'Je cherche une place' }));
+    expect(screen.queryByLabelText('Coût par km (€)')).toBeNull();
   });
   it('T1413 : participation vide = non précisée ; 0 = gratuit ; description envoyée', async () => {
     const onsubmit = vi.fn().mockResolvedValue(undefined);

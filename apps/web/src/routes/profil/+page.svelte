@@ -1,11 +1,13 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
+  import AvatarEditor from '$lib/components/AvatarEditor.svelte';
   import ProfileForm from '$lib/components/ProfileForm.svelte';
   import FederationCard from '$lib/components/FederationCard.svelte';
   import ChessBarCard from '$lib/components/ChessBarCard.svelte';
   import DeleteAccount from '$lib/components/DeleteAccount.svelte';
-  import { afterAccountDeleted, app, getApi, previewTheme, refreshProfile } from '$lib/app.svelte';
+  import { afterAccountDeleted, app, getApi, getSupabase, previewTheme, refreshProfile } from '$lib/app.svelte';
+  import { avatarPath } from '$lib/services/avatar';
   import { loginRedirectTarget } from '$lib/services/guards';
   import type { ProfilePatch } from '$lib/types';
 
@@ -24,6 +26,24 @@
     await refreshProfile();
   }
 
+  // La photo va dans le dossier du membre (règles du stockage), puis son adresse est enregistrée par l'API.
+  const storedPath = (url: string | null) => url?.split('/object/public/avatars/')[1] ?? null;
+  async function uploadAvatar(photo: Blob) {
+    const me = app.profile!;
+    const path = avatarPath(me.id, photo.type || 'image/jpeg');
+    const bucket = getSupabase().storage.from('avatars');
+    const up = await bucket.upload(path, photo, { contentType: photo.type || 'image/jpeg', upsert: false });
+    if (up.error) throw up.error;
+    const old = storedPath(me.avatar_url);
+    await save({ avatar_url: bucket.getPublicUrl(path).data.publicUrl });
+    if (old) await bucket.remove([old]).catch(() => undefined);
+  }
+  async function removeAvatar() {
+    const old = storedPath(app.profile!.avatar_url);
+    await save({ avatar_url: null });
+    if (old) await getSupabase().storage.from('avatars').remove([old]).catch(() => undefined);
+  }
+
   async function refreshFederation() {
     const data = await getApi().refreshFederation();
     if (app.profile) app.profile = { ...app.profile, federation_data: data };
@@ -38,6 +58,7 @@
   <div class="cols">
     <section aria-labelledby="h-site">
       <h2 id="h-site">Mon compte du site</h2>
+      <AvatarEditor name={app.profile.display_name || app.profile.username} url={app.profile.avatar_url} onupload={uploadAvatar} onremove={removeAvatar} />
       <ProfileForm profile={app.profile} onsave={save} onpreview={previewTheme} searchCities={(q) => getApi().searchCities(q)} />
       <DeleteAccount ondelete={deleteAccount} />
     </section>

@@ -11,6 +11,7 @@ import { InMemoryProfileRepository, type ProfileRow } from './inMemoryProfileRep
 import { InMemoryEventRepository } from './inMemoryEventRepository';
 import { InMemoryListingRepository } from './inMemoryListingRepository';
 import { ListingService } from '../src/services/listingService';
+import type { RoutingService } from '../src/services/routingService';
 
 export const ISSUER = 'https://test.supabase.co/auth/v1';
 const KID = 'test-key-1';
@@ -88,12 +89,13 @@ export function makeApp(
   cityService: CityService = createCityService(async () => new Response('[]')),
   importService?: ImportService,
   listings: InMemoryListingRepository = new InMemoryListingRepository(profiles, repo),
+  routing?: RoutingService,
 ) {
-  const profileService = new ProfileService(profiles, federation, now);
+  const profileService = new ProfileService(profiles, federation, now, 'https://test.supabase.co');
   const app = createApp({
     eventService: new EventService(repo),
     profileService,
-    listingService: new ListingService(listings, repo, profileService),
+    listingService: new ListingService(listings, repo, profileService, routing),
     cityService,
     importService,
     statsService: new StatsService(repo instanceof InMemoryEventRepository ? repo : new InMemoryEventRepository(), profiles, undefined, listings),

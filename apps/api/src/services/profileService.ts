@@ -25,6 +25,8 @@ export class ProfileService {
     private repo: ProfileRepository,
     private federation?: FederationClient,
     private now: () => Date = () => new Date(),
+    /** Origine du projet Supabase (https://xxx.supabase.co) : seule source d'avatars acceptée. */
+    private avatarBase?: string,
   ) {}
 
   async getMe(userId: string) {
@@ -48,6 +50,13 @@ export class ProfileService {
 
   async updateMe(userId: string, patch: ProfilePatch) {
     await this.requireActive(userId);
+    if (patch.avatar_url) {
+      const prefix = this.avatarBase ? `${this.avatarBase.replace(/\/$/, '')}/storage/v1/object/public/avatars/${userId}/` : null;
+      const file = prefix && patch.avatar_url.startsWith(prefix) ? patch.avatar_url.slice(prefix.length) : null;
+      if (!file || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}$/.test(file) || file.includes('..')) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Adresse d’avatar invalide', [{ path: 'avatar_url', message: 'Photo non reconnue' }]);
+      }
+    }
     const p = await this.repo.update(userId, patch);
     if (!p) throw new AppError(404, 'PROFILE_NOT_FOUND', 'Profil introuvable');
     return toPublic(p);

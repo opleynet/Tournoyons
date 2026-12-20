@@ -16,6 +16,7 @@ export const updateProfileSchema = z
     username: username.optional(),
     display_name: cleanText(1, 50).nullable().optional(),
     city: cleanText(1, 100).nullable().optional(),
+    avatar_url: z.string().max(300).nullable().optional(),
     theme: z.enum(THEMES).nullable().optional(),
     first_name: cleanText(1, 60).nullable().optional(),
     last_name: cleanText(1, 60).nullable().optional(),

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../types';
+import type { ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord, RequestRecord, MemberCard } from '../types';
+import { AppError } from '../errors';
 
 /** Le client doit porter le JWT de l'appelant : la RLS s'applique ; le nom d'auteur est posé par la base. */
 export class SupabaseListingRepository implements ListingRepository, ListingStatsRepository {
@@ -74,5 +75,38 @@ export class SupabaseListingRepository implements ListingRepository, ListingStat
   async removeReply(id: string) {
     const { error } = await this.db.from('listing_replies').delete().eq('id', id);
     if (error) throw error;
+  }
+
+  async listRequests(listingId: string) {
+    const { data, error } = await this.db.from('carpool_requests').select('*').eq('listing_id', listingId).order('created_at', { ascending: true }).limit(200);
+    if (error) throw error;
+    return (data ?? []) as RequestRecord[];
+  }
+  async findRequest(id: string) {
+    const { data, error } = await this.db.from('carpool_requests').select('*').eq('id', id).maybeSingle();
+    if (error) throw error;
+    return (data as RequestRecord | null) ?? null;
+  }
+  async addRequest(d: { listing_id: string; user_id: string; city: string; after_index: number; message: string | null }) {
+    const { data, error } = await this.db.from('carpool_requests').insert(d).select().single();
+    if (error?.code === '23505') throw new AppError(409, 'ALREADY_REQUESTED', 'Vous avez déjà une candidature sur cette annonce');
+    if (error) throw error;
+    return data as RequestRecord;
+  }
+  async setRequestStatus(id: string, status: 'declined' | 'withdrawn') {
+    const { error } = await this.db.from('carpool_requests').update({ status }).eq('id', id);
+    if (error) throw error;
+  }
+  async acceptRequest(id: string, stops: string[], legsKm: number[] | null) {
+    const { error } = await this.db.rpc('accept_carpool_request', { p_request: id, p_stops: stops, p_legs: legsKm });
+    if (error?.code === '55000') throw new AppError(409, 'ALREADY_HANDLED', 'Plus de place ou candidature déjà traitée');
+    if (error?.code === '42501') throw new AppError(403, 'FORBIDDEN', 'Droits insuffisants');
+    if (error) throw error;
+  }
+  async memberCards(ids: string[]): Promise<MemberCard[]> {
+    if (!ids.length) return [];
+    const { data, error } = await this.db.rpc('member_cards', { p_ids: ids });
+    if (error) throw error;
+    return (data ?? []) as MemberCard[];
   }
 }

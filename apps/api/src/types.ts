@@ -97,6 +97,7 @@ export interface ProfilePatch {
   username?: string;
   display_name?: string | null;
   city?: string | null;
+  avatar_url?: string | null;
   theme?: Theme | null;
   /** null efface la valeur. */
   first_name?: string | null;
@@ -191,6 +192,9 @@ export interface ListingRecord {
   city: string;
   /** Étapes intermédiaires d'un covoiturage, dans l'ordre du trajet (0 à 5). */
   stops: string[];
+  /** Coût partagé par km (centimes) ; distances routières des tronçons (km), null si non calculées. */
+  km_cost_cents: number;
+  legs_km: number[] | null;
   date_from: string;
   date_to: string | null;
   depart_time: string | null;
@@ -210,6 +214,21 @@ export interface ReplyRecord {
   body: string;
   created_at: string;
 }
+
+export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'withdrawn';
+export interface RequestRecord {
+  id: string;
+  listing_id: string;
+  user_id: string;
+  author_name: string;
+  city: string;
+  /** Position d'insertion : 0 = après le départ, 1 = après la première étape… */
+  after_index: number;
+  message: string | null;
+  status: RequestStatus;
+  created_at: string;
+}
+export interface MemberCard { id: string; name: string; avatar_url: string | null }
 
 export interface ListingEventInfo {
   id: string;
@@ -247,4 +266,11 @@ export interface ListingRepository {
   findReply(id: string): Promise<ReplyRecord | null>;
   addReply(data: { listing_id: string; user_id: string; body: string }): Promise<ReplyRecord>;
   removeReply(id: string): Promise<void>;
+  listRequests(listingId: string): Promise<RequestRecord[]>;
+  findRequest(id: string): Promise<RequestRecord | null>;
+  addRequest(data: { listing_id: string; user_id: string; city: string; after_index: number; message: string | null }): Promise<RequestRecord>;
+  setRequestStatus(id: string, status: 'declined' | 'withdrawn'): Promise<void>;
+  /** Atomique : accepte la candidature et remplace les étapes et distances de l'annonce. */
+  acceptRequest(id: string, stops: string[], legsKm: number[] | null): Promise<void>;
+  memberCards(ids: string[]): Promise<MemberCard[]>;
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import Pagination from './Pagination.svelte';
+  import { fareLabel } from '../services/fare';
   import { formatPrice, kindLabels, listingWhen, routeLabel, seatsLabel } from '../services/listings';
   import type { ListingKind, ListingWithEvent, Page } from '../types';
 
@@ -26,7 +27,7 @@
           {#if l.mode === 'request'}<span class="chip">Je cherche une place</span>{/if}
         </div>
         <div class="meta">{listingWhen(l)}</div>
-        <div class="meta">{seatsLabel(l.kind, l.seats)} · <span>{formatPrice(l.price_cents)}</span> · par {l.author_name || 'un membre'}</div>
+        <div class="meta">{seatsLabel(l.kind, l.seats)} · <span>{l.kind === 'carpool' && l.mode === 'offer' && l.km_cost_cents !== undefined ? fareLabel({ legs_km: l.legs_km, km_cost_cents: l.km_cost_cents, seats: l.seats }) : formatPrice(l.price_cents)}</span> · par {l.author_name || 'un membre'}</div>
         <div class="event">Tournoi : <a href={`/tournois/${l.event.id}`}>{l.event.name}</a> · {l.event.city}</div>
         <a class="btn" href={`/annonces/${l.id}`}>{t.view}<span class="sr"> à {l.city}</span></a>
       </li>

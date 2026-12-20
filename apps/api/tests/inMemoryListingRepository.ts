@@ -1,10 +1,11 @@
-import type { EventRepository, ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../src/types';
+import type { EventRepository, ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord, RequestRecord, MemberCard } from '../src/types';
 import type { InMemoryProfileRepository } from './inMemoryProfileRepository';
 
 /** Double de test : même contrat que SupabaseListingRepository (le nom d'auteur vient du profil, comme le déclencheur SQL). */
 export class InMemoryListingRepository implements ListingRepository, ListingStatsRepository {
   listings: ListingRecord[] = [];
   replies: ReplyRecord[] = [];
+  requests: RequestRecord[] = [];
   constructor(private profiles: InMemoryProfileRepository, private events?: EventRepository) {}
 
   async search(p: ListingSearchParams) {
@@ -54,6 +55,7 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
   async remove(id: string) {
     this.listings = this.listings.filter((l) => l.id !== id);
     this.replies = this.replies.filter((r) => r.listing_id !== id);
+    this.requests = this.requests.filter((r) => r.listing_id !== id);
   }
   async listReplies(listingId: string) {
     return this.replies.filter((r) => r.listing_id === listingId).sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -65,4 +67,30 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
     return row;
   }
   async removeReply(id: string) { this.replies = this.replies.filter((r) => r.id !== id); }
+  async listRequests(listingId: string) {
+    return this.requests.filter((r) => r.listing_id === listingId).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  }
+  async findRequest(id: string) { return this.requests.find((r) => r.id === id) ?? null; }
+  async addRequest(d: { listing_id: string; user_id: string; city: string; after_index: number; message: string | null }) {
+    const row: RequestRecord = { ...d, id: crypto.randomUUID(), author_name: this.name(d.user_id), status: 'pending', created_at: new Date(Date.now() + this.requests.length).toISOString() };
+    this.requests.push(row);
+    return row;
+  }
+  async setRequestStatus(id: string, status: 'declined' | 'withdrawn') {
+    const r = this.requests.find((x) => x.id === id);
+    if (r) r.status = status;
+  }
+  async acceptRequest(id: string, stops: string[], legsKm: number[] | null) {
+    const r = this.requests.find((x) => x.id === id)!;
+    const l = this.listings.find((x) => x.id === r.listing_id)!;
+    r.status = 'accepted';
+    l.stops = stops;
+    l.legs_km = legsKm;
+  }
+  async memberCards(ids: string[]): Promise<MemberCard[]> {
+    return ids.flatMap((id) => {
+      const p = this.profiles.rows.find((r) => r.id === id && r.status === 'active');
+      return p ? [{ id, name: p.display_name?.trim() || p.username, avatar_url: p.avatar_url }] : [];
+    });
+  }
 }

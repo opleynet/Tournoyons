@@ -10,6 +10,7 @@ import { createFideClient } from './services/fideClient';
 import { createFfeClient } from './services/ffeClient';
 import { ProfileService } from './services/profileService';
 import { createCityService } from './services/cityService';
+import { createRoutingService } from './services/routingService';
 import { StatsService } from './services/statsService';
 import { SupabaseImportRepository } from './repositories/supabaseImportRepository';
 import { ImportService } from './services/importService';
@@ -53,14 +54,15 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
     global: { headers: { Authorization: req.headers.get('authorization') ?? '' } },
     auth: { persistSession: false },
   });
-  const profileService = new ProfileService(new SupabaseProfileRepository(db), { ...createFideClient(), ...createFfeClient() });
+  const profileService = new ProfileService(new SupabaseProfileRepository(db), { ...createFideClient(), ...createFfeClient() }, undefined, url);
   const listingRepo = new SupabaseListingRepository(db);
+  const cities = createCityService();
   const app = createApp({
     eventService: new EventService(new SupabaseEventRepository(db)),
     profileService,
-    listingService: new ListingService(listingRepo, new SupabaseEventRepository(db), profileService),
+    listingService: new ListingService(listingRepo, new SupabaseEventRepository(db), profileService, createRoutingService({ locate: (l) => cities.locate!(l) })),
     statsService: new StatsService(new SupabaseEventRepository(db), new SupabaseProfileRepository(db), undefined, listingRepo),
-    cityService: createCityService(),
+    cityService: cities,
     importService: new ImportService(new SupabaseImportRepository(db), createFfeTournamentClient()),
     verifyToken: createSupabaseVerifier(url),
     allowedOrigins: parseOrigins(env.ALLOWED_ORIGINS),

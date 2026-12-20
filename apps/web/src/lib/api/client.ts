@@ -1,4 +1,4 @@
-import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent } from '../types';
+import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent, ListingDetailData, RequestItem } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -55,7 +55,11 @@ export function createApiClient(d: ApiDeps) {
     listListings: (eventId: string, kind?: ListingKind) =>
       call<{ items: ListingItem[] }>('GET', `/events/${encodeURIComponent(eventId)}/listings`, { query: { kind } }),
     createListing: (eventId: string, b: ListingInput) => call<ListingItem>('POST', `/events/${encodeURIComponent(eventId)}/listings`, { body: b }),
-    getListing: (id: string) => call<{ listing: ListingItem; replies: ReplyItem[] }>('GET', `/listings/${encodeURIComponent(id)}`),
+    getListing: (id: string) => call<ListingDetailData>('GET', `/listings/${encodeURIComponent(id)}`),
+    requestSeat: (id: string, b: { city: string; after: number; message?: string }) => call<RequestItem>('POST', `/listings/${encodeURIComponent(id)}/requests`, { body: b }),
+    acceptRequest: (id: string) => call<unknown>('POST', `/requests/${encodeURIComponent(id)}/accept`),
+    declineRequest: (id: string) => call<unknown>('POST', `/requests/${encodeURIComponent(id)}/decline`),
+    withdrawRequest: (id: string) => call<void>('DELETE', `/requests/${encodeURIComponent(id)}`),
     setListingStatus: (id: string, status: ListingStatus) => call<ListingItem>('PATCH', `/listings/${encodeURIComponent(id)}`, { body: { status } }),
     deleteListing: (id: string) => call<void>('DELETE', `/listings/${encodeURIComponent(id)}`),
     replyToListing: (id: string, body: string) => call<ReplyItem>('POST', `/listings/${encodeURIComponent(id)}/replies`, { body: { body } }),
