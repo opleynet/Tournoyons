@@ -1,11 +1,30 @@
-import type { ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../src/types';
+import type { EventRepository, ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../src/types';
 import type { InMemoryProfileRepository } from './inMemoryProfileRepository';
 
 /** Double de test : même contrat que SupabaseListingRepository (le nom d'auteur vient du profil, comme le déclencheur SQL). */
 export class InMemoryListingRepository implements ListingRepository, ListingStatsRepository {
   listings: ListingRecord[] = [];
   replies: ReplyRecord[] = [];
-  constructor(private profiles: InMemoryProfileRepository) {}
+  constructor(private profiles: InMemoryProfileRepository, private events?: EventRepository) {}
+
+  async search(p: ListingSearchParams) {
+    const q = p.q?.toLowerCase();
+    const rows: ListingWithEvent[] = [];
+    for (const l of this.listings) {
+      if (l.kind !== p.kind) continue;
+      const e = await this.events?.findById(l.event_id);
+      if (!e || e.status !== 'published') continue;
+      if (p.region && e.region !== p.region) continue;
+      if (p.department && e.department !== p.department) continue;
+      if (p.event && e.id !== p.event) continue;
+      if (p.from && l.date_from < p.from) continue;
+      if (q && !e.name.toLowerCase().includes(q) && !e.city.toLowerCase().includes(q)) continue;
+      rows.push({ ...l, event: { id: e.id, name: e.name, city: e.city, country: e.country, start_date: e.start_date, end_date: e.end_date, department: e.department ?? null, region: e.region ?? null } });
+    }
+    rows.sort((a, b) => a.date_from.localeCompare(b.date_from) || a.created_at.localeCompare(b.created_at));
+    const start = (p.page - 1) * p.pageSize;
+    return { items: rows.slice(start, start + p.pageSize), total: rows.length };
+  }
 
   async listingTotals() {
     const active = this.listings.filter((l) => l.status === 'active');

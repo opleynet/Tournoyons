@@ -209,7 +209,33 @@ export interface ReplyRecord {
   created_at: string;
 }
 
+export interface ListingEventInfo {
+  id: string;
+  name: string;
+  city: string;
+  country: string;
+  start_date: string;
+  end_date: string;
+  department: string | null;
+  region: string | null;
+}
+export type ListingWithEvent = ListingRecord & { event: ListingEventInfo };
+
+export interface ListingSearchParams {
+  kind: ListingKind;
+  region?: string;
+  department?: string;
+  /** Nom ou ville du tournoi. */
+  q?: string;
+  event?: string;
+  /** Annonces dont la date est à partir de ce jour. */
+  from?: string;
+  page: number;
+  pageSize: number;
+}
+
 export interface ListingRepository {
+  search(p: ListingSearchParams): Promise<{ items: ListingWithEvent[]; total: number }>;
   listByEvent(eventId: string, kind?: ListingKind): Promise<ListingRecord[]>;
   findById(id: string): Promise<ListingRecord | null>;
   create(data: NewListing): Promise<ListingRecord>;

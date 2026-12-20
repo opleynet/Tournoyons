@@ -87,7 +87,7 @@ export function makeApp(
   now?: () => Date,
   cityService: CityService = createCityService(async () => new Response('[]')),
   importService?: ImportService,
-  listings: InMemoryListingRepository = new InMemoryListingRepository(profiles),
+  listings: InMemoryListingRepository = new InMemoryListingRepository(profiles, repo),
 ) {
   const profileService = new ProfileService(profiles, federation, now);
   const app = createApp({

@@ -1,4 +1,4 @@
-import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem } from '../types';
+import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -50,6 +50,8 @@ export function createApiClient(d: ApiDeps) {
   return {
     searchEvents: (f: SearchFilters) =>
       call<Page<EventItem>>('GET', '/events/search', { query: { q: f.q, country: f.country, region: f.region, department: f.department, from: f.from, to: f.to, cadence: f.cadence, page: f.page } }),
+    searchListings: (f: ListingFilters & { kind: ListingKind }) =>
+      call<Page<ListingWithEvent>>('GET', '/listings', { query: { kind: f.kind, region: f.region, department: f.department, q: f.q, event: f.event, from: f.from, page: f.page } }),
     listListings: (eventId: string, kind?: ListingKind) =>
       call<{ items: ListingItem[] }>('GET', `/events/${encodeURIComponent(eventId)}/listings`, { query: { kind } }),
     createListing: (eventId: string, b: ListingInput) => call<ListingItem>('POST', `/events/${encodeURIComponent(eventId)}/listings`, { body: b }),

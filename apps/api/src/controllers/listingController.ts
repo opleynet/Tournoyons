@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { requireAuth, type AppEnv } from '../middlewares/auth';
 import { uuidSchema, validate } from '../schemas/event';
-import { createListingSchema, listQuerySchema, replySchema, statusSchema } from '../schemas/listing';
+import { createListingSchema, listingSearchSchema, listQuerySchema, replySchema, statusSchema } from '../schemas/listing';
 import type { ListingService } from '../services/listingService';
 import type { TokenVerifier } from '../types';
 import { readJson } from './http';
@@ -9,8 +9,10 @@ import { readJson } from './http';
 /** Annonces de covoiturage et d'hébergement : toutes les routes exigent un membre connecté (le statut est relu en base). */
 export function listingController(service: ListingService, verify: TokenVerifier) {
   const r = new Hono<AppEnv>();
-  for (const path of ['/events/:eventId/listings', '/listings/*', '/replies/*']) r.use(path, requireAuth(verify));
+  for (const path of ['/events/:eventId/listings', '/listings', '/listings/*', '/replies/*']) r.use(path, requireAuth(verify));
   const me = (c: { get(k: 'userId'): string | undefined }) => c.get('userId')!;
+
+  r.get('/listings', async (c) => c.json(await service.search(me(c), validate(listingSearchSchema, c.req.query()))));
 
   r.get('/events/:eventId/listings', async (c) =>
     c.json(await service.list(me(c), validate(uuidSchema, c.req.param('eventId')), validate(listQuerySchema, c.req.query()).kind)));

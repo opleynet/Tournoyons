@@ -31,3 +31,9 @@ Notifications (E6), limitation de débit (E2c), signalement/modération avancée
 
 ## Accueil
 - **E3-13** Les colonnes « Covoiturage » et « Logement » de la communauté en chiffres comptent les annonces **actives** de tournois publiés (clôturées exclues), via `public_listing_totals()` (deux nombres publics). Forum et marché restent « Bientôt » jusqu'à leur livraison. Réponse de `/stats` mise en cache 15 s.
+
+## Pages Covoiturage et Logement (menu)
+- **E3-14** `/covoiturage` et `/logement` listent les annonces de **tous** les tournois, la **date la plus proche d'abord** (tri `date_from` croissant), avec le tournoi (lien vers sa fiche). Onglets Covoiturages / Hébergements. Réservé aux membres connectés (sinon invitation à se connecter).
+- **E3-15** Recherche par **région**, **département**, **tournoi** (nom ou ville, texte libre) et **à partir du** (par défaut aujourd'hui ; champ vidé = toutes les dates). Le département se filtre selon la région ; choisir un département remplit la région. Pagination par numéros. Les critères sont dans l'adresse (partageable).
+- **E3-16** API : `GET /listings?kind=&region=&department=&q=&event=&from=&page=&pageSize=` → `{items (avec le tournoi), page, pageSize, total}` ; implémentée par la fonction SQL `search_listings` (security invoker, RLS).
+- **E3-17** Menu : « Covoiturage » et « Logement » deviennent des liens ; sur téléphone, l'entrée « Annonces » mène à `/covoiturage` (onglet pour passer aux hébergements).

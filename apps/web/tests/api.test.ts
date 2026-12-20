@@ -140,4 +140,12 @@ describe('adresse de l’API absente', () => {
     await api.deleteReply('r1');
     expect(new URL(fetchMock.mock.calls[6]![0]).pathname).toBe('/replies/r1');
   });
+
+  it('T1432 : recherche d’annonces — paramètres envoyés', async () => {
+    const { api, fetchMock } = make(json(200, { items: [], page: 1, pageSize: 20, total: 0 }));
+    await api.searchListings({ kind: 'housing', region: '84', department: '69', q: 'open', event: '', from: '2027-03-10', page: 2 });
+    const u = new URL(fetchMock.mock.calls[0]![0]);
+    expect(u.pathname).toBe('/listings');
+    expect(Object.fromEntries(u.searchParams)).toEqual({ kind: 'housing', region: '84', department: '69', q: 'open', from: '2027-03-10', page: '2' });
+  });
 });

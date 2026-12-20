@@ -1,6 +1,6 @@
 import { AppError } from '../errors';
 import type { CreateListingInput } from '../schemas/listing';
-import type { EventRepository, ListingKind, ListingRepository, ListingStatus, Profile } from '../types';
+import type { EventRepository, ListingKind, ListingSearchParams, ListingRepository, ListingStatus, Profile } from '../types';
 
 const DAY = 86_400_000;
 const WINDOW_DAYS = 7;
@@ -28,6 +28,12 @@ export class ListingService {
     await this.profiles.requireActive(userId);
     await this.publishedEvent(eventId);
     return { items: await this.repo.listByEvent(eventId, kind) };
+  }
+
+  async search(userId: string, p: ListingSearchParams) {
+    await this.profiles.requireActive(userId);
+    const { items, total } = await this.repo.search(p);
+    return { items, page: p.page, pageSize: p.pageSize, total };
   }
 
   async create(userId: string, eventId: string, input: CreateListingInput) {

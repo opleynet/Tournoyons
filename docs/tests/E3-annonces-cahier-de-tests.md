@@ -47,3 +47,14 @@
 - **M60** Ouvrir une fiche tournoi : deux colonnes à droite (Covoiturages puis Hébergements).
 - **M61** Proposer un covoiturage, puis un hébergement ; ils apparaissent dans la bonne colonne.
 - **M62** Avec un second compte : ouvrir l'annonce, répondre ; l'auteur voit la réponse, peut clôturer puis supprimer.
+
+## Pages Covoiturage / Logement
+| Réf | Règle | Test |
+|---|---|---|
+| T1250–T1258 | E3-14/15/16 | API `listings.search.test.ts` : accès, type, tri, région/département/tournoi/texte/date, pagination, pas de donnée personnelle |
+| T1260–T1268 | E3-16 | SQL `search_listings` : ordre, tournoi publié seulement, filtres, joker `%` neutralisé, total, pagination, suspendu, anonyme |
+| T1432 | E3-16 | client API |
+| T1450–T1454 | E3-15 | `listingFilters` |
+| T1460–T1464 | E3-15 | `ListingSearchBar` |
+| T1470–T1475 | E3-14 | `ListingResults` |
+| M63 | | Menu → Covoiturage : liste, filtre région puis département, recherche « open », onglet Hébergements |

@@ -40,6 +40,11 @@ class H(http.server.BaseHTTPRequestHandler):
             b=[{'code':'69123','name':'Lyon','department_code':'69','department_name':'Rhône','postcodes':['69001'],'label':'Lyon (69)'},{'code':'27385','name':'Lyons-la-Forêt','department_code':'27','department_name':'Eure','postcodes':['27480'],'label':'Lyons-la-Forêt (27)'}]; c=200
         elif s.path.startswith('/stats'):
             b={'users':{'total':1240,'recent':18},'tournaments':{'total':635,'upcoming':629,'past':6},'carpools':None,'housing':None,'forum':None,'market':None,'generatedAt':'2027-03-10T12:00:00Z'}; c=200
+        elif s.path.startswith('/listings?'):
+            q=parse_qs(urlparse(s.path).query); k=q.get('kind',['carpool'])[0]; SEEN.append({kk:v[0] for kk,v in q.items()})
+            ev={'id':EID,'name':'Open de Paris','city':'Paris','country':'FR','start_date':'2027-03-17','end_date':'2027-03-21','department':'75','region':'11'}
+            items=[dict(x,event=ev) for x in LST if x['kind']==k]
+            b={'items':items,'page':int(q.get('page',['1'])[0]),'pageSize':20,'total':120}; c=200
         elif '/listings' in s.path and s.path.startswith('/events/'): b={'items':LST}; c=200
         elif s.path.startswith('/listings/'):
             i=s.path.split('/')[2]; m=[x for x in LST if x['id']==i]

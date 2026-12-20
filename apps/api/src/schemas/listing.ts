@@ -39,3 +39,14 @@ export type CreateListingInput = z.output<typeof createListingSchema>;
 export const listQuerySchema = z.object({ kind: kindSchema.optional() });
 export const statusSchema = z.object({ status: z.enum(['active', 'closed']) });
 export const replySchema = z.object({ body: cleanText(1, 1000) });
+
+export const listingSearchSchema = z.object({
+  kind: kindSchema,
+  region: z.string().regex(/^\d{2}$/, 'Code région à 2 chiffres').optional(),
+  department: z.string().regex(/^(\d{2,3}|2[abAB])$/, 'Code département invalide').transform((s) => s.toUpperCase()).optional(),
+  q: z.string().max(100).transform((s) => s.trim()).optional(),
+  event: z.string().uuid().optional(),
+  from: isoDate.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+});

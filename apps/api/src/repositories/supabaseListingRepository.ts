@@ -1,9 +1,27 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../types';
+import type { ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord } from '../types';
 
 /** Le client doit porter le JWT de l'appelant : la RLS s'applique ; le nom d'auteur est posé par la base. */
 export class SupabaseListingRepository implements ListingRepository, ListingStatsRepository {
   constructor(private db: SupabaseClient) {}
+
+  /** Recherche par la fonction SQL `search_listings` (security invoker : la RLS s'applique). */
+  async search(p: ListingSearchParams) {
+    const { data, error } = await this.db.rpc('search_listings', {
+      p_kind: p.kind, p_region: p.region ?? null, p_department: p.department ?? null, p_q: p.q || null,
+      p_event: p.event ?? null, p_from: p.from ?? null, p_limit: p.pageSize, p_offset: (p.page - 1) * p.pageSize,
+    });
+    if (error) throw error;
+    const rows = (data ?? []) as (ListingRecord & {
+      total_count: number | string; event_name: string; event_city: string; event_country: string;
+      event_start: string; event_end: string; event_department: string | null; event_region: string | null;
+    })[];
+    const items: ListingWithEvent[] = rows.map(({ total_count: _t, event_name, event_city, event_country, event_start, event_end, event_department, event_region, ...l }) => ({
+      ...l,
+      event: { id: l.event_id, name: event_name, city: event_city, country: event_country, start_date: event_start, end_date: event_end, department: event_department, region: event_region },
+    }));
+    return { items, total: rows.length ? Number(rows[0]!.total_count) : 0 };
+  }
 
   async listingTotals() {
     const { data, error } = await this.db.rpc('public_listing_totals');

@@ -168,3 +168,7 @@ export interface ListingInput {
   price_cents?: number;
   description?: string;
 }
+
+export interface ListingEventInfo { id: string; name: string; city: string; country: string; start_date: string; end_date: string; department: string | null; region: string | null }
+export type ListingWithEvent = ListingItem & { event: ListingEventInfo };
+export interface ListingFilters { region: string; department: string; q: string; event: string; from: string; page: number }
