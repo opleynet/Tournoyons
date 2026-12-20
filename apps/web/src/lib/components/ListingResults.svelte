@@ -1,6 +1,6 @@
 <script lang="ts">
   import Pagination from './Pagination.svelte';
-  import { formatPrice, kindLabels, listingWhen, seatsLabel } from '../services/listings';
+  import { formatPrice, kindLabels, listingWhen, routeLabel, seatsLabel } from '../services/listings';
   import type { ListingKind, ListingWithEvent, Page } from '../types';
 
   let { kind, result, loading, error, onretry, pageHref }: {
@@ -21,7 +21,7 @@
   <ul>
     {#each result.items as l (l.id)}
       <li class:closed={l.status === 'closed'}>
-        <div class="top"><strong>{l.city}</strong>
+        <div class="top"><strong>{routeLabel(l.city, l.stops)}</strong>
           {#if l.status === 'closed'}<span class="chip">Clôturée</span>{/if}
           {#if l.mode === 'request'}<span class="chip">Je cherche une place</span>{/if}
         </div>

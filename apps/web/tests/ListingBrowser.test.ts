@@ -62,6 +62,10 @@ describe('ListingResults', () => {
     expect(within(rows[0]!).getByText(/3 places/)).toBeInTheDocument();
     expect(within(rows[0]!).getByRole('link', { name: /Voir le covoiturage/ })).toHaveAttribute('href', '/annonces/11111111-1111-4111-8111-111111111111');
   });
+  it('T1470b : trajet avec étapes', () => {
+    render(ListingResults, { ...base, result: { items: [item({ city: 'Paris (75)', stops: ['Dijon (21)'] })], page: 1, pageSize: 20, total: 1 } });
+    expect(screen.getByText('Paris (75) → Dijon (21)')).toBeInTheDocument();
+  });
   it('T1471 : total, aucun résultat, clôturée, demande', () => {
     const { rerender } = render(ListingResults, { ...base, result: { items: [item({ status: 'closed', mode: 'request' })], page: 1, pageSize: 20, total: 41 } });
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('41 covoiturages');

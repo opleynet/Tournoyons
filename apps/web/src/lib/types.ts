@@ -147,6 +147,8 @@ export interface ListingItem {
   kind: ListingKind;
   mode: ListingMode;
   city: string;
+  /** Étapes intermédiaires (covoiturage), dans l'ordre du trajet. */
+  stops?: string[];
   date_from: string;
   date_to: string | null;
   depart_time: string | null;
@@ -161,6 +163,7 @@ export interface ListingInput {
   kind: ListingKind;
   mode: ListingMode;
   city: string;
+  stops?: string[];
   date_from: string;
   date_to?: string;
   depart_time?: string;

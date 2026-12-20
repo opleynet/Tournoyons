@@ -14,6 +14,7 @@ export const createListingSchema = z
     kind: kindSchema,
     mode: z.enum(['offer', 'request']),
     city: cleanText(1, 100),
+    stops: z.array(cleanText(1, 100)).max(5).optional(),
     date_from: isoDate,
     date_to: isoDate.optional(),
     depart_time: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Heure HH:MM').optional(),
@@ -28,6 +29,7 @@ export const createListingSchema = z
       if (!v.date_to) bad('date_to', 'Date de fin obligatoire');
       else if (v.date_to < v.date_from) bad('date_to', 'La fin doit suivre le début');
       if (v.depart_time) bad('depart_time', 'Pas d’heure de départ pour un hébergement');
+      if (v.stops?.length) bad('stops', 'Pas d’étapes pour un hébergement');
       if (v.seats < 1 || v.seats > 20) bad('seats', 'Entre 1 et 20 couchages');
     } else {
       if (v.date_to) bad('date_to', 'Pas de date de fin pour un covoiturage');

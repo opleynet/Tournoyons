@@ -36,6 +36,10 @@ describe('ListingColumns', () => {
     expect(within(homes!).getByText('Gratuit')).toBeInTheDocument();
     expect(within(cars!).getByText(/Alice/)).toBeInTheDocument();
   });
+  it('T1407 : les étapes du covoiturage s’affichent dans le trajet', () => {
+    render(ListingColumns, { ...base, listings: [L({ stops: ['Dijon (21)', 'Mâcon (71)'], city: 'Paris (75)' })] });
+    expect(screen.getByText('Paris (75) → Dijon (21) → Mâcon (71)')).toBeInTheDocument();
+  });
   it('T1402 : compteurs et message de liste vide', () => {
     render(ListingColumns, { ...base, listings: [L(), L({ id: '33333333-3333-4333-8333-333333333333' })] });
     const [cars, homes] = screen.getAllByRole('region');

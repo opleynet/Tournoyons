@@ -58,3 +58,12 @@
 | T1460–T1464 | E3-15 | `ListingSearchBar` |
 | T1470–T1475 | E3-14 | `ListingResults` |
 | M63 | | Menu → Covoiturage : liste, filtre région puis département, recherche « open », onglet Hébergements |
+
+## Étapes et villes
+| Réf | Règle | Test |
+|---|---|---|
+| T1220–T1223 | E3-19/20 | API : étapes ordonnées, nettoyées, ≤ 5, refusées pour un hébergement, visibles en liste et détail |
+| T1280–T1283 | E3-19 | SQL : étapes ordonnées ; > 5, vide, hébergement refusés |
+| T1417–T1420c | E3-18/19 | `ListingForm` : villes proposées, ajout/retrait d'étapes, ordre, limite 5 |
+| T1443, T1407, T1420b, T1470b | E3-20 | affichage du trajet |
+| M64 | | Proposer un covoiturage : départ « lyo » → Lyon (69) ; « Ajouter une étape » ×2 ; publier ; le trajet s'affiche partout |

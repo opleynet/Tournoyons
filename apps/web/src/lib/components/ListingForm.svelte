@@ -1,9 +1,12 @@
 <script lang="ts">
+  import CityInput from './CityInput.svelte';
   import { kindLabels, parseEuros } from '../services/listings';
-  import type { ListingInput, ListingKind, ListingMode } from '../types';
+  import type { City, ListingInput, ListingKind, ListingMode } from '../types';
 
-  let { kind, event, onsubmit }: {
+  const MAX_STOPS = 5;
+  let { kind, event, onsubmit, searchCities = async () => [] }: {
     kind: ListingKind; event: { start_date: string; end_date: string }; onsubmit: (i: ListingInput) => Promise<unknown>;
+    searchCities?: (q: string) => Promise<City[]>;
   } = $props();
 
   const housing = $derived(kind === 'housing');
@@ -18,6 +21,11 @@
   let price = $state('');
   let description = $state('');
   let mode = $state<ListingMode>('offer');
+  // Chaque étape a un identifiant stable : retirer l'une ne mélange pas le texte des autres.
+  let stops = $state<{ key: number; value: string }[]>([]);
+  let nextKey = 0;
+  const addStop = () => { if (stops.length < MAX_STOPS) stops.push({ key: nextKey++, value: '' }); };
+  const removeStop = (key: number) => { stops = stops.filter((s) => s.key !== key); };
   let error = $state('');
   let busy = $state(false);
 
@@ -40,6 +48,8 @@
     if (housing) input.date_to = to;
     if (!housing && time) input.depart_time = time;
     if (cents !== undefined) input.price_cents = cents;
+    const steps = stops.map((x) => x.value.trim()).filter(Boolean);
+    if (!housing && steps.length) input.stops = steps;
     if (description.trim()) input.description = description.trim();
     busy = true;
     try {
@@ -60,7 +70,19 @@
       <label class="radio"><input type="radio" name="mode" value="request" bind:group={mode} /> Je cherche une place</label>
     </fieldset>
   {/if}
-  <div class="f"><label for="city">{housing ? 'Ville ou quartier' : 'Ville de départ'}</label><input id="city" maxlength="100" bind:value={city} /></div>
+  <div class="f"><CityInput id="city" label={housing ? 'Ville ou quartier' : 'Ville de départ'} value={city} onchange={(v) => (city = v)} search={searchCities} /></div>
+  {#if !housing}
+    {#each stops as st, i (st.key)}
+      <div class="stop">
+        <div class="f"><CityInput id={`stop-${st.key}`} label={`Étape ${i + 1}`} value={st.value} onchange={(v) => (st.value = v)} search={searchCities} /></div>
+        <button class="btn" type="button" aria-label={`Retirer l’étape ${i + 1}`} onclick={() => removeStop(st.key)}>Retirer</button>
+      </div>
+    {/each}
+    {#if stops.length < MAX_STOPS}
+      <button class="btn add" type="button" onclick={addStop}>Ajouter une étape</button>
+    {/if}
+    {#if stops.length}<p class="hint">Étapes dans l’ordre du trajet, avant l’arrivée au tournoi.</p>{/if}
+  {/if}
   {#if housing}
     <div class="row">
       <div class="f"><label for="du">Du</label><input id="du" type="date" bind:value={from} /></div>
@@ -93,4 +115,6 @@
   .radio { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 400; font-size: 16px; }
   .hint { color: var(--muted); font-size: 14px; margin: 0; }
   .btn { align-self: flex-start; }
+  .stop { display: flex; gap: 8px; align-items: flex-end; }
+  .stop .btn { margin-bottom: 0; }
 </style>

@@ -189,6 +189,8 @@ export interface ListingRecord {
   kind: ListingKind;
   mode: ListingMode;
   city: string;
+  /** Étapes intermédiaires d'un covoiturage, dans l'ordre du trajet (0 à 5). */
+  stops: string[];
   date_from: string;
   date_to: string | null;
   depart_time: string | null;

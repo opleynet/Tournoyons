@@ -28,7 +28,7 @@
 {:else if app.profile?.status === 'suspended'}
   <p class="error" role="alert">Votre compte est suspendu : vous ne pouvez pas publier d’annonce.</p>
 {:else if app.signedIn}
-  <ListingForm {kind} {event} onsubmit={create} />
+  <ListingForm {kind} {event} onsubmit={create} searchCities={(q) => getApi().searchCities(q)} />
 {/if}
 
 <style>

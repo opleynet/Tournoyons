@@ -2,6 +2,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import ListingForm from '../src/lib/components/ListingForm.svelte';
+import type { City } from '../src/lib/types';
+
+const city = (name: string, dep: string): City => ({ code: name, name, department_code: dep, department_name: 'X', postcodes: [], label: `${name} (${dep})` });
 
 const event = { start_date: '2027-03-10', end_date: '2027-03-12' };
 
@@ -71,5 +74,52 @@ describe('ListingForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('trop éloignées');
     expect(screen.getByRole('button', { name: 'Publier l’annonce' })).toBeEnabled();
+  });
+
+  it('T1417 : la ville de départ propose toutes les villes de France', async () => {
+    const searchCities = vi.fn().mockResolvedValue([city('Lyon', '69'), city('Lyons-la-Forêt', '27')]);
+    render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn(), searchCities });
+    await userEvent.type(screen.getByLabelText('Ville de départ'), 'lyo');
+    expect(await screen.findByRole('option', { name: /Lyon \(69\)/ })).toBeInTheDocument();
+    expect(searchCities).toHaveBeenCalledWith('lyo');
+    await userEvent.click(screen.getByRole('option', { name: /Lyon \(69\)/ }));
+    expect(screen.getByLabelText('Ville de départ')).toHaveValue('Lyon (69)');
+  });
+  it('T1418 : « Ajouter une étape » ajoute des étapes, envoyées dans l’ordre', async () => {
+    const onsubmit = vi.fn().mockResolvedValue(undefined);
+    render(ListingForm, { kind: 'carpool', event, onsubmit });
+    expect(screen.queryByLabelText('Étape 1')).toBeNull();
+    await userEvent.type(screen.getByLabelText('Ville de départ'), 'Paris');
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter une étape' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter une étape' }));
+    await userEvent.type(screen.getByLabelText('Étape 1'), 'Dijon');
+    await userEvent.type(screen.getByLabelText('Étape 2'), 'Mâcon');
+    await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
+    expect(onsubmit).toHaveBeenCalledWith(expect.objectContaining({ city: 'Paris', stops: ['Dijon', 'Mâcon'] }));
+  });
+  it('T1419 : retirer une étape ; une étape laissée vide est ignorée ; sans étape, pas de champ stops', async () => {
+    const onsubmit = vi.fn().mockResolvedValue(undefined);
+    render(ListingForm, { kind: 'carpool', event, onsubmit });
+    await userEvent.type(screen.getByLabelText('Ville de départ'), 'Paris');
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter une étape' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter une étape' }));
+    await userEvent.type(screen.getByLabelText('Étape 2'), 'Mâcon');
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer l’étape 1' }));
+    expect(screen.queryByLabelText('Étape 2')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
+    expect(onsubmit).toHaveBeenCalledWith(expect.objectContaining({ stops: ['Mâcon'] }));
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer l’étape 1' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
+    expect(onsubmit.mock.calls[1]![0]).not.toHaveProperty('stops');
+  });
+  it('T1420b : 5 étapes au plus ; pas de bouton pour un hébergement', async () => {
+    render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn() });
+    for (let i = 0; i < 5; i++) await userEvent.click(screen.getByRole('button', { name: 'Ajouter une étape' }));
+    expect(screen.getByLabelText('Étape 5')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ajouter une étape' })).toBeNull();
+  });
+  it('T1420c : hébergement sans étapes', () => {
+    render(ListingForm, { kind: 'housing', event, onsubmit: vi.fn() });
+    expect(screen.queryByRole('button', { name: 'Ajouter une étape' })).toBeNull();
   });
 });

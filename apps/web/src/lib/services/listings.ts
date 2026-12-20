@@ -30,3 +30,6 @@ export function parseEuros(raw: string): number | undefined | null {
   const cents = Math.round(Number(t) * 100);
   return cents > 100000 ? null : cents;
 }
+
+/** « Paris → Dijon → Mâcon » : départ puis étapes dans l'ordre. */
+export const routeLabel = (city: string, stops: string[] | undefined): string => [city, ...(stops ?? [])].join(' → ');

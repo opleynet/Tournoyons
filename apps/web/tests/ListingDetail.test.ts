@@ -22,6 +22,11 @@ describe('ListingDetail', () => {
     expect(screen.getByText('Départ gare Part-Dieu')).toBeInTheDocument();
     expect(screen.getByText(/Alice/)).toBeInTheDocument();
   });
+  it('T1420b : trajet avec étapes', () => {
+    render(ListingDetail, { listing: listing({ city: 'Paris (75)', stops: ['Dijon (21)'] }), replies: [], me: as('bob'), ...handlers() });
+    expect(screen.getByText('Paris (75) → Dijon (21)')).toBeInTheDocument();
+    expect(screen.getByText('Trajet')).toBeInTheDocument();
+  });
   it('T1421 : hébergement — titre et période', () => {
     render(ListingDetail, { listing: listing({ kind: 'housing', city: 'Paris 11e', date_from: '2027-03-09', date_to: '2027-03-12', depart_time: null, seats: 2, price_cents: 0 }), replies: [], me: as('bob'), ...handlers() });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hébergement à Paris 11e');

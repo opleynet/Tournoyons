@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatPrice, listingWhen, seatsLabel } from '../services/listings';
+  import { formatPrice, listingWhen, routeLabel, seatsLabel } from '../services/listings';
   import type { ListingItem, ListingStatus, ReplyItem } from '../types';
 
   let { listing, replies, me, onreply, onstatus, ondelete, ondeletereply }: {
@@ -44,6 +44,7 @@
   <h1>{title}</h1>
   {#if closed}<p class="chip">Clôturée</p>{/if}
   <dl>
+    {#if listing.stops?.length}<div><dt>Trajet</dt><dd>{routeLabel(listing.city, listing.stops)}</dd></div>{/if}
     <div><dt>Quand</dt><dd>{listingWhen(listing)}</dd></div>
     <div><dt>{listing.kind === 'carpool' ? 'Places' : 'Couchages'}</dt><dd>{seatsLabel(listing.kind, listing.seats)}</dd></div>
     <div><dt>Prix</dt><dd>{formatPrice(listing.price_cents)}</dd></div>

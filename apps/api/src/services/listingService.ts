@@ -51,6 +51,7 @@ export class ListingService {
       kind: input.kind,
       mode: input.mode,
       city: input.city,
+      stops: input.stops ?? [],
       date_from: input.date_from,
       date_to: input.date_to ?? null,
       depart_time: input.depart_time ?? null,

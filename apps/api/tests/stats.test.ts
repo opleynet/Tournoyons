@@ -89,7 +89,7 @@ describe('GET /stats', () => {
   it('[T312] annonces actives de covoiturage et d’hébergement comptées (clôturées exclues)', async () => {
     const profiles = new InMemoryProfileRepository(seedProfiles());
     const listings = new InMemoryListingRepository(profiles);
-    const base = { event_id: 'e', user_id: USER_A, mode: 'offer' as const, city: 'Lyon', date_from: '2027-03-10', date_to: null, depart_time: null, seats: 2, price_cents: null, description: null, status: 'active' as const };
+    const base = { event_id: 'e', user_id: USER_A, mode: 'offer' as const, city: 'Lyon', stops: [] as string[], date_from: '2027-03-10', date_to: null, depart_time: null, seats: 2, price_cents: null, description: null, status: 'active' as const };
     await listings.create({ ...base, kind: 'carpool' });
     await listings.create({ ...base, kind: 'carpool' });
     await listings.create({ ...base, kind: 'carpool', status: 'closed' });

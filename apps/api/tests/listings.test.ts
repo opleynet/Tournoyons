@@ -91,6 +91,35 @@ describe('POST /events/:id/listings', () => {
   });
 });
 
+describe('étapes du covoiturage', () => {
+  it('[T1220] étapes enregistrées dans l’ordre ; absentes = liste vide', async () => {
+    const { app } = setup();
+    const a = await (await call(app, 'POST', url, USER_A, { ...carpool, stops: ['Mâcon (71)', ' Dijon (21) ', '<b>Beaune</b>'] })).json();
+    expect(a.stops).toEqual(['Mâcon (71)', 'Dijon (21)', 'Beaune']);
+    const b = await (await call(app, 'POST', url, USER_A, carpool)).json();
+    expect(b.stops).toEqual([]);
+  });
+  it('[T1221] au plus 5 étapes, chacune de 1 à 100 caractères', async () => {
+    const { app } = setup();
+    expect((await call(app, 'POST', url, USER_A, { ...carpool, stops: ['a', 'b', 'c', 'd', 'e'] })).status).toBe(201);
+    expect((await call(app, 'POST', url, USER_A, { ...carpool, stops: ['a', 'b', 'c', 'd', 'e', 'f'] })).status).toBe(400);
+    expect((await call(app, 'POST', url, USER_A, { ...carpool, stops: [''] })).status).toBe(400);
+    expect((await call(app, 'POST', url, USER_A, { ...carpool, stops: ['x'.repeat(101)] })).status).toBe(400);
+    expect((await call(app, 'POST', url, USER_A, { ...carpool, stops: 'Dijon' })).status).toBe(400);
+  });
+  it('[T1222] pas d’étapes pour un hébergement', async () => {
+    const { app } = setup();
+    expect((await call(app, 'POST', url, USER_A, { ...housing, stops: ['Dijon'] })).status).toBe(400);
+    expect((await call(app, 'POST', url, USER_A, { ...housing, stops: [] })).status).toBe(201);
+  });
+  it('[T1223] étapes visibles dans la liste et le détail', async () => {
+    const { app } = setup();
+    const l = await (await call(app, 'POST', url, USER_A, { ...carpool, stops: ['Dijon'] })).json();
+    expect((await (await call(app, 'GET', url, USER_B)).json()).items[0].stops).toEqual(['Dijon']);
+    expect((await (await call(app, 'GET', `/listings/${l.id}`, USER_B)).json()).listing.stops).toEqual(['Dijon']);
+  });
+});
+
 describe('GET /events/:id/listings et /listings/:id', () => {
   it('[T1209] filtre par type, tri par date, limité au tournoi', async () => {
     const { app, repo } = setup();

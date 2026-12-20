@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatPrice, listingWhen, kindLabels } from '../src/lib/services/listings';
+import { formatPrice, listingWhen, kindLabels, routeLabel } from '../src/lib/services/listings';
 
 describe('formatPrice', () => {
   it('T1440 : gratuit, montant en euros, à discuter', () => {
@@ -22,5 +22,13 @@ describe('kindLabels', () => {
     expect(kindLabels.housing.propose).toBe('Proposer un hébergement');
     expect(kindLabels.carpool.view).toBe('Voir le covoiturage');
     expect(kindLabels.housing.view).toBe('Voir l’hébergement');
+  });
+});
+
+describe('routeLabel', () => {
+  it('T1443 : départ → étapes dans l’ordre', () => {
+    expect(routeLabel('Paris (75)', ['Dijon (21)', 'Mâcon (71)'])).toBe('Paris (75) → Dijon (21) → Mâcon (71)');
+    expect(routeLabel('Paris (75)', [])).toBe('Paris (75)');
+    expect(routeLabel('Paris (75)', undefined)).toBe('Paris (75)');
   });
 });

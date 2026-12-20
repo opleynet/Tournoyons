@@ -37,3 +37,8 @@ Notifications (E6), limitation de débit (E2c), signalement/modération avancée
 - **E3-15** Recherche par **région**, **département**, **tournoi** (nom ou ville, texte libre) et **à partir du** (par défaut aujourd'hui ; champ vidé = toutes les dates). Le département se filtre selon la région ; choisir un département remplit la région. Pagination par numéros. Les critères sont dans l'adresse (partageable).
 - **E3-16** API : `GET /listings?kind=&region=&department=&q=&event=&from=&page=&pageSize=` → `{items (avec le tournoi), page, pageSize, total}` ; implémentée par la fonction SQL `search_listings` (security invoker, RLS).
 - **E3-17** Menu : « Covoiturage » et « Logement » deviennent des liens ; sur téléphone, l'entrée « Annonces » mène à `/covoiturage` (onglet pour passer aux hébergements).
+
+## Villes et étapes du covoiturage
+- **E3-18** Le champ « Ville de départ » (covoiturage) et « Ville ou quartier » (hébergement) propose **toutes les communes de France** (même service que le profil) ; le texte libre reste possible.
+- **E3-19** Un covoiturage peut avoir de **0 à 5 étapes** (villes intermédiaires, dans l'ordre du trajet). Bouton **« Ajouter une étape »** (chaque étape : recherche de ville + bouton « Retirer ») ; une étape vide est ignorée. Pas d'étapes pour un hébergement.
+- **E3-20** Le trajet « Départ → Étape 1 → Étape 2 » s'affiche dans les listes (fiche tournoi, pages Covoiturage) et en détail. API/base : `stops text[]` (≤ 5, 1 à 100 caractères chacune, covoiturage seulement).
