@@ -102,3 +102,14 @@ describe('client API', () => {
     expect(u.searchParams.get('q')).toBe('lyo n');
   });
 });
+
+describe('adresse de l’API absente', () => {
+  it('T016b : message clair (ApiError CONFIG) au lieu d’une erreur « inattendue »', async () => {
+    const { createApiClient, ApiError } = await import('../src/lib/api/client');
+    const api = createApiClient({ baseUrl: '', getToken: async () => null, fetch: vi.fn() as unknown as typeof fetch });
+    const e = await api.getStats().catch((x) => x);
+    expect(e).toBeInstanceOf(ApiError);
+    expect(e.code).toBe('CONFIG');
+    expect(e.message).toContain('adresse de l’API');
+  });
+});

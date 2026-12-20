@@ -14,6 +14,7 @@ export interface ApiDeps {
 
 export function createApiClient(d: ApiDeps) {
   async function call<T>(method: string, path: string, opts: { query?: Record<string, string | number | undefined>; body?: unknown } = {}): Promise<T> {
+    if (!d.baseUrl) throw new ApiError(0, 'CONFIG', 'Le site n’est pas configuré : adresse de l’API manquante.');
     const url = new URL(path, d.baseUrl);
     for (const [k, v] of Object.entries(opts.query ?? {})) {
       if (v !== undefined && v !== '') url.searchParams.set(k, String(v));

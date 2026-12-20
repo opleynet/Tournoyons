@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/public';
+import { apiBase } from '$lib/api/apiBase';
 import { createApiClient, ApiError } from '$lib/api/client';
 import { withOrigin } from '$lib/api/withOrigin';
 import { parseFilters } from '$lib/services/filters';
@@ -6,7 +6,7 @@ import { parseFilters } from '$lib/services/filters';
 export const load = async ({ fetch, url }) => {
   fetch = withOrigin(fetch, url.origin);
   const filters = parseFilters(url.searchParams);
-  const api = createApiClient({ baseUrl: env.PUBLIC_API_URL ?? '', getToken: async () => null, fetch });
+  const api = createApiClient({ baseUrl: apiBase(), getToken: async () => null, fetch });
   try {
     return { filters, result: await api.searchEvents(filters), error: null as string | null };
   } catch (e) {

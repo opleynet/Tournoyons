@@ -6,3 +6,8 @@ main = ".svelte-kit/cloudflare/_worker.js"
 [assets]
 binding = "ASSETS"
 directory = ".svelte-kit/cloudflare"
+
+# Adresse publique de l'API (pas un secret). Elle vit ici pour survivre aux déploiements automatiques,
+# qui effacent les variables créées à la main dans le tableau de bord Cloudflare.
+[vars]
+PUBLIC_API_URL = "https://tournoyons-api.opleynet.workers.dev"
