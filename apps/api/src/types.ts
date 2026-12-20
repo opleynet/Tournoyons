@@ -169,3 +169,49 @@ export interface FederationClient {
   /** Cherche la licence à la FFE ; `fide_id` = numéro FIDE lié à la fiche FFE, s'il existe. */
   fetchFfe(licence: string): Promise<{ record: FfeRecord; fide_id: string | null }>;
 }
+
+export const LISTING_KINDS = ['carpool', 'housing'] as const;
+export type ListingKind = (typeof LISTING_KINDS)[number];
+export type ListingMode = 'offer' | 'request';
+export type ListingStatus = 'active' | 'closed';
+
+export interface ListingRecord {
+  id: string;
+  event_id: string;
+  user_id: string;
+  /** Instantané posé par la base (nom affiché ou pseudo) : seul champ d'identité exposé. */
+  author_name: string;
+  kind: ListingKind;
+  mode: ListingMode;
+  city: string;
+  date_from: string;
+  date_to: string | null;
+  depart_time: string | null;
+  seats: number;
+  price_cents: number | null;
+  description: string | null;
+  status: ListingStatus;
+  created_at: string;
+}
+export type NewListing = Omit<ListingRecord, 'id' | 'author_name' | 'created_at'>;
+
+export interface ReplyRecord {
+  id: string;
+  listing_id: string;
+  user_id: string;
+  author_name: string;
+  body: string;
+  created_at: string;
+}
+
+export interface ListingRepository {
+  listByEvent(eventId: string, kind?: ListingKind): Promise<ListingRecord[]>;
+  findById(id: string): Promise<ListingRecord | null>;
+  create(data: NewListing): Promise<ListingRecord>;
+  setStatus(id: string, status: ListingStatus): Promise<ListingRecord | null>;
+  remove(id: string): Promise<void>;
+  listReplies(listingId: string): Promise<ReplyRecord[]>;
+  findReply(id: string): Promise<ReplyRecord | null>;
+  addReply(data: { listing_id: string; user_id: string; body: string }): Promise<ReplyRecord>;
+  removeReply(id: string): Promise<void>;
+}

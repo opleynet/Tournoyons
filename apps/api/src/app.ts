@@ -10,6 +10,8 @@ import { FRANCE_REGIONS } from './data/franceGeo';
 import { statsController } from './controllers/statsController';
 import { AppError } from './errors';
 import { requireActive, type AppEnv } from './middlewares/auth';
+import { listingController } from './controllers/listingController';
+import type { ListingService } from './services/listingService';
 import type { EventService } from './services/eventService';
 import type { ProfileService } from './services/profileService';
 import type { StatsService } from './services/statsService';
@@ -20,6 +22,7 @@ import type { TokenVerifier } from './types';
 export interface Deps {
   eventService: EventService;
   profileService: ProfileService;
+  listingService: ListingService;
   statsService: StatsService;
   cityService: CityService;
   /** Import des tournois FFE (absent : routes non montées). */
@@ -31,7 +34,7 @@ export interface Deps {
 
 const err = (code: string, message: string, details?: unknown) => ({ error: { code, message, details } });
 
-export function createApp({ eventService, profileService, statsService, cityService, importService, verifyToken, allowedOrigins = [] }: Deps) {
+export function createApp({ eventService, profileService, listingService, statsService, cityService, importService, verifyToken, allowedOrigins = [] }: Deps) {
   const app = new Hono<AppEnv>();
 
   app.use('*', secureHeaders());
@@ -52,6 +55,7 @@ export function createApp({ eventService, profileService, statsService, cityServ
     return c.json({ regions: FRANCE_REGIONS });
   });
   app.route('/events', eventController(eventService, verifyToken, requireActive(profileService)));
+  app.route('/', listingController(listingService, verifyToken));
   app.route('/me', meController(profileService, verifyToken));
   app.route('/admin/users', adminController(profileService, verifyToken));
   if (importService) app.route('/admin/import', importController(importService, profileService, verifyToken));

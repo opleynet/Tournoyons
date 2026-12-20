@@ -3,6 +3,8 @@ import { createApp } from './app';
 import { createSupabaseVerifier } from './middlewares/auth';
 import { SupabaseEventRepository } from './repositories/supabaseEventRepository';
 import { SupabaseProfileRepository } from './repositories/supabaseProfileRepository';
+import { SupabaseListingRepository } from './repositories/supabaseListingRepository';
+import { ListingService } from './services/listingService';
 import { EventService } from './services/eventService';
 import { createFideClient } from './services/fideClient';
 import { createFfeClient } from './services/ffeClient';
@@ -51,9 +53,11 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
     global: { headers: { Authorization: req.headers.get('authorization') ?? '' } },
     auth: { persistSession: false },
   });
+  const profileService = new ProfileService(new SupabaseProfileRepository(db), { ...createFideClient(), ...createFfeClient() });
   const app = createApp({
     eventService: new EventService(new SupabaseEventRepository(db)),
-    profileService: new ProfileService(new SupabaseProfileRepository(db), { ...createFideClient(), ...createFfeClient() }),
+    profileService,
+    listingService: new ListingService(new SupabaseListingRepository(db), new SupabaseEventRepository(db), profileService),
     statsService: new StatsService(new SupabaseEventRepository(db), new SupabaseProfileRepository(db)),
     cityService: createCityService(),
     importService: new ImportService(new SupabaseImportRepository(db), createFfeTournamentClient()),

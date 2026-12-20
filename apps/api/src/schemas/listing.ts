@@ -1,0 +1,41 @@
+import { z } from 'zod';
+import { LISTING_KINDS } from '../types';
+import { cleanText } from './event';
+
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format attendu : AAAA-MM-JJ')
+  .refine((s) => !Number.isNaN(new Date(`${s}T00:00:00Z`).getTime()) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s, 'Date invalide');
+
+export const kindSchema = z.enum(LISTING_KINDS);
+
+export const createListingSchema = z
+  .object({
+    kind: kindSchema,
+    mode: z.enum(['offer', 'request']),
+    city: cleanText(1, 100),
+    date_from: isoDate,
+    date_to: isoDate.optional(),
+    depart_time: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Heure HH:MM').optional(),
+    seats: z.number().int(),
+    price_cents: z.number().int().min(0).max(100000).optional(),
+    description: cleanText(0, 1000).optional(),
+  })
+  .superRefine((v, ctx) => {
+    const bad = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+    if (v.kind === 'housing') {
+      if (v.mode !== 'offer') bad('mode', 'Un hébergement ne peut être que proposé');
+      if (!v.date_to) bad('date_to', 'Date de fin obligatoire');
+      else if (v.date_to < v.date_from) bad('date_to', 'La fin doit suivre le début');
+      if (v.depart_time) bad('depart_time', 'Pas d’heure de départ pour un hébergement');
+      if (v.seats < 1 || v.seats > 20) bad('seats', 'Entre 1 et 20 couchages');
+    } else {
+      if (v.date_to) bad('date_to', 'Pas de date de fin pour un covoiturage');
+      if (v.seats < 1 || v.seats > 8) bad('seats', 'Entre 1 et 8 places');
+    }
+  });
+export type CreateListingInput = z.output<typeof createListingSchema>;
+
+export const listQuerySchema = z.object({ kind: kindSchema.optional() });
+export const statusSchema = z.object({ status: z.enum(['active', 'closed']) });
+export const replySchema = z.object({ body: cleanText(1, 1000) });

@@ -9,6 +9,8 @@ import type { EventRecord, EventRepository, FederationClient } from '../src/type
 import type { ImportService } from '../src/services/importService';
 import { InMemoryProfileRepository, type ProfileRow } from './inMemoryProfileRepository';
 import { InMemoryEventRepository } from './inMemoryEventRepository';
+import { InMemoryListingRepository } from './inMemoryListingRepository';
+import { ListingService } from '../src/services/listingService';
 
 export const ISSUER = 'https://test.supabase.co/auth/v1';
 const KID = 'test-key-1';
@@ -85,16 +87,19 @@ export function makeApp(
   now?: () => Date,
   cityService: CityService = createCityService(async () => new Response('[]')),
   importService?: ImportService,
+  listings: InMemoryListingRepository = new InMemoryListingRepository(profiles),
 ) {
+  const profileService = new ProfileService(profiles, federation, now);
   const app = createApp({
     eventService: new EventService(repo),
-    profileService: new ProfileService(profiles, federation, now),
+    profileService,
+    listingService: new ListingService(listings, repo, profileService),
     cityService,
     importService,
     statsService: new StatsService(repo instanceof InMemoryEventRepository ? repo : new InMemoryEventRepository(), profiles),
     verifyToken: createJwtVerifier(jwks, ISSUER),
   });
-  return { app, repo, profiles };
+  return { app, repo, profiles, listings };
 }
 
 export function ev(o: Partial<EventRecord> = {}): EventRecord {

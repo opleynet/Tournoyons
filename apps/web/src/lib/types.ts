@@ -134,3 +134,37 @@ export interface ImportStatus {
   valid: number;
   past: number;
 }
+
+export type ListingKind = 'carpool' | 'housing';
+export type ListingMode = 'offer' | 'request';
+export type ListingStatus = 'active' | 'closed';
+
+export interface ListingItem {
+  id: string;
+  event_id: string;
+  user_id: string;
+  author_name: string;
+  kind: ListingKind;
+  mode: ListingMode;
+  city: string;
+  date_from: string;
+  date_to: string | null;
+  depart_time: string | null;
+  seats: number;
+  price_cents: number | null;
+  description: string | null;
+  status: ListingStatus;
+  created_at: string;
+}
+export interface ReplyItem { id: string; listing_id: string; user_id: string; author_name: string; body: string; created_at: string }
+export interface ListingInput {
+  kind: ListingKind;
+  mode: ListingMode;
+  city: string;
+  date_from: string;
+  date_to?: string;
+  depart_time?: string;
+  seats: number;
+  price_cents?: number;
+  description?: string;
+}

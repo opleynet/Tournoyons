@@ -1,0 +1,30 @@
+# E3 — Covoiturages et hébergements sur la fiche tournoi
+
+## Objectif
+Sur la fiche d'un tournoi, deux colonnes à droite : **Covoiturages** (1re) et **Hébergements** (2e). En haut de chaque colonne un bouton **Proposer un covoiturage** / **Proposer un hébergement** ; dessous, la liste des annonces, chacune consultable (détail + réponses).
+
+## Annonces
+- **E3-01** Une annonce est rattachée à un tournoi **publié**. Type `carpool` ou `housing`. Mode `offer` (je propose) ou `request` (je cherche) ; l'hébergement n'est qu'en `offer`.
+- **E3-02** Champs : ville ou quartier (1–100), date de début (`date_from`), date de fin (`date_to`, obligatoire et ≥ début pour un hébergement ; absente pour un covoiturage), heure de départ facultative (`HH:MM`, covoiturage), nombre de places ou de couchages (1–8 pour un covoiturage, 1–20 pour un hébergement), participation en centimes (`price_cents`, 0 = gratuit, absent = à discuter, ≤ 100 000), description facultative (≤ 1000, balises retirées).
+- **E3-03** Les dates doivent tomber à ± 7 jours des dates du tournoi.
+- **E3-04** Le nom d'auteur affiché est un instantané (nom affiché ou pseudo) pris à la création : aucun autre champ du profil n'est exposé. Aucun e-mail ni téléphone n'est stocké ; les échanges passent par les réponses.
+- **E3-05** Statuts : `active` ou `closed` (l'auteur ferme ou rouvre son annonce). Une annonce fermée reste visible, marquée « Clôturée », et n'accepte plus de réponses.
+
+## Réponses
+- **E3-06** Tout membre actif peut répondre à une annonce active (1–1000 caractères, balises retirées). Les réponses sont visibles de tous les membres connectés : le formulaire rappelle de ne pas y mettre de coordonnées sensibles.
+
+## Accès
+- **E3-07** Lecture et écriture réservées aux **membres connectés et actifs** (décision utilisateur). Anonyme : 401 ; compte suspendu : 403 ; le site invite à se connecter.
+- **E3-08** Suppression d'une annonce : son auteur ou un admin. Suppression d'une réponse : son auteur, l'auteur de l'annonce ou un admin. Les réponses disparaissent avec l'annonce.
+- **E3-09** Compte supprimé → ses annonces et réponses disparaissent (cascade).
+
+## API
+`GET /events/:id/listings?kind=` · `POST /events/:id/listings` · `GET /listings/:id` (avec réponses) · `PATCH /listings/:id {status}` · `DELETE /listings/:id` · `POST /listings/:id/replies` · `DELETE /replies/:id`.
+
+## Site
+- **E3-10** Fiche tournoi : deux colonnes à droite sur grand écran (infos du tournoi à gauche) ; empilées sur téléphone. Compteur dans l'en-tête de colonne ; liste vide → message.
+- **E3-11** « Proposer … » ouvre un formulaire (page `/tournois/:id/covoiturage/nouveau` et `/hebergement/nouveau`) ; non connecté → redirection vers la connexion avec retour.
+- **E3-12** Chaque annonce a un lien « Voir le covoiturage » / « Voir l'hébergement » vers `/annonces/:id` : détail, réponses, formulaire de réponse, boutons Clôturer/Supprimer pour l'auteur.
+
+## Hors périmètre
+Notifications (E6), limitation de débit (E2c), signalement/modération avancée, annonces hors tournoi.

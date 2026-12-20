@@ -1,4 +1,4 @@
-import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo } from '../types';
+import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -50,6 +50,14 @@ export function createApiClient(d: ApiDeps) {
   return {
     searchEvents: (f: SearchFilters) =>
       call<Page<EventItem>>('GET', '/events/search', { query: { q: f.q, country: f.country, region: f.region, department: f.department, from: f.from, to: f.to, cadence: f.cadence, page: f.page } }),
+    listListings: (eventId: string, kind?: ListingKind) =>
+      call<{ items: ListingItem[] }>('GET', `/events/${encodeURIComponent(eventId)}/listings`, { query: { kind } }),
+    createListing: (eventId: string, b: ListingInput) => call<ListingItem>('POST', `/events/${encodeURIComponent(eventId)}/listings`, { body: b }),
+    getListing: (id: string) => call<{ listing: ListingItem; replies: ReplyItem[] }>('GET', `/listings/${encodeURIComponent(id)}`),
+    setListingStatus: (id: string, status: ListingStatus) => call<ListingItem>('PATCH', `/listings/${encodeURIComponent(id)}`, { body: { status } }),
+    deleteListing: (id: string) => call<void>('DELETE', `/listings/${encodeURIComponent(id)}`),
+    replyToListing: (id: string, body: string) => call<ReplyItem>('POST', `/listings/${encodeURIComponent(id)}/replies`, { body: { body } }),
+    deleteReply: (id: string) => call<void>('DELETE', `/replies/${encodeURIComponent(id)}`),
     getGeoFrance: () => call<FranceGeo>('GET', '/geo/france'),
     getStats: () => call<Stats>('GET', '/stats'),
     getEvent: (id: string) => call<EventItem>('GET', `/events/${encodeURIComponent(id)}`),

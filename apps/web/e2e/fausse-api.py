@@ -6,6 +6,13 @@ EV=[{"id":"11111111-1111-1111-1111-111111111111","name":"Open de Paris","sport":
 {"id":"22222222-2222-2222-2222-222222222222","name":"<img src=x onerror=alert(1)>","sport":"chess","description":None,"start_date":"2027-04-02","end_date":"2027-04-02","country":"BE","city":"Liège","cadence":"blitz","website_url":"javascript:alert(1)"}]
 ME={'id':'u1','username':'user_0a1b2c3d4e5f','display_name':'Alice','city':'Lyon (69)','avatar_url':None,'theme':None,'first_name':'Marie','last_name':'Dupont','fide_id':'4123456','ffe_licence':None,'chessbar_username':None,'federation_data':None,'role':'admin','status':'active','created_at':'2026-01-01T00:00:00Z'}
 DELETED=[]
+EID='11111111-1111-1111-1111-111111111111'
+def L(i,kind,city,**o):
+    d={'id':i,'event_id':EID,'user_id':'u2','author_name':'Bob','kind':kind,'mode':'offer','city':city,'date_from':'2027-03-16','date_to':None,'depart_time':'07:30','seats':3,'price_cents':1500,'description':'Départ gare','status':'active','created_at':'2027-03-01T10:00:00Z'}
+    d.update(o); return d
+LST=[L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','carpool','Lyon'),L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','carpool','Marseille',mode='request',price_cents=None),
+ L('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','housing','Paris 11e',date_from='2027-03-16',date_to='2027-03-21',depart_time=None,seats=2,price_cents=0,user_id='u1',author_name='Alice',status='closed')]
+REPLIES=[{'id':'cccccccc-cccc-4ccc-8ccc-ccccccccccc1','listing_id':'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','user_id':'u1','author_name':'Alice','body':'Une place disponible ?','created_at':'2027-03-02T09:00:00Z'}]
 class H(http.server.BaseHTTPRequestHandler):
     def _cors(s):
         o=s.headers.get('Origin')
@@ -33,6 +40,10 @@ class H(http.server.BaseHTTPRequestHandler):
             b=[{'code':'69123','name':'Lyon','department_code':'69','department_name':'Rhône','postcodes':['69001'],'label':'Lyon (69)'},{'code':'27385','name':'Lyons-la-Forêt','department_code':'27','department_name':'Eure','postcodes':['27480'],'label':'Lyons-la-Forêt (27)'}]; c=200
         elif s.path.startswith('/stats'):
             b={'users':{'total':1240,'recent':18},'tournaments':{'total':635,'upcoming':629,'past':6},'carpools':None,'housing':None,'forum':None,'market':None,'generatedAt':'2027-03-10T12:00:00Z'}; c=200
+        elif '/listings' in s.path and s.path.startswith('/events/'): b={'items':LST}; c=200
+        elif s.path.startswith('/listings/'):
+            i=s.path.split('/')[2]; m=[x for x in LST if x['id']==i]
+            b={'listing':m[0],'replies':[r for r in REPLIES if r['listing_id']==i]} if m else {'error':{'code':'NOT_FOUND','message':'x'}}; c=200 if m else 404
         elif s.path.startswith('/geo/france'): b=GEO; c=200
         elif s.path=='/_seen': b=SEEN; c=200
         elif s.path.startswith('/events/search'):

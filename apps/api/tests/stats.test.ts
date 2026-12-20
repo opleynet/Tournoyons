@@ -7,6 +7,8 @@ import { EventService } from '../src/services/eventService';
 import { ProfileService } from '../src/services/profileService';
 import { ISSUER, USER_A, call, ev, jwks, prof, seedProfiles } from './helpers';
 import { createJwtVerifier } from '../src/middlewares/auth';
+import { ListingService } from '../src/services/listingService';
+import { InMemoryListingRepository } from './inMemoryListingRepository';
 import type { EventStatsRepository, UserStatsRepository } from '../src/types';
 
 const TODAY = new Date('2027-03-10T12:00:00Z');
@@ -14,9 +16,11 @@ const TODAY = new Date('2027-03-10T12:00:00Z');
 function build(rows = [] as ReturnType<typeof ev>[], opts: { events?: EventStatsRepository; users?: UserStatsRepository; profiles?: ReturnType<typeof prof>[] } = {}) {
   const repo = new InMemoryEventRepository(rows);
   const profiles = new InMemoryProfileRepository(opts.profiles ?? seedProfiles());
+  const profileService = new ProfileService(profiles);
   return createApp({
     eventService: new EventService(repo),
-    profileService: new ProfileService(profiles),
+    profileService,
+    listingService: new ListingService(new InMemoryListingRepository(profiles), repo, profileService),
     statsService: new StatsService(opts.events ?? repo, opts.users ?? profiles, () => TODAY),
     cityService: { search: async () => [] },
     verifyToken: createJwtVerifier(jwks, ISSUER),

@@ -120,4 +120,24 @@ describe('adresse de l’API absente', () => {
     expect(e.code).toBe('CONFIG');
     expect(e.message).toContain('adresse de l’API');
   });
+
+  it('T1431 : annonces — routes et corps', async () => {
+    const { api, fetchMock } = make(json(200, { items: [] }));
+    await api.listListings('e1', 'carpool');
+    expect(new URL(fetchMock.mock.calls[0]![0]).pathname + new URL(fetchMock.mock.calls[0]![0]).search).toBe('/events/e1/listings?kind=carpool');
+    await api.createListing('e1', { kind: 'carpool', mode: 'offer', city: 'Lyon', date_from: '2027-03-10', seats: 2 });
+    expect(fetchMock.mock.calls[1]![1].method).toBe('POST');
+    expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toMatchObject({ city: 'Lyon' });
+    await api.getListing('l1');
+    expect(new URL(fetchMock.mock.calls[2]![0]).pathname).toBe('/listings/l1');
+    await api.setListingStatus('l1', 'closed');
+    expect(fetchMock.mock.calls[3]![1].method).toBe('PATCH');
+    expect(JSON.parse(fetchMock.mock.calls[3]![1].body)).toEqual({ status: 'closed' });
+    await api.replyToListing('l1', 'Salut');
+    expect(new URL(fetchMock.mock.calls[4]![0]).pathname).toBe('/listings/l1/replies');
+    await api.deleteListing('l1');
+    expect(fetchMock.mock.calls[5]![1].method).toBe('DELETE');
+    await api.deleteReply('r1');
+    expect(new URL(fetchMock.mock.calls[6]![0]).pathname).toBe('/replies/r1');
+  });
 });
