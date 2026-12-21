@@ -337,5 +337,5 @@ export interface HistoryItem {
 }
 /** Historique du membre appelant : toujours filtré sur l'utilisateur, tournois publiés seulement. */
 export interface HistoryRepository {
-  list(userId: string, section: HistorySection, o: { today: string; limit: number; offset: number }): Promise<{ items: HistoryItem[]; total: number }>;
+  list(userId: string, section: HistorySection, o: { today: string; limit: number; offset: number; sport: Sport }): Promise<{ items: HistoryItem[]; total: number }>;
 }

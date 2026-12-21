@@ -60,7 +60,7 @@ export function createApiClient(d: ApiDeps) {
       return call<FarePreview>('GET', `/events/${encodeURIComponent(eventId)}/fare-preview?${url}`);
     },
     createListing: (eventId: string, b: ListingInput) => call<ListingItem>('POST', `/events/${encodeURIComponent(eventId)}/listings`, { body: b }),
-    getHistory: (section: HistorySection, page: number) => call<Page<HistoryItem>>('GET', `/me/history/${section}?page=${page}`),
+    getHistory: (section: HistorySection, page: number, sport?: string) => call<Page<HistoryItem>>('GET', `/me/history/${section}`, { query: { page, sport } }),
     getListing: (id: string) => call<ListingDetailData>('GET', `/listings/${encodeURIComponent(id)}`),
     requestSeat: (id: string, b: { city: string; after: number; message?: string }) => call<RequestItem>('POST', `/listings/${encodeURIComponent(id)}/requests`, { body: b }),
     requestStay: (id: string, b: { arrive: string; depart: string; guests: number; message?: string }) => call<StayItem>('POST', `/listings/${encodeURIComponent(id)}/stay-requests`, { body: b }),

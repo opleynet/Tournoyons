@@ -87,6 +87,13 @@ describe('client API', () => {
     await api.getStats();
     expect(new URL(fetchMock.mock.calls[1]![0]).searchParams.has('sport')).toBe(false);
   });
+  it('T2114 : getHistory envoie la page et le sport', async () => {
+    const { api, fetchMock } = make(json(200, { items: [], page: 2, pageSize: 20, total: 0 }));
+    await api.getHistory('annonces', 2, 'poker');
+    const u = new URL(fetchMock.mock.calls[0]![0]);
+    expect(u.pathname).toBe('/me/history/annonces');
+    expect([u.searchParams.get('page'), u.searchParams.get('sport')]).toEqual(['2', 'poker']);
+  });
   it('T252 : liste admin avec filtres', async () => {
     const { api, fetchMock } = make(json(200, { items: [], page: 1, pageSize: 20, total: 0 }));
     await api.adminListUsers({ q: 'al', role: 'user', status: '', page: 1 });

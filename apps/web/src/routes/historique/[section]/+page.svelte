@@ -19,7 +19,7 @@
     loading = true;
     error = null;
     try {
-      const r = await getApi().getHistory(data.section, pageNo);
+      const r = await getApi().getHistory(data.section, pageNo, page.data.sport);
       if (mine === seq) result = r;
     } catch {
       if (mine === seq) error = 'Chargement impossible. Réessayez.';
@@ -31,6 +31,7 @@
     if (app.ready && app.signedIn) {
       void data.section;
       void pageNo;
+      void page.data.sport;
       void load();
     }
   });

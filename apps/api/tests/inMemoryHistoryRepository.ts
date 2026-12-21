@@ -5,12 +5,12 @@ import type { InMemoryListingRepository } from './inMemoryListingRepository';
 export class InMemoryHistoryRepository implements HistoryRepository {
   constructor(private listings: InMemoryListingRepository, private events: EventRepository) {}
 
-  async list(userId: string, section: HistorySection, o: { today: string; limit: number; offset: number }) {
+  async list(userId: string, section: HistorySection, o: { today: string; limit: number; offset: number; sport: string }) {
     const rows: { at: string; seq: number; item: HistoryItem }[] = [];
     const build = async (listingId: string) => {
       const l = this.listings.listings.find((x) => x.id === listingId);
       const e = l && (await this.events.findById(l.event_id));
-      if (!l || !e || e.status !== 'published') return null;
+      if (!l || !e || e.status !== 'published' || e.sport !== o.sport) return null;
       return {
         listing: { id: l.id, kind: l.kind, mode: l.mode, city: l.city, date_from: l.date_from, date_to: l.date_to, seats: l.seats, status: l.status },
         event: { id: e.id, name: e.name, city: e.city, country: e.country, start_date: e.start_date, end_date: e.end_date },

@@ -7,10 +7,11 @@ import { InMemoryListingRepository } from './inMemoryListingRepository';
 const FUTURE = ev({ id: '0e000000-0000-4000-8000-000000000001', name: 'Open futur', city: 'Lyon', start_date: '2027-03-10', end_date: '2027-03-12' });
 const PAST = ev({ id: '0e000000-0000-4000-8000-000000000002', name: 'Open passé', city: 'Nice', start_date: '2026-11-01', end_date: '2026-11-03' });
 const HIDDEN = ev({ id: '0e000000-0000-4000-8000-000000000003', name: 'En attente', city: 'Metz', status: 'pending', start_date: '2027-05-01', end_date: '2027-05-02' });
+const POKER = ev({ id: '0e000000-0000-4000-8000-000000000004', name: 'Main poker', sport: 'poker', city: 'Paris', start_date: '2027-03-10', end_date: '2027-03-12' });
 const NOW = () => new Date('2026-12-21T10:00:00Z');
 
 function setup() {
-  const repo = new InMemoryEventRepository([FUTURE, PAST, HIDDEN]);
+  const repo = new InMemoryEventRepository([FUTURE, PAST, HIDDEN, POKER]);
   const profiles = new InMemoryProfileRepository(seedProfiles());
   const listings = new InMemoryListingRepository(profiles, repo);
   const { app } = makeApp(repo, profiles, undefined, NOW, undefined, undefined, listings);
@@ -105,5 +106,20 @@ describe('GET /me/history/:section', () => {
     const { app } = setup();
     await post(app, FUTURE, USER_A, offer('2027-03-10'));
     expect((await (await h(app, 'annonces', ADMIN)).json()).total).toBe(0);
+  });
+
+  it('[T2113] sport : annonces, candidatures, réponses et trajets du sport demandé seulement (échecs par défaut) ; sport inconnu → 400', async () => {
+    const { app, listings } = setup();
+    const a = await (await post(app, FUTURE, USER_A, offer('2027-03-10'))).json();
+    const p = await (await post(app, POKER, USER_A, offer('2027-03-10'))).json();
+    await call(app, 'POST', `/listings/${a.id}/replies`, USER_A, { body: 'bonjour échecs' });
+    await call(app, 'POST', `/listings/${p.id}/replies`, USER_A, { body: 'bonjour poker' });
+    const names = async (section: string, q = '') => (await (await h(app, section, USER_A, q)).json()).items.map((i: { event: { name: string } }) => i.event.name);
+    expect(await names('annonces')).toEqual(['Open futur']);
+    expect(await names('annonces', '?sport=poker')).toEqual(['Main poker']);
+    expect(await names('reponses')).toEqual(['Open futur']);
+    expect(await names('reponses', '?sport=poker')).toEqual(['Main poker']);
+    expect((await h(app, 'annonces', USER_A, '?sport=golf')).status).toBe(400);
+    void listings;
   });
 });
