@@ -15,6 +15,7 @@
   const housing = $derived(kind === 'housing');
   /* svelte-ignore state_referenced_locally */
   let city = $state('');
+  let district = $state('');
   /* svelte-ignore state_referenced_locally */
   let from = $state(kind === 'housing' ? addDays(event.start_date, -1) : event.start_date);
   /* svelte-ignore state_referenced_locally */
@@ -105,7 +106,7 @@
     error = '';
     const n = Number(seats);
     const max = housing ? 20 : 8;
-    if (!city.trim()) return void (error = housing ? 'Indiquez la ville ou le quartier.' : 'Indiquez la ville de départ.');
+    if (!city.trim()) return void (error = housing ? 'Indiquez la ville.' : 'Indiquez la ville de départ.');
     if (!from) return void (error = 'Indiquez la date.');
     if (housing && address.trim().length < 5) return void (error = 'Indiquez l’adresse du logement.');
     if (housing && (!to || to <= from)) return void (error = 'La date de fin doit être au moins une nuit après le début.');
@@ -122,6 +123,7 @@
     const perKm = !housing && mode === 'offer' ? parseEuros(kmCost) : undefined;
     if (perKm === null || (perKm ?? 0) > 100 || kmCost.trim() === '') return void (error = 'Coût par km invalide (exemple : 0,15 ; 1 € maximum).');
     const input: ListingInput = { kind, mode: housing ? 'offer' : mode, city: city.trim(), date_from: from, seats: n };
+    if (district.trim()) input.district = district.trim();
     if (housing) {
       input.date_to = to;
       input.address = address.trim();
@@ -160,10 +162,11 @@
       <label class="radio"><input type="radio" name="mode" value="request" bind:group={mode} /> Je cherche une place</label>
     </fieldset>
   {/if}
-  <div class="f"><CityInput id="city" label={housing ? 'Ville ou quartier' : 'Ville de départ'} value={city} onchange={(v) => (city = v)} search={searchCities} /></div>
+  <div class="f"><CityInput id="city" label={housing ? 'Ville' : 'Ville de départ'} value={city} onchange={(v) => (city = v)} search={searchCities} /></div>
+  <div class="f"><label for="district">Quartier (facultatif)</label><input id="district" autocomplete="off" maxlength="80" placeholder="Ex. : Part-Dieu, Croix-Rousse" bind:value={district} /></div>
   {#if housing}
     <div class="f"><label for="addr">Adresse du logement</label><input id="addr" autocomplete="off" maxlength="200" placeholder="Numéro, rue, code postal, ville" bind:value={address} />
-      <p class="hint">Visible seulement de vous et des invités dont vous validez la candidature. Les autres membres ne voient que la ville ou le quartier.</p></div>
+      <p class="hint">Visible seulement de vous et des invités dont vous validez la candidature. Les autres membres ne voient que la ville et le quartier.</p></div>
   {/if}
   {#if !housing}
     {#each stops as st, i (st.key)}

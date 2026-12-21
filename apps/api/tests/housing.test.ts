@@ -400,3 +400,48 @@ describe('dépôt Supabase (base simulée)', () => {
     expect(await new SupabaseListingRepository(fakeDb().client).getAddress('L1')).toBeNull();
   });
 });
+
+describe('ville et quartier (E3h2)', () => {
+  it('[T2050] quartier facultatif, ville obligatoire : hébergement et covoiturage', async () => {
+    const { app } = setup();
+    const h = await call(app, 'POST', url, USER_A, { ...home, city: 'Lyon', district: 'Part-Dieu' });
+    expect(h.status).toBe(201);
+    expect(await h.json()).toMatchObject({ city: 'Lyon', district: 'Part-Dieu' });
+    const noDistrict = await (await call(app, 'POST', url, USER_A, home)).json();
+    expect(noDistrict.district).toBeNull();
+    const c = await call(app, 'POST', url, USER_A, { kind: 'carpool', mode: 'offer', city: 'Dijon', district: 'Toison d’Or', date_from: '2027-03-10', seats: 3 });
+    expect([c.status, (await c.json()).district]).toEqual([201, 'Toison d’Or']);
+    expect((await call(app, 'POST', url, USER_A, { ...home, city: '' })).status).toBe(400);
+    expect((await call(app, 'POST', url, USER_A, { ...home, district: 'x'.repeat(81) })).status).toBe(400);
+  });
+  it('[T2051] quartier nettoyé des balises, vide → null', async () => {
+    const { app } = setup();
+    const a = await (await call(app, 'POST', url, USER_A, { ...home, district: '<b>Croix-Rousse</b>' })).json();
+    expect(a.district).toBe('Croix-Rousse');
+    const b = await (await call(app, 'POST', url, USER_A, { ...home, district: '  ' })).json();
+    expect(b.district).toBeNull();
+  });
+});
+
+describe('prix total du séjour réservé (E3h2)', () => {
+  it('[T2052] total visible de l’hébergeur et de l’invité validé seulement', async () => {
+    const { app } = setup();
+    const l = await newHome(app);
+    const rb = await (await stay(app, l.id, USER_B, nights)).json();
+    const rd = await (await stay(app, l.id, USER_D, { arrive: '2027-03-12', depart: '2027-03-13', guests: 1 })).json();
+    await call(app, 'POST', `/stay-requests/${rb.id}/accept`, USER_A);
+    await call(app, 'POST', `/stay-requests/${rd.id}/accept`, USER_A);
+    const totals = async (as: string) => Object.fromEntries((await detail(app, l.id, as)).stay.guests.map((g: { user_id: string; total_cents: number | null }) => [g.user_id, g.total_cents]));
+    expect(await totals(USER_A)).toEqual({ [USER_B]: 8000, [USER_D]: 2000 });
+    expect(await totals(USER_B)).toEqual({ [USER_B]: 8000, [USER_D]: null });
+    expect(await totals(USER_C)).toEqual({ [USER_B]: null, [USER_D]: null });
+  });
+  it('[T2053] candidat en attente : pas de total, le prix par nuit reste visible', async () => {
+    const { app } = setup();
+    const l = await newHome(app);
+    await stay(app, l.id, USER_B, nights);
+    const d = await detail(app, l.id, USER_B);
+    expect(d.stay.guests).toEqual([]);
+    expect(d.listing.price_cents).toBe(2000);
+  });
+});

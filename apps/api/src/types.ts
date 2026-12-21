@@ -191,6 +191,8 @@ export interface ListingRecord {
   kind: ListingKind;
   mode: ListingMode;
   city: string;
+  /** Quartier (facultatif). */
+  district: string | null;
   /** Étapes intermédiaires d'un covoiturage, dans l'ordre du trajet (0 à 5). */
   stops: string[];
   /** Coût partagé par km (centimes) ; distances routières des tronçons (km), null si non calculées. */

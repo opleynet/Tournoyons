@@ -3,7 +3,7 @@
   import ListingThumb from './ListingThumb.svelte';
   import { fareLabel } from '../services/fare';
   import { formatPrice, kindLabels, listingWhen, routeLabel, seatsLabel } from '../services/listings';
-  import { housingSummary, nightPriceLabel, thumbOf } from '../services/stay';
+  import { housingSummary, nightPriceLabel, placeLabel, thumbOf } from '../services/stay';
   import type { ListingItem, ListingKind } from '../types';
 
   let { eventId, listings, signedIn, ready, loading, error, onretry }: {
@@ -42,7 +42,7 @@
               {#each items as l (l.id)}
                 <li class:closed={l.status === 'closed'}>
                   {#if l.kind === 'housing'}<ListingThumb wide src={thumbOf(l)} alt={`Photo de l’hébergement à ${l.city}`} />{/if}
-                  <div class="top"><strong>{routeLabel(l.city, l.stops)}</strong>
+                  <div class="top"><strong>{routeLabel(placeLabel(l.city, l.district), l.stops)}</strong>
                     {#if l.status === 'closed'}<span class="chip">Clôturée</span>{/if}
                     {#if l.mode === 'request'}<span class="chip">Je cherche une place</span>{/if}
                   </div>

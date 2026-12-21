@@ -23,7 +23,7 @@ describe('ListingForm', () => {
   });
   it('T1411 : hébergement — quartier, du/au, couchages, prix par nuit, pas de choix offre/demande', () => {
     render(ListingForm, { kind: 'housing', event, onsubmit: vi.fn() });
-    expect(screen.getByLabelText('Ville ou quartier')).toBeInTheDocument();
+    expect(screen.getByLabelText('Ville')).toBeInTheDocument();
     expect(screen.getByLabelText('Du')).toHaveValue('2027-03-09');
     expect(screen.getByLabelText('Au')).toHaveValue('2027-03-12');
     expect(screen.getByLabelText('Couchages')).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe('ListingForm', () => {
   it('T1413 : participation vide = non précisée ; 0 = gratuit ; description envoyée', async () => {
     const onsubmit = vi.fn().mockResolvedValue(undefined);
     render(ListingForm, { kind: 'housing', event, onsubmit });
-    await userEvent.type(screen.getByLabelText('Ville ou quartier'), 'Paris 11e');
+    await userEvent.type(screen.getByLabelText('Ville'), 'Paris 11e');
     await userEvent.type(screen.getByLabelText('Adresse du logement'), '5 rue Oberkampf, Paris');
     await userEvent.type(screen.getByLabelText('Description'), 'Canapé-lit');
     await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
@@ -74,7 +74,7 @@ describe('ListingForm', () => {
     render(ListingForm, { kind: 'housing', event, onsubmit });
     await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
     expect(screen.getByRole('alert')).toHaveTextContent('ville');
-    await userEvent.type(screen.getByLabelText('Ville ou quartier'), 'Paris');
+    await userEvent.type(screen.getByLabelText('Ville'), 'Paris');
     await userEvent.type(screen.getByLabelText('Adresse du logement'), '5 rue Oberkampf, Paris');
     await userEvent.clear(screen.getByLabelText('Au')); await userEvent.type(screen.getByLabelText('Au'), '2027-03-01');
     await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));

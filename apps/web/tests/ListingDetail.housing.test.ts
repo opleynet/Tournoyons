@@ -96,18 +96,20 @@ describe('fiche d’un hébergement : invités et candidature', () => {
     await userEvent.click(within(form).getByRole('button', { name: 'Envoyer ma candidature' }));
     expect(h.onrequeststay).toHaveBeenCalledWith({ arrive: '2027-03-09', depart: '2027-03-13', guests: 1, message: 'Bonjour' });
   });
-  it('T2139 : total estimé mis à jour avec les dates et les couchages', async () => {
+  it('T2139 : pas de total estimé avant validation (ni dates, ni prix à discuter)', async () => {
     view('dave');
     await userEvent.click(plus()!);
     fireEvent.input(screen.getByLabelText('Arrivée'), { target: { value: '2027-03-10' } });
     fireEvent.input(screen.getByLabelText('Départ'), { target: { value: '2027-03-12' } });
     fireEvent.input(screen.getByLabelText('Couchages'), { target: { value: '2' } });
-    expect(screen.getByText(/Total estimé/)).toHaveTextContent('Total estimé : 80 € pour 2 nuits et 2 couchages');
+    expect(screen.queryByText(/Total/)).toBeNull();
+    expect(screen.queryByText(/80 €/)).toBeNull();
   });
-  it('T2139b : prix à discuter / gratuit dans l’estimation', async () => {
-    view('dave', { listing: { ...H, price_cents: null } });
-    await userEvent.click(plus()!);
-    expect(screen.getByText(/Prix à discuter avec l’hébergeur/)).toBeInTheDocument();
+  it('T2139b : invité dont le total n’est pas visible (null) : aucun montant affiché', () => {
+    view('dave', { stay: stay({ guests: [{ ...guest, total_cents: null }] }) });
+    const list = screen.getByRole('list', { name: 'Invités' });
+    expect(within(list).getByText('2 couchages')).toBeInTheDocument();
+    expect(within(list).queryByText(/€|Gratuit|Prix à discuter/)).toBeNull();
   });
   it('T2140 : dates hors annonce, départ non postérieur, couchages invalides → erreur, aucun envoi', async () => {
     const h = view('dave');

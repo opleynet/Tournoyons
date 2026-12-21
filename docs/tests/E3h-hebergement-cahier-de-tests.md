@@ -26,3 +26,16 @@ Formulaire (champs, validations, photos, envoi), fiche (galerie, caractéristiqu
 - **M94** Refaire une candidature qui dépasse les couchages disponibles sur une nuit : message « Plus de couchage disponible ».
 - **M95** « Mes candidatures » et « Mes trajets passés » montrent aussi les hébergements.
 - **M96** Téléphone : formulaire et fiche sans défilement horizontal, galerie lisible, boutons ≥ 44 px.
+
+## E3h2 : ville / quartier et total réservé
+
+| Id | Niveau | Vérifie |
+|---|---|---|
+| T2050 | API | quartier facultatif, ville obligatoire (hébergement et covoiturage), 80 max |
+| T2051 | API | quartier nettoyé, vide → null |
+| T2052 | API | total visible de l'hébergeur et de l'invité concerné seulement |
+| T2053 | API | candidat en attente : pas de total, prix par nuit visible |
+| T2127/b | Site | champ Quartier envoyé nettoyé ou absent ; ville obligatoire |
+| T2139/b | Site | pas de total estimé avant validation ; total null non affiché |
+| T2150b | Site | « Lyon 3e (Part-Dieu) » dans les listes |
+| M97 | Manuel | publier une annonce avec quartier ; avec un 2e compte, vérifier que le total n'apparaît qu'après validation |

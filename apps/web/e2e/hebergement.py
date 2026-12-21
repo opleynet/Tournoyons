@@ -24,7 +24,7 @@ with sync_playwright() as p:
         print(w,'tournoi scrollW',pg.evaluate('document.documentElement.scrollWidth'),'imgs',pg.evaluate("document.querySelectorAll('main img').length")); pg.screenshot(path=f'/tmp/h-tournoi-{w}.png',full_page=True)
         pg.goto(f'{BASE}/annonces/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2',wait_until='networkidle'); pg.get_by_role('heading',name='Hébergement à Lyon 3e').wait_for()
         pg.get_by_role('button',name='Voir la photo 2').click(); pg.get_by_role('button',name='Proposer ma candidature pour un séjour').click(); pg.get_by_label('Arrivée').wait_for()
-        print(w,'fiche scrollW',pg.evaluate('document.documentElement.scrollWidth'),'petits',small(pg),'estimation',pg.get_by_text('Total estimé').inner_text()); pg.screenshot(path=f'/tmp/h-fiche-{w}.png',full_page=True)
+        print(w,'fiche scrollW',pg.evaluate('document.documentElement.scrollWidth'),'petits',small(pg),'total estimé absent',pg.get_by_text('Total estimé').count()==0,'quartier',pg.get_by_text('Lyon 3e (Part-Dieu)').count()); pg.screenshot(path=f'/tmp/h-fiche-{w}.png',full_page=True)
         pg.goto(f'{BASE}/annonces/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3',wait_until='networkidle'); pg.get_by_role('heading',name='Hébergement à Villeurbanne').wait_for()
         print(w,'auteur scrollW',pg.evaluate('document.documentElement.scrollWidth'),'adresse',pg.get_by_text('12 rue de la République').count(),'petits',small(pg)); pg.screenshot(path=f'/tmp/h-auteur-{w}.png',full_page=True)
         pg.goto(f'{BASE}/tournois/{EID}/hebergement/nouveau',wait_until='networkidle'); pg.get_by_label('Adresse du logement').wait_for()

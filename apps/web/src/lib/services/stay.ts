@@ -18,6 +18,9 @@ export function housingSummary(l: Pick<ListingItem, 'bedrooms' | 'beds' | 'area_
   return parts.join(' · ');
 }
 
+/** Ville suivie du quartier s'il y en a un : « Lyon (Part-Dieu) ». */
+export const placeLabel = (city: string, district?: string | null): string => (district ? `${city} (${district})` : city);
+
 /** Prix d'une nuit pour une personne. */
 export function nightPriceLabel(cents: number | null): string {
   return cents === null || cents === 0 ? formatPrice(cents) : `${formatPrice(cents)} par nuit et par personne`;

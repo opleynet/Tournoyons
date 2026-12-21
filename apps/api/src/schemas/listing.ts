@@ -14,6 +14,8 @@ export const createListingSchema = z
     kind: kindSchema,
     mode: z.enum(['offer', 'request']),
     city: cleanText(1, 100),
+    /** Quartier ou lieu-dit (facultatif) : précise la ville, sans la remplacer. */
+    district: cleanText(0, 80).optional(),
     stops: z.array(cleanText(1, 100)).max(5).optional(),
     date_from: isoDate,
     date_to: isoDate.optional(),

@@ -22,6 +22,10 @@ describe('liste des hébergements (page Hébergement)', () => {
     expect(screen.getByText('2 chambres · 3 lits · 45 m²')).toBeInTheDocument();
     expect(screen.getByText('20 € par nuit et par personne')).toBeInTheDocument();
   });
+  it('T2150b : ville et quartier affichés ensemble dans la liste', () => {
+    results([home({ district: 'Part-Dieu' })]);
+    expect(screen.getByText('Lyon 3e (Part-Dieu)')).toBeInTheDocument();
+  });
   it('T2151 : sans photo : pas d’image ; ancienne annonce : pas de résumé', () => {
     results([home({ photos: [], bedrooms: null, beds: null, area_m2: null })]);
     expect(screen.queryByRole('img')).toBeNull();

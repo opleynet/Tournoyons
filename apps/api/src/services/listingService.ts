@@ -92,6 +92,7 @@ export class ListingService {
       kind: input.kind,
       mode: input.mode,
       city: input.city,
+      district: input.district || null,
       stops,
       km_cost_cents: input.km_cost_cents ?? DEFAULT_KM_COST,
       car_model: carpoolOffer ? input.car_model || null : null,
@@ -150,13 +151,13 @@ export class ListingService {
     return { listing, replies, route, fares, passengers, requests, members, stay: null };
   }
 
-  /** Fiche d'un hébergement : invités validés, candidatures visibles, adresse réservée à l'auteur et aux invités validés. */
+  /** Fiche d'un hébergement : invités validés, candidatures visibles, adresse réservée à l'auteur et aux invités validés, total du séjour réservé à l'auteur et à l'invité concerné. */
   private async housingDetail(userId: string, listing: ListingRecord, replies: Awaited<ReturnType<ListingRepository['listReplies']>>) {
     const all = await this.repo.listStays(listing.id);
     const accepted = all.filter((r) => r.status === 'accepted');
     const guests = accepted.map((r) => {
       const n = nightsBetween(r.arrive, r.depart);
-      return { request_id: r.id, user_id: r.user_id, name: r.author_name, arrive: r.arrive, depart: r.depart, guests: r.guests, nights: n, total_cents: stayTotal(listing.price_cents, n, r.guests) };
+      return { request_id: r.id, user_id: r.user_id, name: r.author_name, arrive: r.arrive, depart: r.depart, guests: r.guests, nights: n, total_cents: listing.user_id === userId || r.user_id === userId ? stayTotal(listing.price_cents, n, r.guests) : null };
     });
     const requests = all.filter((r) => r.status !== 'accepted' && (listing.user_id === userId ? r.status === 'pending' : r.user_id === userId));
     const mayRead = listing.user_id === userId || accepted.some((r) => r.user_id === userId);

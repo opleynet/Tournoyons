@@ -8,7 +8,7 @@ const img = (name = 'a.jpg', type = 'image/jpeg') => new File([new Uint8Array(10
 const publish = () => screen.getByRole('button', { name: 'Publier l’annonce' });
 const typeIn = async (label: string, value: string) => { const el = screen.getByLabelText(label); await userEvent.clear(el); if (value) await userEvent.type(el, value); };
 async function fillBasics() {
-  await userEvent.type(screen.getByLabelText('Ville ou quartier'), 'Lyon 3e');
+  await userEvent.type(screen.getByLabelText('Ville'), 'Lyon 3e');
   await userEvent.type(screen.getByLabelText('Adresse du logement'), '12 rue X, 69002 Lyon');
 }
 const setup = (onsubmit = vi.fn().mockResolvedValue(undefined)) => { render(ListingForm, { kind: 'housing', event, onsubmit }); return onsubmit; };
@@ -49,7 +49,7 @@ describe('ListingForm — hébergement', () => {
   });
   it('T2118 : adresse trop courte, chambres, lits, surface invalides → message, aucun envoi', async () => {
     const onsubmit = setup();
-    await userEvent.type(screen.getByLabelText('Ville ou quartier'), 'Lyon');
+    await userEvent.type(screen.getByLabelText('Ville'), 'Lyon');
     await userEvent.type(screen.getByLabelText('Adresse du logement'), 'abcd');
     await userEvent.click(publish());
     expect(screen.getByRole('alert')).toHaveTextContent('adresse');
@@ -129,5 +129,23 @@ describe('ListingForm — hébergement', () => {
     await userEvent.click(publish());
     expect(await screen.findByRole('alert')).toHaveTextContent('Photo non reconnue');
     expect(publish()).toBeEnabled();
+  });
+  it('T2127 : quartier facultatif envoyé nettoyé ; vide → absent ; ville obligatoire', async () => {
+    const onsubmit = setup();
+    await fillBasics();
+    await userEvent.type(screen.getByLabelText('Quartier (facultatif)'), '  Part-Dieu ');
+    await userEvent.click(publish());
+    expect(onsubmit.mock.calls[0]![0]).toMatchObject({ city: 'Lyon 3e', district: 'Part-Dieu' });
+  });
+  it('T2127b : sans quartier : pas de champ district ; sans ville : message', async () => {
+    const onsubmit = setup();
+    await fillBasics();
+    await userEvent.click(publish());
+    expect(onsubmit.mock.calls[0]![0]).not.toHaveProperty('district');
+    onsubmit.mockClear();
+    await typeIn('Ville', '');
+    await userEvent.click(publish());
+    expect(onsubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('ville');
   });
 });

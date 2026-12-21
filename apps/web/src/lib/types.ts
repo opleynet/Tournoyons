@@ -149,6 +149,8 @@ export interface ListingItem {
   kind: ListingKind;
   mode: ListingMode;
   city: string;
+  /** Quartier (facultatif). */
+  district?: string | null;
   /** Étapes intermédiaires (covoiturage), dans l'ordre du trajet. */
   stops?: string[];
   km_cost_cents?: number;
@@ -187,6 +189,7 @@ export interface ListingDetailData {
 export interface FarePreview { route: string[]; legs_km: number[] | null; full_car: number[] | null }
 export interface ReplyItem { id: string; listing_id: string; user_id: string; author_name: string; body: string; created_at: string }
 export interface ListingInput {
+  district?: string;
   kind: ListingKind;
   mode: ListingMode;
   city: string;

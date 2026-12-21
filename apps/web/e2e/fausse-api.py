@@ -13,7 +13,7 @@ def L(i,kind,city,**o):
 LST=[L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','carpool','Paris (75)',stops=['Dijon (21)'],km_cost_cents=15,legs_km=[310,190],car_model='Renault Zoé',car_type='electric',smoking_allowed=False),L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','carpool','Lille (59)',stops=['Dijon (21)'],km_cost_cents=15,legs_km=[600,190],user_id='u1',author_name='Alice'),L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','carpool','Marseille',mode='request',price_cents=None),
  L('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','housing','Paris 11e',date_from='2027-03-16',date_to='2027-03-21',depart_time=None,seats=2,price_cents=0,user_id='u1',author_name='Alice',status='closed')]
 P=['https://img.test/a.png','https://img.test/b.png','https://img.test/c.png']
-LST+=[L('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2','housing','Lyon 3e',date_from='2027-03-16',date_to='2027-03-21',depart_time=None,seats=4,price_cents=2000,bedrooms=2,beds=3,area_m2=45,photos=P,description='Appartement calme à 10 minutes de la salle.'),
+LST+=[L('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2','housing','Lyon 3e',date_from='2027-03-16',date_to='2027-03-21',depart_time=None,seats=4,price_cents=2000,bedrooms=2,beds=3,area_m2=45,photos=P,district='Part-Dieu',description='Appartement calme à 10 minutes de la salle.'),
  L('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3','housing','Villeurbanne',date_from='2027-03-16',date_to='2027-03-21',depart_time=None,seats=2,price_cents=None,bedrooms=0,beds=1,area_m2=22,photos=[],user_id='u1',author_name='Alice')]
 MEM={'u1':{'name':'Alice','avatar_url':None},'u2':{'name':'Bob Durand','avatar_url':None},'u3':{'name':'Carole Petit','avatar_url':None}}
 def detail(m,i):

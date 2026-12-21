@@ -30,3 +30,10 @@ Migrations `0023` (tout) et `0024` (lecture de ses propres fichiers dans le stoc
 
 ## Hors périmètre (à décider plus tard)
 Modification d'une annonce existante (seul le statut change), nettoyage des fichiers du stockage à la suppression d'une annonce, notifications (E6), disponibilité par nuit affichée sous forme de calendrier.
+
+## Évolution E3h2 : ville / quartier et total réservé
+
+- **E3H-12** Ville obligatoire et quartier facultatif (≤ 80 caractères, nettoyé des balises) séparés, pour le covoiturage (ville de départ) comme pour l'hébergement. Colonne `listings.district` (migration 0026), renvoyée par `search_listings`. Affichage « Lyon (Part-Dieu) ».
+- **E3H-13** Le total du séjour (prix × nuits × couchages) n'est visible que de l'hébergeur et de l'invité validé concerné ; les autres membres ne voient que le prix par nuit et par personne. Aucun « total estimé » dans le formulaire de candidature avant validation. L'API renvoie `total_cents: null` aux autres.
+
+Tests : API T2050–T2053 ; site T2127, T2127b, T2139, T2139b, T2150b.

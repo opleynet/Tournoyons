@@ -4,7 +4,7 @@
   import { carLabel, formatPrice, listingWhen, routeLabel, seatsLabel } from '../services/listings';
   import { fareLabel } from '../services/fare';
   import { formatRange } from '../services/format';
-  import { guestsLabel, housingSummary, nightPriceLabel, nightsBetween, nightsLabel, stayTotalLabel } from '../services/stay';
+  import { guestsLabel, housingSummary, nightPriceLabel, nightsBetween, placeLabel } from '../services/stay';
   import type { City, FaresInfo, ListingItem, ListingStatus, MemberCardInfo, PassengerItem, ReplyItem, RequestItem, StayInfo } from '../types';
 
   let {
@@ -28,9 +28,11 @@
   const owner = $derived(listing.user_id === me.id);
   const admin = $derived(me.role === 'admin');
   const closed = $derived(listing.status === 'closed');
+  const place = $derived(placeLabel(listing.city, listing.district));
+  const totalLabel = (cents: number) => formatPrice(cents);
   const title = $derived(listing.kind === 'carpool'
-    ? (listing.mode === 'request' ? `Recherche de place depuis ${listing.city}` : `Covoiturage au départ de ${listing.city}`)
-    : `Hébergement à ${listing.city}`);
+    ? (listing.mode === 'request' ? `Recherche de place depuis ${place}` : `Covoiturage au départ de ${place}`)
+    : `Hébergement à ${place}`);
   const seatsView = $derived(listing.kind === 'carpool' && listing.mode === 'offer');
   const free = $derived(Math.max(0, listing.seats - passengers.length));
   const mine = $derived(requests.filter((r) => r.user_id === me.id && !owner)[0] ?? null);
@@ -66,9 +68,6 @@
   let sGuests = $state<number | null>(1);
   let sMsg = $state('');
   const sNights = $derived(nightsBetween(sArrive, sDepart));
-  const sOk = $derived(Number.isInteger(sGuests) && (sGuests as number) >= 1 && (sGuests as number) <= listing.seats && sNights > 0
-    && sArrive >= listing.date_from && sDepart <= (listing.date_to ?? listing.date_from));
-  const sTotal = $derived(sOk ? stayTotalLabel(listing.price_cents, sNights, sGuests as number) : '');
   async function applyStay(e: SubmitEvent) {
     e.preventDefault();
     const g = sGuests;
@@ -119,7 +118,7 @@
     </div>
   {/if}
   <dl>
-    {#if listing.stops?.length}<div><dt>Trajet</dt><dd>{routeLabel(listing.city, listing.stops)}</dd></div>{/if}
+    {#if listing.stops?.length}<div><dt>Trajet</dt><dd>{routeLabel(place, listing.stops)}</dd></div>{/if}
     {#if carLabel(listing)}<div><dt>Voiture</dt><dd>{carLabel(listing)}</dd></div>{/if}
     {#if listing.smoking_allowed !== undefined && listing.smoking_allowed !== null}<div><dt>Fumeur</dt><dd>{listing.smoking_allowed ? 'Fumeur accepté' : 'Non-fumeur'}</dd></div>{/if}
     {#if housing && summary}<div><dt>Logement</dt><dd>{summary}</dd></div>{/if}
@@ -147,7 +146,7 @@
               <span class="nm">{card(g.user_id, g.name).name}</span>
               <span class="sub">{formatRange(g.arrive, g.depart)}</span>
               <span class="sub">{guestsLabel(g.guests)}</span>
-              <span class="sub">{stayTotalLabel(listing.price_cents, g.nights, g.guests)}</span>
+              {#if g.total_cents !== null}<span class="sub">{totalLabel(g.total_cents)}</span>{/if}
             </li>
           {/each}
           {#if canApplyStay}
@@ -172,13 +171,6 @@
           <input id="st-depart" type="date" bind:value={sDepart} />
           <label for="st-guests">Couchages</label>
           <input id="st-guests" type="number" min="1" max={listing.seats} inputmode="numeric" bind:value={sGuests} />
-          {#if sOk}
-            <p class="note" role="status">
-              {#if listing.price_cents === null}Prix à discuter avec l’hébergeur.
-              {:else if sTotal === 'Gratuit'}Séjour gratuit.
-              {:else}Total estimé : <strong>{sTotal}</strong> pour {nightsLabel(sNights)} et {guestsLabel(sGuests as number)}.{/if}
-            </p>
-          {/if}
           <label for="st-msg">Message (facultatif)</label>
           <textarea id="st-msg" rows="2" maxlength="300" bind:value={sMsg}></textarea>
           <button class="btn primary" type="submit" disabled={busy}>Envoyer ma candidature</button>
