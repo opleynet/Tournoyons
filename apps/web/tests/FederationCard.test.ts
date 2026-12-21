@@ -19,7 +19,7 @@ const data = (o: Partial<FederationData> = {}): FederationData => ({
 });
 const profile = (o: Partial<Profile> = {}): Profile => ({
   id: 'u1', username: 'alice_m', display_name: null, city: null, avatar_url: null, theme: null,
-  first_name: null, last_name: null, fide_id: null, ffe_licence: null, chessbar_username: null, phone: null, contact_email: null, show_federation: true, show_chessbar: true, federation_data: null,
+  first_name: null, last_name: null, fide_id: null, ffe_licence: null, chessbar_username: null, phone: null, contact_email: null, sports: ['chess'], federation_data: null,
   role: 'user', status: 'active', created_at: '2026-01-01T00:00:00Z', ...o,
 });
 const btn = () => screen.getByRole('button', { name: 'Enregistrer et récupérer mes infos' });

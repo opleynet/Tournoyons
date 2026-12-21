@@ -1,4 +1,4 @@
-const LABELS: Record<string, string> = { chess: 'Échecs', table_tennis: 'Tennis de table', badminton: 'Badminton' };
+const LABELS: Record<string, string> = { chess: 'Échecs', poker: 'Poker', table_tennis: 'Tennis de table', badminton: 'Badminton' };
 export const sportLabel = (sport: string): string => LABELS[sport] ?? sport;
 
 /** Un compteur null signifie « module pas encore disponible ». */

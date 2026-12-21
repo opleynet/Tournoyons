@@ -27,7 +27,7 @@
     loading = true;
     error = null;
     try {
-      const r = await getApi().searchListings({ ...filters, kind });
+      const r = await getApi().searchListings({ ...filters, kind, sport: page.data.sport });
       if (mine === seq) result = r;
     } catch (e) {
       if (mine === seq) { result = null; error = e instanceof ApiError ? e.message : 'Erreur inattendue.'; }

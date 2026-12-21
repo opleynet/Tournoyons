@@ -48,10 +48,10 @@ export function createApiClient(d: ApiDeps) {
   }
 
   return {
-    searchEvents: (f: SearchFilters) =>
-      call<Page<EventItem>>('GET', '/events/search', { query: { q: f.q, country: f.country, region: f.region, department: f.department, from: f.from, to: f.to, cadence: f.cadence, page: f.page } }),
-    searchListings: (f: ListingFilters & { kind: ListingKind }) =>
-      call<Page<ListingWithEvent>>('GET', '/listings', { query: { kind: f.kind, region: f.region, department: f.department, q: f.q, event: f.event, from: f.from, page: f.page } }),
+    searchEvents: (f: SearchFilters & { sport?: string }) =>
+      call<Page<EventItem>>('GET', '/events/search', { query: { q: f.q, country: f.country, region: f.region, department: f.department, from: f.from, to: f.to, cadence: f.cadence, page: f.page, sport: f.sport } }),
+    searchListings: (f: ListingFilters & { kind: ListingKind; sport?: string }) =>
+      call<Page<ListingWithEvent>>('GET', '/listings', { query: { kind: f.kind, region: f.region, department: f.department, q: f.q, event: f.event, from: f.from, page: f.page, sport: f.sport } }),
     listListings: (eventId: string, kind?: ListingKind) =>
       call<{ items: ListingItem[] }>('GET', `/events/${encodeURIComponent(eventId)}/listings`, { query: { kind } }),
     previewFares: (eventId: string, i: { city: string; stops: string[]; seats: number; kmCostCents: number }) => {

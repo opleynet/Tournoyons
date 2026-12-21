@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CAR_TYPES, LISTING_KINDS } from '../types';
+import { CAR_TYPES, LISTING_KINDS, SPORTS } from '../types';
 import { cleanText } from './event';
 
 const isoDate = z
@@ -68,6 +68,7 @@ export const listingSearchSchema = z.object({
   department: z.string().regex(/^(\d{2,3}|2[abAB])$/, 'Code département invalide').transform((s) => s.toUpperCase()).optional(),
   q: z.string().max(100).transform((s) => s.trim()).optional(),
   event: z.string().uuid().optional(),
+  sport: z.enum(SPORTS).default('chess'),
   from: isoDate.optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),

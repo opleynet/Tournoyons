@@ -7,11 +7,23 @@
   import '$lib/theme/global.css';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
+  import { invalidateAll } from '$app/navigation';
   import { app, initSession, chooseTheme, signOut } from '$lib/app.svelte';
   import ThemeSwitch from '$lib/components/ThemeSwitch.svelte';
+  import SportSelect from '$lib/components/SportSelect.svelte';
+  import { effectiveSport, sportCookie, type SiteSport } from '$lib/services/sport';
 
-  let { children } = $props();
+  let { children, data } = $props();
   onMount(() => { void initSession(); });
+
+  // Sport affiché : le choix courant s'il est coché dans le profil, sinon le premier sport coché.
+  const mySports = $derived(app.profile?.sports ?? []);
+  const sport = $derived(app.signedIn && mySports.length ? effectiveSport(data.sport, mySports) : (data.sport as SiteSport));
+  async function chooseSport(s: string) {
+    document.cookie = sportCookie(s as SiteSport);
+    await invalidateAll();
+  }
+  $effect(() => { if (sport !== data.sport) void chooseSport(sport); });
 
   const soon = ['Forum', 'Marché'];
   const here = (p: string) => page.url.pathname.startsWith(p);
@@ -31,6 +43,7 @@
   </nav>
   <div class="who">
     {#if app.signedIn}
+      {#if mySports.length}<SportSelect sports={mySports} current={sport} onchange={chooseSport} />{/if}
       <a class="btn" href="/profil">{app.profile?.first_name ?? app.profile?.username ?? 'Mon profil'}</a>
       <button class="btn" type="button" onclick={async () => { await signOut(); location.assign('/'); }}>Déconnexion</button>
     {:else}
@@ -59,9 +72,9 @@
 </nav>
 
 <style>
-  header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 48px; border-bottom: 1px solid var(--border); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-bottom: 1px solid var(--border); }
   .logo { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 24px; color: var(--text); text-decoration: none; }
-  .main { display: flex; gap: 28px; flex-wrap: wrap; }
+  .main { display: flex; gap: 20px; flex-wrap: wrap; }
   .main a, .main .soon { color: var(--muted); text-decoration: none; }
   .main a[aria-current='page'] { color: var(--accent-text); font-weight: 700; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
   .soon { cursor: default; }
@@ -72,8 +85,7 @@
   .skip:focus { position: static; width: auto; height: auto; clip: auto; padding: 8px 16px; }
   @media (max-width: 899px) {
     header { padding: 12px 16px; }
-    .main, .who .btn:not(:first-child) { display: none; }
-    .who { display: none; }
+    .main, .who .btn { display: none; }
     .content { padding: 16px 16px 88px; }
     footer { padding: 16px 16px 88px; }
     .bottom { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; inset: auto 0 0 0; background: var(--surface); border-top: 1px solid var(--border); }

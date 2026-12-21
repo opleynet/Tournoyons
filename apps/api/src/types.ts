@@ -1,4 +1,6 @@
-export const SPORTS = ['chess', 'table_tennis', 'badminton'] as const;
+export const SPORTS = ['chess', 'poker', 'table_tennis', 'badminton'] as const;
+/** Sports proposables dans les onglets du profil. */
+export const PROFILE_SPORTS = ['chess', 'poker'] as const;
 export const CADENCES = ['blitz', 'rapid', 'classic'] as const;
 export type Sport = (typeof SPORTS)[number];
 export type Cadence = (typeof CADENCES)[number];
@@ -86,9 +88,8 @@ export interface Profile {
   /** Coordonnées de contact : lisibles du seul propriétaire, partagées après validation d'une candidature. */
   phone: string | null;
   contact_email: string | null;
-  /** Colonnes « sport » affichées sur le profil. */
-  show_federation: boolean;
-  show_chessbar: boolean;
+  /** Sports que le membre affiche sur le site (au moins un), dans l'ordre canonique. */
+  sports: Sport[];
   federation_data: FederationData | null;
   role: Role;
   status: AccountStatus;
@@ -114,8 +115,7 @@ export interface ProfilePatch {
   chessbar_username?: string | null;
   phone?: string | null;
   contact_email?: string | null;
-  show_federation?: boolean;
-  show_chessbar?: boolean;
+  sports?: Sport[];
 }
 
 export interface AdminListParams {
@@ -287,6 +287,8 @@ export interface ListingSearchParams {
   /** Nom ou ville du tournoi. */
   q?: string;
   event?: string;
+  /** Sport du tournoi (échecs par défaut). */
+  sport: Sport;
   /** Annonces dont la date est à partir de ce jour. */
   from?: string;
   page: number;

@@ -39,12 +39,13 @@ describe('champs du profil : téléphone, e-mail de contact, sports affichés', 
       expect((await call(app, 'PATCH', '/me', USER_A, bad)).status, JSON.stringify(bad)).toBe(400);
     }
   });
-  it('[T2062] sports affichés : par défaut oui, décochables, booléens seulement', async () => {
+  it('[T2062] sports du profil : Échecs par défaut, Poker en plus, au moins un, valeurs connues seulement', async () => {
     const { app } = makeApp();
-    expect(await (await call(app, 'GET', '/me', USER_A)).json()).toMatchObject({ show_federation: true, show_chessbar: true });
-    const res = await call(app, 'PATCH', '/me', USER_A, { show_federation: false, show_chessbar: false });
-    expect(await res.json()).toMatchObject({ show_federation: false, show_chessbar: false });
-    expect((await call(app, 'PATCH', '/me', USER_A, { show_chessbar: 'non' })).status).toBe(400);
+    expect(await (await call(app, 'GET', '/me', USER_A)).json()).toMatchObject({ sports: ['chess'] });
+    const res = await call(app, 'PATCH', '/me', USER_A, { sports: ['poker', 'chess', 'poker'] });
+    expect(await res.json()).toMatchObject({ sports: ['chess', 'poker'] });
+    expect(await (await call(app, 'PATCH', '/me', USER_A, { sports: ['poker'] })).json()).toMatchObject({ sports: ['poker'] });
+    for (const bad of [[], ['tennis'], 'chess', [1]]) expect((await call(app, 'PATCH', '/me', USER_A, { sports: bad })).status, JSON.stringify(bad)).toBe(400);
   });
 });
 

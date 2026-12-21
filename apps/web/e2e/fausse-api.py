@@ -4,7 +4,7 @@ GEO={'regions':[{'code':'84','name':'Auvergne-Rhône-Alpes','departments':[{'cod
 SEEN=[]
 EV=[{"id":"11111111-1111-1111-1111-111111111111","name":"Open de Paris","sport":"chess","description":"Neuf rondes.","start_date":"2027-03-17","end_date":"2027-03-21","country":"FR","city":"Paris","cadence":"classic","website_url":"https://exemple.fr/open"},
 {"id":"22222222-2222-2222-2222-222222222222","name":"<img src=x onerror=alert(1)>","sport":"chess","description":None,"start_date":"2027-04-02","end_date":"2027-04-02","country":"BE","city":"Liège","cadence":"blitz","website_url":"javascript:alert(1)"}]
-ME={'id':'u1','username':'user_0a1b2c3d4e5f','display_name':'Alice','city':'Lyon (69)','avatar_url':None,'theme':None,'first_name':'Marie','last_name':'Dupont','fide_id':'4123456','ffe_licence':None,'chessbar_username':None,'phone':'06 12 34 56 78','contact_email':'marie@exemple.fr','show_federation':True,'show_chessbar':True,'federation_data':None,'role':'admin','status':'active','created_at':'2026-01-01T00:00:00Z'}
+ME={'id':'u1','username':'user_0a1b2c3d4e5f','display_name':'Alice','city':'Lyon (69)','avatar_url':None,'theme':None,'first_name':'Marie','last_name':'Dupont','fide_id':'4123456','ffe_licence':None,'chessbar_username':None,'phone':'06 12 34 56 78','contact_email':'marie@exemple.fr','sports':['chess','poker'],'federation_data':None,'role':'admin','status':'active','created_at':'2026-01-01T00:00:00Z'}
 DELETED=[]
 EID='11111111-1111-1111-1111-111111111111'
 def L(i,kind,city,**o):

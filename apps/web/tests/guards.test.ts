@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { loginRedirectTarget, isAdmin } from '../src/lib/services/guards';
 import type { Profile } from '../src/lib/types';
 
-const p = (o: Partial<Profile>): Profile => ({ id: 'u', username: 'x', display_name: null, city: null, avatar_url: null, theme: null, first_name: null, last_name: null, fide_id: null, ffe_licence: null, chessbar_username: null, phone: null, contact_email: null, show_federation: true, show_chessbar: true, federation_data: null,  role: 'user', status: 'active', created_at: '', ...o });
+const p = (o: Partial<Profile>): Profile => ({ id: 'u', username: 'x', display_name: null, city: null, avatar_url: null, theme: null, first_name: null, last_name: null, fide_id: null, ffe_licence: null, chessbar_username: null, phone: null, contact_email: null, sports: ['chess'], federation_data: null,  role: 'user', status: 'active', created_at: '', ...o });
 
 describe('gardes d’accès (T233, T250)', () => {
   it('T233 : redirige vers /connexion avec le chemin demandé', () => {

@@ -20,6 +20,7 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
       if (p.region && e.region !== p.region) continue;
       if (p.department && e.department !== p.department) continue;
       if (p.event && e.id !== p.event) continue;
+      if (e.sport !== p.sport) continue;
       if (p.from && l.date_from < p.from) continue;
       if (q && !e.name.toLowerCase().includes(q) && !e.city.toLowerCase().includes(q)) continue;
       rows.push({ ...l, event: { id: e.id, name: e.name, city: e.city, country: e.country, start_date: e.start_date, end_date: e.end_date, department: e.department ?? null, region: e.region ?? null } });

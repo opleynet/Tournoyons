@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ROLES, STATUSES, THEMES } from '../types';
+import { PROFILE_SPORTS, ROLES, STATUSES, THEMES } from '../types';
 import { cleanText } from './event';
 
 const username = z
@@ -25,8 +25,7 @@ export const updateProfileSchema = z
     chessbar_username: trimmed(/^[A-Za-z0-9_.-]{2,40}$/, '2 à 40 caractères : lettres, chiffres, _ . -').nullable().optional(),
     phone: z.string().transform((v) => v.trim()).pipe(z.string().regex(/^\+?[0-9][0-9 .()-]{4,19}$/, 'Numéro invalide (exemple : 06 12 34 56 78)')).nullable().optional(),
     contact_email: z.string().transform((v) => v.trim().toLowerCase()).pipe(z.string().max(120).email('Adresse e-mail invalide')).nullable().optional(),
-    show_federation: z.boolean().optional(),
-    show_chessbar: z.boolean().optional(),
+    sports: z.array(z.enum(PROFILE_SPORTS)).min(1, 'Gardez au moins un sport').transform((a) => PROFILE_SPORTS.filter((s) => a.includes(s))).optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     message: 'Aucun champ modifiable fourni',

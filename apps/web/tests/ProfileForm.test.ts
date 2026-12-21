@@ -7,7 +7,7 @@ import type { Profile } from '../src/lib/types';
 
 const profile = (o: Partial<Profile> = {}): Profile => ({
   id: 'u1', username: 'alice_m', display_name: null, city: 'Lyon', avatar_url: null,
-  first_name: 'Alice', last_name: 'Martin', fide_id: null, ffe_licence: null, chessbar_username: null, phone: null, contact_email: null, show_federation: true, show_chessbar: true, federation_data: null,
+  first_name: 'Alice', last_name: 'Martin', fide_id: null, ffe_licence: null, chessbar_username: null, phone: null, contact_email: null, sports: ['chess'], federation_data: null,
   theme: null, role: 'user', status: 'active', created_at: '2026-01-01T00:00:00Z', ...o,
 });
 

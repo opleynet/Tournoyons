@@ -82,8 +82,8 @@ export interface Profile {
   chessbar_username: string | null;
   phone: string | null;
   contact_email: string | null;
-  show_federation: boolean;
-  show_chessbar: boolean;
+  /** Sports affichés sur le site (au moins un). */
+  sports: string[];
   federation_data: FederationData | null;
   role: Role;
   status: AccountStatus;
@@ -103,8 +103,7 @@ export interface ProfilePatch {
   chessbar_username?: string | null;
   phone?: string | null;
   contact_email?: string | null;
-  show_federation?: boolean;
-  show_chessbar?: boolean;
+  sports?: string[];
 }
 
 export interface SearchFilters { q: string; country: string; region: string; department: string; from: string; to: string; cadence: Cadence | ''; page: number }
