@@ -291,6 +291,9 @@ export interface ListingSearchParams {
   sport: Sport;
   /** Annonces dont la date est à partir de ce jour. */
   from?: string;
+  /** Actifs (ouverts, tournoi pas fini) ou passés (clôturés ou tournoi fini). */
+  period?: 'active' | 'past';
+  today?: string;
   page: number;
   pageSize: number;
 }

@@ -79,4 +79,21 @@ describe('GET /listings (recherche)', () => {
     const text = JSON.stringify(await (await get('?kind=carpool')).json());
     expect(text).not.toMatch(/@|email|federation|ffe_licence/);
   });
+  it('[T2130] période : actifs = ouverts et tournoi pas fini ; passés = clôturés ou tournoi fini', async () => {
+    const { get, listings } = await setup();
+    const cities = async (qs: string) => (await (await get(qs)).json()).items.map((l: { city: string }) => l.city);
+    expect(await cities('?kind=housing&period=active&today=2027-03-11')).toEqual(['Lyon 3e']);
+    expect(await cities('?kind=housing&period=past&today=2027-03-11')).toEqual([]);
+    expect(await cities('?kind=housing&period=active&today=2027-03-13')).toEqual([]);
+    expect(await cities('?kind=housing&period=past&today=2027-03-13')).toEqual(['Lyon 3e']);
+    listings.listings.find((l) => l.kind === 'housing')!.status = 'closed';
+    expect(await cities('?kind=housing&period=active&today=2027-03-11')).toEqual([]);
+    expect(await cities('?kind=housing&period=past&today=2027-03-11')).toEqual(['Lyon 3e']);
+  });
+  it('[T2131] sans période : comportement inchangé ; période ou date invalide : 400', async () => {
+    const { get } = await setup();
+    expect((await (await get('?kind=housing')).json()).total).toBe(1);
+    expect((await get('?kind=housing&period=futur')).status).toBe(400);
+    expect((await get('?kind=housing&period=past&today=hier')).status).toBe(400);
+  });
 });

@@ -10,7 +10,7 @@ export class SupabaseListingRepository implements ListingRepository, ListingStat
   async search(p: ListingSearchParams) {
     const { data, error } = await this.db.rpc('search_listings', {
       p_kind: p.kind, p_region: p.region ?? null, p_department: p.department ?? null, p_q: p.q || null,
-      p_event: p.event ?? null, p_sport: p.sport, p_from: p.from ?? null, p_limit: p.pageSize, p_offset: (p.page - 1) * p.pageSize,
+      p_event: p.event ?? null, p_sport: p.sport, p_from: p.from ?? null, p_period: p.period ?? null, p_today: p.today ?? null, p_limit: p.pageSize, p_offset: (p.page - 1) * p.pageSize,
     });
     if (error) throw error;
     const rows = (data ?? []) as (ListingRecord & {

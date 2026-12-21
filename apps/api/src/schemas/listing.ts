@@ -70,6 +70,10 @@ export const listingSearchSchema = z.object({
   event: z.string().uuid().optional(),
   sport: z.enum(SPORTS).default('chess'),
   from: isoDate.optional(),
+  /** Actifs (ouverts, tournoi pas fini) ou passés (clôturés ou tournoi fini) ; absent = pas de filtre. */
+  period: z.enum(['active', 'past']).optional(),
+  /** Jour de référence de la période (serveur : aujourd'hui). */
+  today: isoDate.default(() => new Date().toISOString().slice(0, 10)),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });
