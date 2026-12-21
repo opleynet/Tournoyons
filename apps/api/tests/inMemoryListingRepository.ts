@@ -34,7 +34,7 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
     for (const l of this.listings) {
       const e = await this.events?.findById(l.event_id);
       if (!e || e.status !== 'published') continue;
-      if (l.kind === 'carpool' && l.status === 'active' && e.end_date >= today) carpoolsOngoing++;
+      if (l.kind === 'carpool' && e.end_date >= today) carpoolsOngoing++;
       if (l.kind === 'carpool' && e.end_date < today) carpoolsPast++;
       if (l.kind === 'housing' && l.status === 'active') housing++;
     }

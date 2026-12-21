@@ -50,11 +50,6 @@
 
 <svelte:head><title>{kindLabels[kind].plural} · Tournoyons</title></svelte:head>
 
-<nav class="tabs" aria-label="Type d’annonce">
-  <a href="/covoiturage" aria-current={kind === 'carpool' ? 'page' : undefined}>Covoiturages</a>
-  <a href="/logement" aria-current={kind === 'housing' ? 'page' : undefined}>Hébergements</a>
-</nav>
-
 <section class="hero">
   <h1>{kind === 'carpool' ? 'Covoiturages entre joueurs' : 'Hébergements entre joueurs'}</h1>
   <p>Les annonces des membres, les plus proches en premier. Pour en proposer une, ouvrez la fiche du tournoi.</p>
@@ -76,8 +71,5 @@
   h1 { font-size: clamp(28px, 5vw, 44px); margin-bottom: 12px; }
   .hero p { color: var(--muted); font-size: 17px; max-width: 640px; margin: 0 0 24px; }
   .note { color: var(--muted); }
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  .tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); text-decoration: none; font-weight: 600; }
-  .tabs a[aria-current='page'] { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
   @media (max-width: 899px) { .hero { padding: 24px 16px; } }
 </style>
