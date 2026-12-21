@@ -118,7 +118,7 @@ export interface Stats {
   users: { total: number; recent: number };
   tournaments: { total: number; upcoming: number; past: number };
   carpools: { total: number; ongoing: number; past: number } | null;
-  housing: number | null;
+  housing: { total: number; ongoing: number; past: number } | null;
   forum: number | null;
   market: number | null;
   generatedAt: string;

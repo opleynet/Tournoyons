@@ -27,8 +27,8 @@ export class SupabaseListingRepository implements ListingRepository, ListingStat
   async listingTotals(today: string, sport: Sport = 'chess') {
     const { data, error } = await this.db.rpc('public_listing_totals', { p_today: today, p_sport: sport });
     if (error) throw error;
-    const row = (Array.isArray(data) ? data[0] : data) as { carpools_ongoing?: number | string; carpools_past?: number | string; housing?: number | string } | null;
-    return { carpoolsOngoing: Number(row?.carpools_ongoing ?? 0), carpoolsPast: Number(row?.carpools_past ?? 0), housing: Number(row?.housing ?? 0) };
+    const row = (Array.isArray(data) ? data[0] : data) as { carpools_ongoing?: number | string; carpools_past?: number | string; housing_ongoing?: number | string; housing_past?: number | string } | null;
+    return { carpoolsOngoing: Number(row?.carpools_ongoing ?? 0), carpoolsPast: Number(row?.carpools_past ?? 0), housingOngoing: Number(row?.housing_ongoing ?? 0), housingPast: Number(row?.housing_past ?? 0) };
   }
 
   async listByEvent(eventId: string, kind?: ListingKind) {

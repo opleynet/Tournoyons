@@ -56,7 +56,7 @@ export interface EventStatsRepository {
 /** Annonces actives (covoiturage, hébergement) : deux nombres publics, aucune donnée personnelle. */
 export interface ListingStatsRepository {
   /** `today` : date du jour (AAAA-MM-JJ) qui sépare « en cours » et « passés ». */
-  listingTotals(today: string, sport?: Sport): Promise<{ carpoolsOngoing: number; carpoolsPast: number; housing: number }>;
+  listingTotals(today: string, sport?: Sport): Promise<{ carpoolsOngoing: number; carpoolsPast: number; housingOngoing: number; housingPast: number }>;
 }
 
 export interface UserStatsRepository {

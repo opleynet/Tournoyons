@@ -57,9 +57,18 @@ describe('StatsGrid — La communauté en chiffres', () => {
     expect(screen.getAllByText('Bientôt')).toHaveLength(4);
   });
   it('T327 : un module disponible affiche son nombre', () => {
-    render(StatsGrid, { ...base, stats: stats({ housing: 42 }) });
-    expect(within(col('Logement')).getByText('42')).toBeInTheDocument();
+    render(StatsGrid, { ...base, stats: stats({ market: 42 }) });
+    expect(within(col('Marché')).getByText('42')).toBeInTheDocument();
     expect(screen.getAllByText('Bientôt')).toHaveLength(3);
+  });
+  it('T2140 : colonne Logement — total, en cours (lien vers /logement), passés', () => {
+    render(StatsGrid, { ...base, stats: stats({ housing: { total: 1250, ongoing: 40, past: 1210 } }) });
+    const c = col('Logement');
+    expect(norm(value(c, 'Total'))).toBe('1 250');
+    expect(norm(value(c, 'En cours'))).toBe('40');
+    expect(norm(value(c, 'Passés'))).toBe('1 210');
+    expect(within(c).getByRole('link', { name: /logements? en cours/i })).toHaveAttribute('href', '/logement');
+    expect(within(c).queryByText('Bientôt')).toBeNull();
   });
   it('T327b : colonne Covoiturage — total, en cours, passés', () => {
     render(StatsGrid, { ...base, stats: stats({ carpools: { total: 1250, ongoing: 40, past: 1210 } }) });

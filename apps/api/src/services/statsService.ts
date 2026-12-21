@@ -24,7 +24,7 @@ export class StatsService {
       users: { total: us.total, recent: us.recent },
       tournaments: { total: ev.upcoming + ev.past, upcoming: ev.upcoming, past: ev.past },
       carpools: ads ? { total: ads.carpoolsOngoing + ads.carpoolsPast, ongoing: ads.carpoolsOngoing, past: ads.carpoolsPast } : null,
-      housing: ads?.housing ?? null,
+      housing: ads ? { total: ads.housingOngoing + ads.housingPast, ongoing: ads.housingOngoing, past: ads.housingPast } : null,
       ...NOT_AVAILABLE,
       generatedAt: now.toISOString(),
     };

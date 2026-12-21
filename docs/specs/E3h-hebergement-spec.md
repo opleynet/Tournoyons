@@ -40,3 +40,7 @@ Tests : API T2050–T2053 ; site T2127, T2127b, T2139, T2139b, T2150b.
 
 - **E3H-14** La page Logement a deux onglets **Actifs / Passés** (liens `?period=active|past`). Actifs : annonce ouverte dont le tournoi n'est pas fini ; Passés : annonce clôturée ou tournoi fini (toutes dates par défaut). API : `GET /listings?period=active|past&today=` (absent = pas de filtre, comportement inchangé ; `today` par défaut = aujourd'hui) ; SQL : `search_listings(..., p_period, p_today)` (migration 0031). Page Covoiturage inchangée.
   Tests : API T2130–T2131 ; site T2132–T2136 ; manuel : créer/clôturer une annonce de logement et la voir passer d'Actifs à Passés.
+
+- **E3H-15** Accueil : la carte **Logement** a trois lignes comme Covoiturage : Total, En cours (lien vers /logement), Passés. En cours = annonce ouverte dont le tournoi n'est pas fini ; Passés = annonce clôturée ou tournoi fini (mêmes règles que les onglets Actifs / Passés). `GET /stats` : `housing: { total, ongoing, past } | null` ; SQL `public_listing_totals` (migration 0032, colonnes `housing_ongoing`, `housing_past`).
+  Tests : API T312, T314 ; site T2140.
+

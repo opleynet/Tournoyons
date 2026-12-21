@@ -36,15 +36,15 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
   }
 
   async listingTotals(today: string, sport: string = 'chess') {
-    let carpoolsOngoing = 0, carpoolsPast = 0, housing = 0;
+    let carpoolsOngoing = 0, carpoolsPast = 0, housingOngoing = 0, housingPast = 0;
     for (const l of this.listings) {
       const e = await this.events?.findById(l.event_id);
       if (!e || e.status !== 'published' || e.sport !== sport) continue;
       if (l.kind === 'carpool' && e.end_date >= today) carpoolsOngoing++;
       if (l.kind === 'carpool' && e.end_date < today) carpoolsPast++;
-      if (l.kind === 'housing' && l.status === 'active') housing++;
+      if (l.kind === 'housing') (l.status === 'active' && e.end_date >= today ? housingOngoing++ : housingPast++);
     }
-    return { carpoolsOngoing, carpoolsPast, housing };
+    return { carpoolsOngoing, carpoolsPast, housingOngoing, housingPast };
   }
   private name(userId: string) {
     const p = this.profiles.rows.find((r) => r.id === userId);

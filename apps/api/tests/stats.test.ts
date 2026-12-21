@@ -78,7 +78,7 @@ describe('GET /stats', () => {
 
   it('[T307] forum et marché (pas encore livrés) valent null ; covoiturage et logement sont des nombres', async () => {
     const body = await get(build([ev()]));
-    expect([body.carpools, body.housing, body.forum, body.market]).toEqual([{ total: 0, ongoing: 0, past: 0 }, 0, null, null]);
+    expect([body.carpools, body.housing, body.forum, body.market]).toEqual([{ total: 0, ongoing: 0, past: 0 }, { total: 0, ongoing: 0, past: 0 }, null, null]);
   });
 
   it('[T308] membres : comptes actifs seulement, et nouveaux sur 30 jours', async () => {
@@ -110,10 +110,11 @@ describe('GET /stats', () => {
     await add(today);                                                               // finit aujourd'hui : en cours
     await add(past); await add(past, { status: 'closed' });                          // passés : 2 (clôturé compris)
     await add(pending);                                                              // tournoi non publié : ignoré
-    await listings.create({ ...base, event_id: future.id, kind: 'housing', date_to: '2027-03-12' });
+    const home = (event: { id: string }, o: object = {}) => listings.create({ ...base, event_id: event.id, kind: 'housing', date_to: '2027-03-12', ...o });
+    await home(future); await home(future, { status: 'closed' }); await home(past); await home(pending); // en cours : ouvert + tournoi pas fini ; passés : clôturé ou tournoi fini
     const body = await get(build([], { listings, events, profiles: seedProfiles() }));
     expect(body.carpools).toEqual({ total: 6, ongoing: 4, past: 2 });
-    expect(body.housing).toBe(1);
+    expect(body.housing).toEqual({ total: 3, ongoing: 1, past: 2 });
   });
 
   it('[T313] compteur d’annonces en panne : la page d’accueil reste servie (valeurs null)', async () => {
