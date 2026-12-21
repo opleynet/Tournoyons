@@ -30,10 +30,10 @@ export class InMemoryEventRepository implements EventRepository, EventStatsRepos
     return row;
   }
 
-  async eventTotals(today: string) {
+  async eventTotals(today: string, sport: string = 'chess') {
     let upcoming = 0, past = 0;
     for (const e of this.rows) {
-      if (e.status !== 'published') continue;
+      if (e.status !== 'published' || e.sport !== sport) continue;
       if (e.end_date >= today) upcoming++; else past++;
     }
     return { upcoming, past };

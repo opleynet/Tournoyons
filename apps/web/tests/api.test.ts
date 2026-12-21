@@ -80,6 +80,13 @@ describe('client API', () => {
     await api.getStats();
     expect(new URL(fetchMock.mock.calls[0]![0]).pathname).toBe('/stats');
   });
+  it('T2112 : getStats(sport) envoie le sport ; sans sport, aucun paramètre', async () => {
+    const { api, fetchMock } = make(json(200, {}));
+    await api.getStats('poker');
+    expect(new URL(fetchMock.mock.calls[0]![0]).searchParams.get('sport')).toBe('poker');
+    await api.getStats();
+    expect(new URL(fetchMock.mock.calls[1]![0]).searchParams.has('sport')).toBe(false);
+  });
   it('T252 : liste admin avec filtres', async () => {
     const { api, fetchMock } = make(json(200, { items: [], page: 1, pageSize: 20, total: 0 }));
     await api.adminListUsers({ q: 'al', role: 'user', status: '', page: 1 });

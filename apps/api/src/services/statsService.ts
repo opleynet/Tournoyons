@@ -1,4 +1,4 @@
-import type { EventStatsRepository, ListingStatsRepository, UserStatsRepository } from '../types';
+import type { EventStatsRepository, ListingStatsRepository, Sport, UserStatsRepository } from '../types';
 
 /** Modules pas encore livrés (forum E4, marché E5) : null = « bientôt ». */
 const NOT_AVAILABLE = { forum: null, market: null } as const;
@@ -12,13 +12,14 @@ export class StatsService {
     private listings?: ListingStatsRepository,
   ) {}
 
-  async getStats() {
+  /** Tournois et annonces du sport demandé (échecs par défaut) ; membres : global. */
+  async getStats(sport: Sport = 'chess') {
     const now = this.now();
     const since = new Date(now.getTime() - NEW_MEMBERS_DAYS * 86_400_000).toISOString();
     const today = now.toISOString().slice(0, 10);
-    const [ev, us] = await Promise.all([this.events.eventTotals(today), this.users.userTotals(since)]);
+    const [ev, us] = await Promise.all([this.events.eventTotals(today, sport), this.users.userTotals(since)]);
     // Un compteur d'annonces indisponible ne doit pas empêcher d'afficher le reste de l'accueil.
-    const ads = (await this.listings?.listingTotals(today).catch(() => null)) ?? null;
+    const ads = (await this.listings?.listingTotals(today, sport).catch(() => null)) ?? null;
     return {
       users: { total: us.total, recent: us.recent },
       tournaments: { total: ev.upcoming + ev.past, upcoming: ev.upcoming, past: ev.past },

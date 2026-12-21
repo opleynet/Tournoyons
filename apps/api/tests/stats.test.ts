@@ -44,9 +44,16 @@ describe('GET /stats', () => {
     expect((await get(build())).tournaments).toEqual({ total: 0, upcoming: 0, past: 0 });
   });
 
-  it('[T302] total = à venir + passés (publiés, tous sports)', async () => {
+  it('[T302] total = à venir + passés (publiés) du sport demandé (échecs par défaut)', async () => {
     const rows = [ev(), ev(), ev({ sport: 'table_tennis' }), ev({ start_date: '2027-03-01', end_date: '2027-03-09' })];
-    expect((await get(build(rows))).tournaments).toEqual({ total: 4, upcoming: 3, past: 1 });
+    expect((await get(build(rows))).tournaments).toEqual({ total: 3, upcoming: 2, past: 1 });
+  });
+  it('[T2110] sport demandé : tournois de ce sport seulement ; sport inconnu → 400', async () => {
+    const rows = [ev(), ev({ sport: 'poker' }), ev({ sport: 'poker', start_date: '2027-03-01', end_date: '2027-03-09' })];
+    const app = build(rows);
+    expect((await (await call(app, 'GET', '/stats?sport=poker')).json()).tournaments).toEqual({ total: 2, upcoming: 1, past: 1 });
+    expect((await (await call(app, 'GET', '/stats?sport=chess')).json()).tournaments).toEqual({ total: 1, upcoming: 1, past: 0 });
+    expect((await call(app, 'GET', '/stats?sport=golf')).status).toBe(400);
   });
 
   it('[T303] ignore les événements en attente ou refusés', async () => {
@@ -138,5 +145,23 @@ describe('GET /stats', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const failing: UserStatsRepository = { userTotals: async () => { throw new Error('secret'); } };
     expect((await call(build([], { users: failing }), 'GET', '/stats')).status).toBe(500);
+  });
+
+  it('[T2111] annonces comptées selon le sport du tournoi ; membres : global', async () => {
+    const chess = ev({ id: '0e000000-0000-4000-8000-0000000000f1', start_date: '2027-03-12', end_date: '2027-03-14' });
+    const poker = ev({ id: '0e000000-0000-4000-8000-0000000000f2', sport: 'poker', start_date: '2027-03-12', end_date: '2027-03-14' });
+    const events = new InMemoryEventRepository([chess, poker]);
+    const profiles = new InMemoryProfileRepository(seedProfiles());
+    const listings = new InMemoryListingRepository(profiles, events);
+    const base = { user_id: USER_A, mode: 'offer' as const, city: 'Lyon', district: null, stops: [] as string[], km_cost_cents: 15, legs_km: null, car_model: null, car_type: null, smoking_allowed: null, bedrooms: null, beds: null, area_m2: null, photos: [] as string[], date_from: '2027-03-12', date_to: null, depart_time: null, seats: 2, price_cents: null, description: null, status: 'active' as const };
+    await listings.create({ ...base, event_id: chess.id, kind: 'carpool' });
+    await listings.create({ ...base, event_id: poker.id, kind: 'carpool' });
+    await listings.create({ ...base, event_id: poker.id, kind: 'carpool' });
+    const app = build([chess, poker], { listings, events: events, profiles: seedProfiles() });
+    expect((await call(app, 'GET', '/stats')).status).toBe(200);
+    expect((await (await call(app, 'GET', '/stats')).json()).carpools).toMatchObject({ ongoing: 1 });
+    const poke = await (await call(app, 'GET', '/stats?sport=poker')).json();
+    expect(poke.carpools).toMatchObject({ ongoing: 2 });
+    expect(poke.users.total).toBe((await (await call(app, 'GET', '/stats')).json()).users.total);
   });
 });

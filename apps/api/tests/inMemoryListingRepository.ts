@@ -30,11 +30,11 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
     return { items: rows.slice(start, start + p.pageSize), total: rows.length };
   }
 
-  async listingTotals(today: string) {
+  async listingTotals(today: string, sport: string = 'chess') {
     let carpoolsOngoing = 0, carpoolsPast = 0, housing = 0;
     for (const l of this.listings) {
       const e = await this.events?.findById(l.event_id);
-      if (!e || e.status !== 'published') continue;
+      if (!e || e.status !== 'published' || e.sport !== sport) continue;
       if (l.kind === 'carpool' && e.end_date >= today) carpoolsOngoing++;
       if (l.kind === 'carpool' && e.end_date < today) carpoolsPast++;
       if (l.kind === 'housing' && l.status === 'active') housing++;

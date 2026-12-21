@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { EventRecord, EventRepository, NewEvent, SearchParams, EventStatsRepository } from '../types';
+import type { EventRecord, EventRepository, NewEvent, SearchParams, EventStatsRepository, Sport } from '../types';
 
 /** Le client doit être créé avec le JWT de l'utilisateur : la RLS s'applique. */
 export class SupabaseEventRepository implements EventRepository, EventStatsRepository {
@@ -41,8 +41,8 @@ export class SupabaseEventRepository implements EventRepository, EventStatsRepos
     return data as EventRecord;
   }
 
-  async eventTotals(today: string) {
-    const { data, error } = await this.db.rpc('published_event_totals', { p_today: today });
+  async eventTotals(today: string, sport: Sport = 'chess') {
+    const { data, error } = await this.db.rpc('published_event_totals', { p_today: today, p_sport: sport });
     if (error) throw error;
     const row = (Array.isArray(data) ? data[0] : data) as { upcoming?: number | string; past?: number | string } | null;
     return { upcoming: Number(row?.upcoming ?? 0), past: Number(row?.past ?? 0) };

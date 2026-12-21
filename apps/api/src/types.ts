@@ -49,14 +49,14 @@ export interface EventRepository {
 
 /** Tournois publiés : à venir (ou en cours : fin >= aujourd'hui) et passés (contrat du « Modèle »). */
 export interface EventStatsRepository {
-  eventTotals(today: string): Promise<{ upcoming: number; past: number }>;
+  eventTotals(today: string, sport?: Sport): Promise<{ upcoming: number; past: number }>;
 }
 
 /** Membres : comptes actifs, et nouveaux depuis une date. Aucune donnée personnelle. */
 /** Annonces actives (covoiturage, hébergement) : deux nombres publics, aucune donnée personnelle. */
 export interface ListingStatsRepository {
   /** `today` : date du jour (AAAA-MM-JJ) qui sépare « en cours » et « passés ». */
-  listingTotals(today: string): Promise<{ carpoolsOngoing: number; carpoolsPast: number; housing: number }>;
+  listingTotals(today: string, sport?: Sport): Promise<{ carpoolsOngoing: number; carpoolsPast: number; housing: number }>;
 }
 
 export interface UserStatsRepository {

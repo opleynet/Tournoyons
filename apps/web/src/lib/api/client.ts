@@ -75,7 +75,7 @@ export function createApiClient(d: ApiDeps) {
     replyToListing: (id: string, body: string) => call<ReplyItem>('POST', `/listings/${encodeURIComponent(id)}/replies`, { body: { body } }),
     deleteReply: (id: string) => call<void>('DELETE', `/replies/${encodeURIComponent(id)}`),
     getGeoFrance: () => call<FranceGeo>('GET', '/geo/france'),
-    getStats: () => call<Stats>('GET', '/stats'),
+    getStats: (sport?: string) => call<Stats>('GET', '/stats', { query: { sport } }),
     getEvent: (id: string) => call<EventItem>('GET', `/events/${encodeURIComponent(id)}`),
     getMe: () => call<Profile>('GET', '/me'),
     patchMe: (p: ProfilePatch) => call<Profile>('PATCH', '/me', { body: p }),
