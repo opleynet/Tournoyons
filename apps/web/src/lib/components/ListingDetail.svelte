@@ -1,7 +1,7 @@
 <script lang="ts">
   import Avatar from './Avatar.svelte';
   import CityInput from './CityInput.svelte';
-  import { formatPrice, listingWhen, routeLabel, seatsLabel } from '../services/listings';
+  import { carLabel, formatPrice, listingWhen, routeLabel, seatsLabel } from '../services/listings';
   import { fareLabel } from '../services/fare';
   import type { City, FaresInfo, ListingItem, ListingStatus, MemberCardInfo, PassengerItem, ReplyItem, RequestItem } from '../types';
 
@@ -73,6 +73,8 @@
   {#if closed}<p class="chip">Clôturée</p>{/if}
   <dl>
     {#if listing.stops?.length}<div><dt>Trajet</dt><dd>{routeLabel(listing.city, listing.stops)}</dd></div>{/if}
+    {#if carLabel(listing)}<div><dt>Voiture</dt><dd>{carLabel(listing)}</dd></div>{/if}
+    {#if listing.smoking_allowed !== undefined && listing.smoking_allowed !== null}<div><dt>Fumeur</dt><dd>{listing.smoking_allowed ? 'Fumeur accepté' : 'Non-fumeur'}</dd></div>{/if}
     <div><dt>Quand</dt><dd>{listingWhen(listing)}</dd></div>
     <div><dt>{listing.kind === 'carpool' ? 'Places' : 'Couchages'}</dt><dd>{seatsLabel(listing.kind, listing.seats)}</dd></div>
     {#if seatsView && listing.km_cost_cents !== undefined}

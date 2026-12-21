@@ -130,3 +130,25 @@ describe('frais', () => {
     expect(screen.getByRole('img', { name: 'Alice' })).toBeInTheDocument();
   });
 });
+
+describe('fiche de la voiture', () => {
+  it('T1770 : voiture, motorisation et fumeur affichés', () => {
+    base('dave', { listing: { ...L, car_model: 'Renault Zoé', car_type: 'electric', smoking_allowed: false } });
+    expect(screen.getByText('Voiture').nextElementSibling).toHaveTextContent('Renault Zoé · Électrique');
+    expect(screen.getByText('Fumeur').nextElementSibling).toHaveTextContent('Non-fumeur');
+  });
+  it('T1771 : fumeur accepté, sans modèle → motorisation seule', () => {
+    base('dave', { listing: { ...L, car_model: null, car_type: 'hybrid', smoking_allowed: true } });
+    expect(screen.getByText('Voiture').nextElementSibling).toHaveTextContent('Hybride');
+    expect(screen.getByText('Fumeur').nextElementSibling).toHaveTextContent('Fumeur accepté');
+  });
+  it('T1772 : annonces anciennes (champs absents ou null) → aucune ligne', () => {
+    base('dave');
+    expect(screen.queryByText('Voiture')).toBeNull();
+    expect(screen.queryByText('Fumeur')).toBeNull();
+  });
+  it('T1773 : le modèle est du texte, jamais du HTML', () => {
+    const { container } = render(ListingDetail, { listing: { ...L, car_model: '<img src=x onerror=alert(1)>' }, replies: [], me: { id: 'dave', role: 'user' }, ...handlers() });
+    expect(container.querySelector('img[src="x"]')).toBeNull();
+  });
+});

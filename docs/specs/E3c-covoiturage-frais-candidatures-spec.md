@@ -29,3 +29,6 @@ Aperçu des frais avant validation, paiement en ligne, notifications (E6), candi
 
 ## Statistiques de l'accueil (ajout)
 - **E3C-14** La colonne « Covoiturage » affiche : **Total**, **En cours** (annonce active, tournoi pas encore terminé ; un tournoi qui finit aujourd'hui compte comme en cours) et **Passés** (tournoi terminé, annonces clôturées comprises). Tournois publiés seulement. « En cours » renvoie vers `/covoiturage`. Compteur indisponible → « Bientôt ». API : `carpools: { total, ongoing, past } | null`. Base : migration `0021`. Tests : T312, T314 (API), T327b, T327c (site).
+
+## Fiche de la voiture (ajout)
+- **E3C-15** Pour un covoiturage **proposé**, le conducteur peut indiquer : la **voiture** (marque et modèle, texte libre facultatif, 60 caractères), la **motorisation** (thermique par défaut, hybride, électrique) et **fumeur accepté** (non par défaut). Jamais pour une demande de place ni un hébergement (refusé par l'API et par une contrainte en base). La fiche de l'annonce affiche « Voiture » (modèle · motorisation) et « Fumeur » (Fumeur accepté / Non-fumeur) ; les annonces anciennes, sans ces champs, n'affichent rien. Le modèle est un texte (balises retirées, jamais interprété). Base : migration `0022`. Tests : T1830–T1835 (API), T1840–T1841 (base), T1430–T1434 (formulaire), T1770–T1773 (fiche).

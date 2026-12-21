@@ -1,7 +1,7 @@
 <script lang="ts">
   import CityInput from './CityInput.svelte';
-  import { formatPrice, kindLabels, parseEuros } from '../services/listings';
-  import type { City, FarePreview, ListingInput, ListingKind, ListingMode } from '../types';
+  import { CAR_TYPES, carTypeLabels, formatPrice, kindLabels, parseEuros } from '../services/listings';
+  import type { CarType, City, FarePreview, ListingInput, ListingKind, ListingMode } from '../types';
 
   const MAX_STOPS = 5;
   let { kind, event, onsubmit, searchCities = async () => [], previewFares, previewDebounceMs = 500 }: {
@@ -22,6 +22,9 @@
   let seats = $state('1');
   let price = $state('');
   let kmCost = $state('0,15');
+  let carModel = $state('');
+  let carType = $state<CarType>('thermal');
+  let smoking = $state(false);
   let description = $state('');
   let mode = $state<ListingMode>('offer');
   // Chaque étape a un identifiant stable : retirer l'une ne mélange pas le texte des autres.
@@ -77,6 +80,11 @@
     if (!housing && time) input.depart_time = time;
     if (cents !== undefined) input.price_cents = cents;
     if (perKm !== undefined) input.km_cost_cents = perKm;
+    if (!housing && mode === 'offer') {
+      if (carModel.trim()) input.car_model = carModel.trim();
+      input.car_type = carType;
+      input.smoking_allowed = smoking;
+    }
     const steps = stops.map((x) => x.value.trim()).filter(Boolean);
     if (!housing && steps.length) input.stops = steps;
     if (description.trim()) input.description = description.trim();
@@ -131,6 +139,15 @@
       <div class="f"><label for="kmcost">Coût par km (€)</label><input id="kmcost" inputmode="decimal" bind:value={kmCost} /></div>
     {/if}
   </div>
+  {#if !housing && mode === 'offer'}
+    <fieldset class="car">
+      <legend>Voiture</legend>
+      <div class="f"><label for="carmodel">Voiture (marque et modèle)</label><input id="carmodel" maxlength="60" autocomplete="off" placeholder="Facultatif, ex. Renault Zoé" bind:value={carModel} /></div>
+      <div class="f"><label for="cartype">Motorisation</label>
+        <select id="cartype" bind:value={carType}>{#each CAR_TYPES as t (t)}<option value={t}>{carTypeLabels[t]}</option>{/each}</select></div>
+      <label class="check"><input type="checkbox" bind:checked={smoking} /> Fumeur accepté dans la voiture</label>
+    </fieldset>
+  {/if}
   {#if !housing && mode === 'offer' && previewFares && preview.state !== 'idle'}
     <p class="estimate" role="status">
       {#if preview.state === 'loading'}Calcul du prix par place…
@@ -154,6 +171,11 @@
   fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
   legend { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
   .radio { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 400; font-size: 16px; }
+  .car { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; margin: 0; }
+  .car legend { padding: 0 6px; font-weight: 700; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .check input { width: 22px; height: 22px; }
+  select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--field-border); border-radius: 10px; background: var(--field); color: inherit; font: inherit; }
   .estimate { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
   .hint { color: var(--muted); font-size: 14px; margin: 0; }
   .btn { align-self: flex-start; }

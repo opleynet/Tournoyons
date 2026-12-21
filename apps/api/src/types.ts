@@ -196,6 +196,10 @@ export interface ListingRecord {
   /** Coût partagé par km (centimes) ; distances routières des tronçons (km), null si non calculées. */
   km_cost_cents: number;
   legs_km: number[] | null;
+  /** Fiche de la voiture (covoiturage proposé seulement ; null sinon). */
+  car_model: string | null;
+  car_type: CarType | null;
+  smoking_allowed: boolean | null;
   date_from: string;
   date_to: string | null;
   depart_time: string | null;
@@ -205,6 +209,8 @@ export interface ListingRecord {
   status: ListingStatus;
   created_at: string;
 }
+export const CAR_TYPES = ['thermal', 'hybrid', 'electric'] as const;
+export type CarType = (typeof CAR_TYPES)[number];
 export type NewListing = Omit<ListingRecord, 'id' | 'author_name' | 'created_at'>;
 
 export interface ReplyRecord {

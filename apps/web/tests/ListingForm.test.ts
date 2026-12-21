@@ -39,7 +39,7 @@ describe('ListingForm', () => {
     await userEvent.clear(screen.getByLabelText('Places')); await userEvent.type(screen.getByLabelText('Places'), '3');
     await userEvent.clear(screen.getByLabelText('Coût par km (€)')); await userEvent.type(screen.getByLabelText('Coût par km (€)'), '0,2');
     await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
-    expect(onsubmit).toHaveBeenCalledWith({ kind: 'carpool', mode: 'offer', city: 'Lyon', date_from: '2027-03-10', depart_time: '07:30', seats: 3, km_cost_cents: 20 });
+    expect(onsubmit).toHaveBeenCalledWith({ kind: 'carpool', mode: 'offer', city: 'Lyon', date_from: '2027-03-10', depart_time: '07:30', seats: 3, km_cost_cents: 20, car_type: 'thermal', smoking_allowed: false });
   });
   it('T1412b : coût au km invalide ou supérieur à 1 € → erreur, aucun envoi ; 0 = gratuit', async () => {
     const onsubmit = vi.fn().mockResolvedValue(undefined);
@@ -174,6 +174,48 @@ describe('ListingForm', () => {
       await userEvent.click(screen.getByRole('radio', { name: 'Je cherche une place' }));
       await userEvent.type(screen.getByLabelText('Ville de départ'), 'Lyon');
       expect(previewFares).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('fiche de la voiture', () => {
+    it('T1430 : champs voiture, motorisation (thermique par défaut), fumeur (non par défaut)', () => {
+      render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn() });
+      expect(screen.getByLabelText('Voiture (marque et modèle)')).toHaveValue('');
+      const type = screen.getByLabelText('Motorisation') as HTMLSelectElement;
+      expect([...type.options].map((o) => o.text)).toEqual(['Thermique', 'Hybride', 'Électrique']);
+      expect(type).toHaveValue('thermal');
+      expect(screen.getByRole('checkbox', { name: 'Fumeur accepté dans la voiture' })).not.toBeChecked();
+    });
+    it('T1431 : envoi avec les valeurs choisies', async () => {
+      const onsubmit = vi.fn().mockResolvedValue(undefined);
+      render(ListingForm, { kind: 'carpool', event, onsubmit });
+      await userEvent.type(screen.getByLabelText('Ville de départ'), 'Lyon');
+      await userEvent.type(screen.getByLabelText('Voiture (marque et modèle)'), '  Renault Zoé ');
+      await userEvent.selectOptions(screen.getByLabelText('Motorisation'), 'electric');
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Fumeur accepté dans la voiture' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
+      expect(onsubmit).toHaveBeenCalledWith(expect.objectContaining({ car_model: 'Renault Zoé', car_type: 'electric', smoking_allowed: true }));
+    });
+    it('T1432 : modèle vide → non envoyé', async () => {
+      const onsubmit = vi.fn().mockResolvedValue(undefined);
+      render(ListingForm, { kind: 'carpool', event, onsubmit });
+      await userEvent.type(screen.getByLabelText('Ville de départ'), 'Lyon');
+      await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
+      expect(onsubmit.mock.calls[0]![0]).not.toHaveProperty('car_model');
+    });
+    it('T1433 : absents pour une demande de place et pour un hébergement', async () => {
+      const { unmount } = render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn() });
+      await userEvent.click(screen.getByRole('radio', { name: 'Je cherche une place' }));
+      expect(screen.queryByLabelText('Motorisation')).toBeNull();
+      expect(screen.queryByLabelText('Voiture (marque et modèle)')).toBeNull();
+      unmount();
+      render(ListingForm, { kind: 'housing', event, onsubmit: vi.fn() });
+      expect(screen.queryByLabelText('Motorisation')).toBeNull();
+      expect(screen.queryByRole('checkbox', { name: /Fumeur/ })).toBeNull();
+    });
+    it('T1434 : modèle limité à 60 caractères', () => {
+      render(ListingForm, { kind: 'carpool', event, onsubmit: vi.fn() });
+      expect(screen.getByLabelText('Voiture (marque et modèle)')).toHaveAttribute('maxlength', '60');
     });
   });
 });

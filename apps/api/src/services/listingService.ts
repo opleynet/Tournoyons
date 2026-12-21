@@ -64,7 +64,8 @@ export class ListingService {
       throw new AppError(400, 'VALIDATION_ERROR', 'Dates trop éloignées du tournoi', [{ path: 'date_from', message: `Entre le ${min} et le ${max}` }]);
     }
     const stops = input.stops ?? [];
-    const legs = input.kind === 'carpool' && input.mode === 'offer' ? await this.legs([input.city, ...stops, this.eventLabel(e)]) : null;
+    const carpoolOffer = input.kind === 'carpool' && input.mode === 'offer';
+    const legs = carpoolOffer ? await this.legs([input.city, ...stops, this.eventLabel(e)]) : null;
     return this.repo.create({
       event_id: eventId,
       user_id: userId,
@@ -73,6 +74,9 @@ export class ListingService {
       city: input.city,
       stops,
       km_cost_cents: input.km_cost_cents ?? DEFAULT_KM_COST,
+      car_model: carpoolOffer ? input.car_model || null : null,
+      car_type: carpoolOffer ? input.car_type ?? 'thermal' : null,
+      smoking_allowed: carpoolOffer ? input.smoking_allowed ?? false : null,
       legs_km: legs,
       date_from: input.date_from,
       date_to: input.date_to ?? null,

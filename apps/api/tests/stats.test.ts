@@ -97,7 +97,7 @@ describe('GET /stats', () => {
     const events = new InMemoryEventRepository([future, past, today, pending]);
     const profiles = new InMemoryProfileRepository(seedProfiles());
     const listings = new InMemoryListingRepository(profiles, events);
-    const base = { user_id: USER_A, mode: 'offer' as const, city: 'Lyon', stops: [] as string[], km_cost_cents: 15, legs_km: null, date_from: '2027-03-10', date_to: null, depart_time: null, seats: 2, price_cents: null, description: null, status: 'active' as const };
+    const base = { user_id: USER_A, mode: 'offer' as const, city: 'Lyon', stops: [] as string[], km_cost_cents: 15, legs_km: null, car_model: null, car_type: null, smoking_allowed: null, date_from: '2027-03-10', date_to: null, depart_time: null, seats: 2, price_cents: null, description: null, status: 'active' as const };
     const add = (event: { id: string }, o: object = {}) => listings.create({ ...base, event_id: event.id, kind: 'carpool', ...o });
     await add(future); await add(future); await add(future, { status: 'closed' }); // en cours : 2
     await add(today);                                                               // finit aujourd'hui : en cours

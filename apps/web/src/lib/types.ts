@@ -136,6 +136,7 @@ export interface ImportStatus {
   past: number;
 }
 
+export type CarType = 'thermal' | 'hybrid' | 'electric';
 export type ListingKind = 'carpool' | 'housing';
 export type ListingMode = 'offer' | 'request';
 export type ListingStatus = 'active' | 'closed';
@@ -152,6 +153,9 @@ export interface ListingItem {
   stops?: string[];
   km_cost_cents?: number;
   legs_km?: number[] | null;
+  car_model?: string | null;
+  car_type?: CarType | null;
+  smoking_allowed?: boolean | null;
   date_from: string;
   date_to: string | null;
   depart_time: string | null;
@@ -184,6 +188,9 @@ export interface ListingInput {
   price_cents?: number;
   /** Coût partagé par km, en centimes (covoiturage proposé). */
   km_cost_cents?: number;
+  car_model?: string;
+  car_type?: CarType;
+  smoking_allowed?: boolean;
   description?: string;
 }
 

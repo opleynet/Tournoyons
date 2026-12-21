@@ -10,7 +10,7 @@ EID='11111111-1111-1111-1111-111111111111'
 def L(i,kind,city,**o):
     d={'id':i,'event_id':EID,'user_id':'u2','author_name':'Bob','kind':kind,'mode':'offer','city':city,'date_from':'2027-03-16','date_to':None,'depart_time':'07:30','seats':3,'price_cents':1500,'description':'Départ gare','status':'active','created_at':'2027-03-01T10:00:00Z'}
     d.update(o); return d
-LST=[L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','carpool','Paris (75)',stops=['Dijon (21)'],km_cost_cents=15,legs_km=[310,190]),L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','carpool','Lille (59)',stops=['Dijon (21)'],km_cost_cents=15,legs_km=[600,190],user_id='u1',author_name='Alice'),L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','carpool','Marseille',mode='request',price_cents=None),
+LST=[L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','carpool','Paris (75)',stops=['Dijon (21)'],km_cost_cents=15,legs_km=[310,190],car_model='Renault Zoé',car_type='electric',smoking_allowed=False),L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','carpool','Lille (59)',stops=['Dijon (21)'],km_cost_cents=15,legs_km=[600,190],user_id='u1',author_name='Alice'),L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','carpool','Marseille',mode='request',price_cents=None),
  L('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','housing','Paris 11e',date_from='2027-03-16',date_to='2027-03-21',depart_time=None,seats=2,price_cents=0,user_id='u1',author_name='Alice',status='closed')]
 MEM={'u1':{'name':'Alice','avatar_url':None},'u2':{'name':'Bob Durand','avatar_url':None},'u3':{'name':'Carole Petit','avatar_url':None}}
 def detail(m,i):

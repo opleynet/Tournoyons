@@ -1,5 +1,5 @@
 import { formatDate, formatRange } from './format';
-import type { ListingItem, ListingKind } from '../types';
+import type { CarType, ListingItem, ListingKind } from '../types';
 
 export function formatPrice(cents: number | null): string {
   if (cents === null) return 'Prix à discuter';
@@ -33,3 +33,11 @@ export function parseEuros(raw: string): number | undefined | null {
 
 /** « Paris → Dijon → Mâcon » : départ puis étapes dans l'ordre. */
 export const routeLabel = (city: string, stops: string[] | undefined): string => [city, ...(stops ?? [])].join(' → ');
+
+export const carTypeLabels: Record<CarType, string> = { thermal: 'Thermique', hybrid: 'Hybride', electric: 'Électrique' };
+export const CAR_TYPES: CarType[] = ['thermal', 'hybrid', 'electric'];
+
+/** « Renault Zoé · Électrique » ; chaque partie est facultative (annonces anciennes : chaîne vide). */
+export function carLabel(l: { car_model?: string | null; car_type?: CarType | null }): string {
+  return [l.car_model?.trim(), l.car_type ? carTypeLabels[l.car_type] : null].filter(Boolean).join(' · ');
+}

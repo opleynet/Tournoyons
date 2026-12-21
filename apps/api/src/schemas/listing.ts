@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LISTING_KINDS } from '../types';
+import { CAR_TYPES, LISTING_KINDS } from '../types';
 import { cleanText } from './event';
 
 const isoDate = z
@@ -22,11 +22,16 @@ export const createListingSchema = z
     /** Coût partagé par kilomètre, en centimes (covoiturage). */
     km_cost_cents: z.number().int().min(0).max(100).optional(),
     price_cents: z.number().int().min(0).max(100000).optional(),
+    /** Fiche de la voiture : covoiturage proposé uniquement. */
+    car_model: cleanText(0, 60).optional(),
+    car_type: z.enum(CAR_TYPES).optional(),
+    smoking_allowed: z.boolean().optional(),
     description: cleanText(0, 1000).optional(),
   })
   .superRefine((v, ctx) => {
     const bad = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
     if (v.kind === 'housing') {
+      for (const f of ['car_model', 'car_type', 'smoking_allowed'] as const) if (v[f] !== undefined) bad(f, 'Réservé aux covoiturages proposés');
       if (v.mode !== 'offer') bad('mode', 'Un hébergement ne peut être que proposé');
       if (!v.date_to) bad('date_to', 'Date de fin obligatoire');
       else if (v.date_to < v.date_from) bad('date_to', 'La fin doit suivre le début');
@@ -34,6 +39,7 @@ export const createListingSchema = z
       if (v.stops?.length) bad('stops', 'Pas d’étapes pour un hébergement');
       if (v.seats < 1 || v.seats > 20) bad('seats', 'Entre 1 et 20 couchages');
     } else {
+      if (v.mode !== 'offer') for (const f of ['car_model', 'car_type', 'smoking_allowed'] as const) if (v[f] !== undefined) bad(f, 'Réservé aux covoiturages proposés');
       if (v.date_to) bad('date_to', 'Pas de date de fin pour un covoiturage');
       if (v.seats < 1 || v.seats > 8) bad('seats', 'Entre 1 et 8 places');
     }
