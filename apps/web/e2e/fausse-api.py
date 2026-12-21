@@ -12,6 +12,9 @@ def L(i,kind,city,**o):
     d.update(o); return d
 LST=[L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','carpool','Paris (75)',stops=['Dijon (21)'],km_cost_cents=15,legs_km=[310,190],car_model='Renault Zoé',car_type='electric',smoking_allowed=False),L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','carpool','Lille (59)',stops=['Dijon (21)'],km_cost_cents=15,legs_km=[600,190],user_id='u1',author_name='Alice'),L('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','carpool','Marseille',mode='request',price_cents=None),
  L('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','housing','Paris 11e',date_from='2027-03-16',date_to='2027-03-21',depart_time=None,seats=2,price_cents=0,user_id='u1',author_name='Alice',status='closed')]
+P=['https://img.test/a.png','https://img.test/b.png','https://img.test/c.png']
+LST+=[L('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2','housing','Lyon 3e',date_from='2027-03-16',date_to='2027-03-21',depart_time=None,seats=4,price_cents=2000,bedrooms=2,beds=3,area_m2=45,photos=P,description='Appartement calme à 10 minutes de la salle.'),
+ L('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3','housing','Villeurbanne',date_from='2027-03-16',date_to='2027-03-21',depart_time=None,seats=2,price_cents=None,bedrooms=0,beds=1,area_m2=22,photos=[],user_id='u1',author_name='Alice')]
 MEM={'u1':{'name':'Alice','avatar_url':None},'u2':{'name':'Bob Durand','avatar_url':None},'u3':{'name':'Carole Petit','avatar_url':None}}
 def detail(m,i):
     l=m[0]; route=[l['city']]+l.get('stops',[])+['Lyon (69)']
@@ -19,6 +22,10 @@ def detail(m,i):
         return {'route':route,'fares':{'rate_cents':15,'legs_km':[310,190],'full_car':[1880,710],'passengers':{'u3':1430}},'passengers':[{'request_id':'q9','user_id':'u3','name':'Carole Petit','city':'Dijon (21)','boarding_index':1}],'requests':[],'members':MEM}
     if i.endswith('a3'):
         return {'route':route,'fares':{'rate_cents':15,'legs_km':[600,190],'full_car':[3160,760],'passengers':{}},'passengers':[],'requests':[{'id':'q1','listing_id':i,'user_id':'u3','author_name':'Carole Petit','city':'Mâcon (71)','after_index':1,'message':'Je peux partager le péage.','status':'pending','created_at':'2027-03-02T09:00:00Z'}],'members':MEM}
+    if i.endswith('b2'):
+        return {'route':[],'fares':None,'passengers':[],'requests':[],'members':MEM,'stay':{'address':None,'guests':[{'request_id':'s1','user_id':'u3','name':'Carole Petit','arrive':'2027-03-17','depart':'2027-03-19','guests':2,'nights':2,'total_cents':8000}],'requests':[],'full':False}}
+    if i.endswith('b3'):
+        return {'route':[],'fares':None,'passengers':[],'requests':[],'members':MEM,'stay':{'address':'12 rue de la République, 69002 Lyon','guests':[],'requests':[{'id':'s2','listing_id':i,'user_id':'u3','author_name':'Carole Petit','arrive':'2027-03-17','depart':'2027-03-20','guests':1,'message':'Je viens pour le tournoi.','status':'pending','created_at':'2027-03-02T09:00:00Z'}],'full':False}}
     return {'route':[],'fares':None,'passengers':[],'requests':[],'members':{}}
 REPLIES=[{'id':'cccccccc-cccc-4ccc-8ccc-ccccccccccc1','listing_id':'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','user_id':'u1','author_name':'Alice','body':'Une place disponible ?','created_at':'2027-03-02T09:00:00Z'}]
 class H(http.server.BaseHTTPRequestHandler):
@@ -66,7 +73,7 @@ class H(http.server.BaseHTTPRequestHandler):
         elif '/listings' in s.path and s.path.startswith('/events/'): b={'items':LST}; c=200
         elif s.path.startswith('/listings/'):
             i=s.path.split('/')[2]; m=[x for x in LST if x['id']==i]
-            b=dict({'listing':m[0],'replies':[r for r in REPLIES if r['listing_id']==i]},**detail(m,i)) if m else {'error':{'code':'NOT_FOUND','message':'x'}}; c=200 if m else 404
+            b=dict({'listing':m[0],'replies':[r for r in REPLIES if r['listing_id']==i]},**dict({'stay':None},**detail(m,i))) if m else {'error':{'code':'NOT_FOUND','message':'x'}}; c=200 if m else 404
         elif s.path.startswith('/geo/france'): b=GEO; c=200
         elif s.path=='/_seen': b=SEEN; c=200
         elif s.path.startswith('/events/search'):

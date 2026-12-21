@@ -156,6 +156,12 @@ export interface ListingItem {
   car_model?: string | null;
   car_type?: CarType | null;
   smoking_allowed?: boolean | null;
+  /** Fiche du logement (hébergement) ; absents des annonces anciennes. */
+  bedrooms?: number | null;
+  beds?: number | null;
+  area_m2?: number | null;
+  /** Adresses des photos ; la première est la principale. */
+  photos?: string[];
   date_from: string;
   date_to: string | null;
   depart_time: string | null;
@@ -168,11 +174,15 @@ export interface ListingItem {
 export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'withdrawn';
 export interface RequestItem { id: string; listing_id: string; user_id: string; author_name: string; city: string; after_index: number; message: string | null; status: RequestStatus; created_at: string }
 export interface PassengerItem { request_id: string; user_id: string; name: string; city: string; boarding_index: number }
+export interface StayItem { id: string; listing_id: string; user_id: string; author_name: string; arrive: string; depart: string; guests: number; message: string | null; status: RequestStatus; created_at: string }
+export interface StayGuest { request_id: string; user_id: string; name: string; arrive: string; depart: string; guests: number; nights: number; total_cents: number | null }
+/** Hébergement : l'adresse n'est donnée qu'à l'auteur et aux invités validés (null sinon). */
+export interface StayInfo { address: string | null; guests: StayGuest[]; requests: StayItem[]; full: boolean }
 export interface FaresInfo { rate_cents: number; legs_km: number[]; full_car: number[]; passengers: Record<string, number> }
 export interface MemberCardInfo { name: string; avatar_url: string | null }
 export interface ListingDetailData {
   listing: ListingItem; replies: ReplyItem[]; route: string[]; fares: FaresInfo | null;
-  passengers: PassengerItem[]; requests: RequestItem[]; members: Record<string, MemberCardInfo>;
+  passengers: PassengerItem[]; requests: RequestItem[]; members: Record<string, MemberCardInfo>; stay: StayInfo | null;
 }
 export interface FarePreview { route: string[]; legs_km: number[] | null; full_car: number[] | null }
 export interface ReplyItem { id: string; listing_id: string; user_id: string; author_name: string; body: string; created_at: string }
@@ -191,6 +201,12 @@ export interface ListingInput {
   car_model?: string;
   car_type?: CarType;
   smoking_allowed?: boolean;
+  /** Hébergement : adresse (privée), chambres, lits, surface, adresses des photos. */
+  address?: string;
+  bedrooms?: number;
+  beds?: number;
+  area_m2?: number;
+  photos?: string[];
   description?: string;
 }
 

@@ -9,6 +9,7 @@
     section: HistorySection; result: Page<HistoryItem> | null; loading: boolean; error: string | null;
     onretry: () => void; pageHref: (p: number) => string; today?: string;
   } = $props();
+  const roleLabel = (i: HistoryItem) => (i.listing.kind === 'housing' ? (i.role === 'author' ? 'Hébergeur' : 'Invité') : i.role === 'author' ? 'Conducteur' : 'Passager');
   const tab = $derived(HISTORY_TABS.find((t) => t.section === section)!);
 </script>
 
@@ -26,10 +27,10 @@
         <div class="top">
           <strong>{historyTitle(i.listing)}</strong>
           <span class="tag">{itemStatus(i, today)}</span>
-          {#if i.role}<span class="tag">{i.role === 'author' ? 'Conducteur' : 'Passager'}</span>{/if}
+          {#if i.role}<span class="tag">{roleLabel(i)}</span>{/if}
         </div>
         <div class="meta">{listingWhen({ ...i.listing, depart_time: null })}</div>
-        {#if i.request}<div class="meta">Je monte à {i.request.city}</div>{/if}
+        {#if i.request && i.listing.kind === 'carpool'}<div class="meta">Je monte à {i.request.city}</div>{/if}
         {#if i.reply}<p class="reply">{i.reply.body}</p>{/if}
         <div class="event">Tournoi : <a href={`/tournois/${i.event.id}`}>{i.event.name}</a> · {i.event.city}</div>
         <a class="btn" href={`/annonces/${i.listing.id}`}>Voir l’annonce<span class="sr"> à {i.listing.city}</span></a>

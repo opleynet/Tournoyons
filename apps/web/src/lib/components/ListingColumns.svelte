@@ -1,7 +1,9 @@
 <script lang="ts">
   import { loginRedirectTarget } from '../services/guards';
+  import ListingThumb from './ListingThumb.svelte';
   import { fareLabel } from '../services/fare';
   import { formatPrice, kindLabels, listingWhen, routeLabel, seatsLabel } from '../services/listings';
+  import { housingSummary, nightPriceLabel, thumbOf } from '../services/stay';
   import type { ListingItem, ListingKind } from '../types';
 
   let { eventId, listings, signedIn, ready, loading, error, onretry }: {
@@ -39,12 +41,14 @@
             <ul>
               {#each items as l (l.id)}
                 <li class:closed={l.status === 'closed'}>
+                  {#if l.kind === 'housing'}<ListingThumb wide src={thumbOf(l)} alt={`Photo de l’hébergement à ${l.city}`} />{/if}
                   <div class="top"><strong>{routeLabel(l.city, l.stops)}</strong>
                     {#if l.status === 'closed'}<span class="chip">Clôturée</span>{/if}
                     {#if l.mode === 'request'}<span class="chip">Je cherche une place</span>{/if}
                   </div>
                   <div class="meta">{listingWhen(l)}</div>
-                  <div class="meta">{seatsLabel(l.kind, l.seats)} · <span>{l.kind === 'carpool' && l.mode === 'offer' && l.km_cost_cents !== undefined ? fareLabel({ legs_km: l.legs_km, km_cost_cents: l.km_cost_cents, seats: l.seats }) : formatPrice(l.price_cents)}</span></div>
+                  {#if l.kind === 'housing' && housingSummary(l)}<div class="meta">{housingSummary(l)}</div>{/if}
+                  <div class="meta">{seatsLabel(l.kind, l.seats)} · <span>{l.kind === 'housing' ? nightPriceLabel(l.price_cents) : l.kind === 'carpool' && l.mode === 'offer' && l.km_cost_cents !== undefined ? fareLabel({ legs_km: l.legs_km, km_cost_cents: l.km_cost_cents, seats: l.seats }) : formatPrice(l.price_cents)}</span></div>
                   <div class="who">par {l.author_name || 'un membre'}</div>
                   <a class="btn" href={`/annonces/${l.id}`}>{t.view}<span class="sr"> à {l.city}</span></a>
                 </li>

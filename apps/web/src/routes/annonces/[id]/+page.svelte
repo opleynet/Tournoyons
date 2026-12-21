@@ -36,6 +36,10 @@
   const onreply = async (body: string) => { await wrap(() => getApi().replyToListing(listing!.id, body))(); await load(); };
   const onstatus = async (s: ListingStatus) => { await wrap(() => getApi().setListingStatus(listing!.id, s))(); await load(); };
   const onrequest = async (r: { city: string; after: number; message?: string }) => { await wrap(() => getApi().requestSeat(listing!.id, r))(); await load(); };
+  const onrequeststay = async (r: { arrive: string; depart: string; guests: number; message?: string }) => { await wrap(() => getApi().requestStay(listing!.id, r))(); await load(); };
+  const onacceptstay = async (id: string) => { await wrap(() => getApi().acceptStay(id))(); await load(); };
+  const ondeclinestay = async (id: string) => { await wrap(() => getApi().declineStay(id))(); await load(); };
+  const onwithdrawstay = async (id: string) => { await wrap(() => getApi().withdrawStay(id))(); await load(); };
   const onaccept = async (id: string) => { await wrap(() => getApi().acceptRequest(id))(); await load(); };
   const ondecline = async (id: string) => { await wrap(() => getApi().declineRequest(id))(); await load(); };
   const onwithdraw = async (id: string) => { await wrap(() => getApi().withdrawRequest(id))(); await load(); };
@@ -50,5 +54,5 @@
 {:else if !app.ready || !data || !listing || !app.profile}
   <p role="status">Chargement…</p>
 {:else}
-  <ListingDetail {listing} replies={data.replies} route={data.route} fares={data.fares} passengers={data.passengers} requests={data.requests} members={data.members} searchCities={(q) => getApi().searchCities(q)} {onrequest} {onaccept} {ondecline} {onwithdraw} me={{ id: app.profile.id, role: app.profile.role }} {onreply} {onstatus} {ondelete} {ondeletereply} />
+  <ListingDetail {listing} replies={data.replies} route={data.route} fares={data.fares} passengers={data.passengers} requests={data.requests} members={data.members} searchCities={(q) => getApi().searchCities(q)} stay={data.stay} {onrequeststay} {onacceptstay} {ondeclinestay} {onwithdrawstay} {onrequest} {onaccept} {ondecline} {onwithdraw} me={{ id: app.profile.id, role: app.profile.role }} {onreply} {onstatus} {ondelete} {ondeletereply} />
 {/if}

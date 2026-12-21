@@ -2,7 +2,8 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import ListingForm from './ListingForm.svelte';
-  import { app, getApi } from '../app.svelte';
+  import { app, getApi, getSupabase } from '../app.svelte';
+  import { publishWithPhotos, type StorageLike } from '../services/photos';
   import { loginRedirectTarget } from '../services/guards';
   import { kindLabels } from '../services/listings';
   import type { EventItem, ListingInput, ListingKind } from '../types';
@@ -13,8 +14,12 @@
     if (app.ready && !app.signedIn) void goto(loginRedirectTarget(page.url.pathname, page.url.search), { replaceState: true });
   });
 
-  async function create(input: ListingInput) {
-    const l = await getApi().createListing(event.id, input);
+  async function create(input: ListingInput, photos: File[] = []) {
+    const l = await publishWithPhotos(
+      { storage: getSupabase().storage as unknown as StorageLike, userId: app.profile!.id, create: (i) => getApi().createListing(event.id, i) },
+      input,
+      photos,
+    );
     await goto(`/annonces/${l.id}`);
   }
 </script>

@@ -3,12 +3,15 @@
   import CityInput from './CityInput.svelte';
   import { carLabel, formatPrice, listingWhen, routeLabel, seatsLabel } from '../services/listings';
   import { fareLabel } from '../services/fare';
-  import type { City, FaresInfo, ListingItem, ListingStatus, MemberCardInfo, PassengerItem, ReplyItem, RequestItem } from '../types';
+  import { formatRange } from '../services/format';
+  import { guestsLabel, housingSummary, nightPriceLabel, nightsBetween, nightsLabel, stayTotalLabel } from '../services/stay';
+  import type { City, FaresInfo, ListingItem, ListingStatus, MemberCardInfo, PassengerItem, ReplyItem, RequestItem, StayInfo } from '../types';
 
   let {
     listing, replies, me, onreply, onstatus, ondelete, ondeletereply,
     route = [], fares = null, passengers = [], requests = [], members = {}, searchCities = async () => [],
     onrequest = async () => {}, onaccept = async () => {}, ondecline = async () => {}, onwithdraw = async () => {},
+    stay = null, onrequeststay = async () => {}, onacceptstay = async () => {}, ondeclinestay = async () => {}, onwithdrawstay = async () => {},
   }: {
     listing: ListingItem; replies: ReplyItem[]; me: { id: string; role: string };
     onreply: (body: string) => Promise<unknown>; onstatus: (s: ListingStatus) => Promise<unknown>;
@@ -17,6 +20,9 @@
     members?: Record<string, MemberCardInfo>; searchCities?: (q: string) => Promise<City[]>;
     onrequest?: (r: { city: string; after: number; message?: string }) => Promise<unknown>;
     onaccept?: (id: string) => Promise<unknown>; ondecline?: (id: string) => Promise<unknown>; onwithdraw?: (id: string) => Promise<unknown>;
+    stay?: StayInfo | null;
+    onrequeststay?: (r: { arrive: string; depart: string; guests: number; message?: string }) => Promise<unknown>;
+    onacceptstay?: (id: string) => Promise<unknown>; ondeclinestay?: (id: string) => Promise<unknown>; onwithdrawstay?: (id: string) => Promise<unknown>;
   } = $props();
 
   const owner = $derived(listing.user_id === me.id);
@@ -41,6 +47,35 @@
     e.preventDefault();
     if (!reqCity.trim()) { error = 'Indiquez votre ville de montée.'; return; }
     await run(() => onrequest({ city: reqCity.trim(), after: Number(reqAfter), ...(reqMsg.trim() ? { message: reqMsg.trim() } : {}) }), () => { applying = false; reqCity = reqMsg = ''; reqAfter = '0'; });
+  }
+  // Hébergement : galerie, invités, candidature par séjour.
+  const housing = $derived(listing.kind === 'housing');
+  const photos = $derived(listing.photos ?? []);
+  let shown = $state(0);
+  const summary = $derived(housingSummary(listing));
+  const stayGuests = $derived(stay?.guests ?? []);
+  const isGuest = $derived(stayGuests.some((g) => g.user_id === me.id));
+  const myStay = $derived([...(stay?.requests ?? [])].reverse().find((r) => r.user_id === me.id && !owner) ?? null);
+  const stayToTreat = $derived(owner ? (stay?.requests ?? []).filter((r) => r.status === 'pending') : []);
+  const canApplyStay = $derived(housing && !!stay && !owner && !closed && !isGuest && !stay.full && myStay?.status !== 'pending');
+  let stayOpen = $state(false);
+  /* svelte-ignore state_referenced_locally */
+  let sArrive = $state(listing.date_from);
+  /* svelte-ignore state_referenced_locally */
+  let sDepart = $state(listing.date_to ?? listing.date_from);
+  let sGuests = $state<number | null>(1);
+  let sMsg = $state('');
+  const sNights = $derived(nightsBetween(sArrive, sDepart));
+  const sOk = $derived(Number.isInteger(sGuests) && (sGuests as number) >= 1 && (sGuests as number) <= listing.seats && sNights > 0
+    && sArrive >= listing.date_from && sDepart <= (listing.date_to ?? listing.date_from));
+  const sTotal = $derived(sOk ? stayTotalLabel(listing.price_cents, sNights, sGuests as number) : '');
+  async function applyStay(e: SubmitEvent) {
+    e.preventDefault();
+    const g = sGuests;
+    if (!Number.isInteger(g) || (g as number) < 1 || (g as number) > listing.seats) { error = `Couchages : entre 1 et ${listing.seats}.`; return; }
+    if (!sArrive || !sDepart || sArrive < listing.date_from || sDepart > (listing.date_to ?? listing.date_from)) { error = 'Choisissez des dates comprises dans les dates de l’annonce.'; return; }
+    if (sNights < 1) { error = 'Le séjour doit durer au moins une nuit.'; return; }
+    await run(() => onrequeststay({ arrive: sArrive, depart: sDepart, guests: g as number, ...(sMsg.trim() ? { message: sMsg.trim() } : {}) }), () => { stayOpen = false; sMsg = ''; });
   }
   let text = $state('');
   let error = $state('');
@@ -71,20 +106,105 @@
 <article>
   <h1>{title}</h1>
   {#if closed}<p class="chip">Clôturée</p>{/if}
+  {#if housing && photos.length}
+    <div class="gallery">
+      <img class="big" src={photos[shown] ?? photos[0]} alt={shown === 0 ? 'Photo principale du logement' : `Photo ${shown + 1} du logement`} referrerpolicy="no-referrer" />
+      {#if photos.length > 1}
+        <ul class="thumbs" aria-label="Photos du logement">
+          {#each photos as src, i (src)}
+            <li><button type="button" class:on={i === shown} aria-label={`Voir la photo ${i + 1}`} aria-pressed={i === shown} onclick={() => (shown = i)}><img {src} alt="" loading="lazy" referrerpolicy="no-referrer" /></button></li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+  {/if}
   <dl>
     {#if listing.stops?.length}<div><dt>Trajet</dt><dd>{routeLabel(listing.city, listing.stops)}</dd></div>{/if}
     {#if carLabel(listing)}<div><dt>Voiture</dt><dd>{carLabel(listing)}</dd></div>{/if}
     {#if listing.smoking_allowed !== undefined && listing.smoking_allowed !== null}<div><dt>Fumeur</dt><dd>{listing.smoking_allowed ? 'Fumeur accepté' : 'Non-fumeur'}</dd></div>{/if}
+    {#if housing && summary}<div><dt>Logement</dt><dd>{summary}</dd></div>{/if}
+    {#if housing && stay?.address}<div><dt>Adresse</dt><dd>{stay.address}</dd></div>{/if}
     <div><dt>Quand</dt><dd>{listingWhen(listing)}</dd></div>
     <div><dt>{listing.kind === 'carpool' ? 'Places' : 'Couchages'}</dt><dd>{seatsLabel(listing.kind, listing.seats)}</dd></div>
     {#if seatsView && listing.km_cost_cents !== undefined}
       <div><dt>Frais</dt><dd>{fares ? fareLabel({ legs_km: fares.legs_km, km_cost_cents: fares.rate_cents, seats: listing.seats }) : 'Frais à discuter'}</dd></div>
     {:else}
-      <div><dt>Prix</dt><dd>{formatPrice(listing.price_cents)}</dd></div>
+      <div><dt>Prix</dt><dd>{housing ? nightPriceLabel(listing.price_cents) : formatPrice(listing.price_cents)}</dd></div>
     {/if}
     <div><dt>Par</dt><dd class="by"><Avatar name={card(listing.user_id, listing.author_name).name} url={card(listing.user_id, listing.author_name).avatar_url} size={28} /> {listing.author_name || 'un membre'}</dd></div>
   </dl>
+  {#if housing && stay && !stay.address && !owner}<p class="note">L’adresse précise est communiquée après validation de votre candidature.</p>{/if}
   {#if listing.description}<p class="desc">{listing.description}</p>{/if}
+
+  {#if housing && stay}
+    <section aria-labelledby="h-guests">
+      <h2 id="h-guests">Invités</h2>
+      {#if stayGuests.length || canApplyStay}
+        <ul class="places" aria-label="Invités">
+          {#each stayGuests as g (g.request_id)}
+            <li class="seat">
+              <Avatar name={card(g.user_id, g.name).name} url={card(g.user_id, g.name).avatar_url} size={48} />
+              <span class="nm">{card(g.user_id, g.name).name}</span>
+              <span class="sub">{formatRange(g.arrive, g.depart)}</span>
+              <span class="sub">{guestsLabel(g.guests)}</span>
+              <span class="sub">{stayTotalLabel(listing.price_cents, g.nights, g.guests)}</span>
+            </li>
+          {/each}
+          {#if canApplyStay}
+            <li class="seat"><button class="plus" type="button" aria-label="Proposer ma candidature pour un séjour" onclick={() => (stayOpen = true)}>+</button></li>
+          {/if}
+        </ul>
+      {/if}
+      {#if stay.full}<p class="note">Complet.</p>{:else if !stayGuests.length && !canApplyStay}<p class="note">Aucun invité pour l’instant.</p>{/if}
+
+      {#if myStay?.status === 'pending'}
+        <p class="note">Votre candidature du {formatRange(myStay.arrive, myStay.depart)} ({guestsLabel(myStay.guests)}) est en attente de validation.</p>
+        <button class="btn" type="button" disabled={busy} onclick={() => run(() => onwithdrawstay(myStay.id))}>Retirer ma candidature</button>
+      {:else if myStay?.status === 'declined'}
+        <p class="note">Votre candidature du {formatRange(myStay.arrive, myStay.depart)} n’a pas été retenue.</p>
+      {/if}
+
+      {#if canApplyStay && stayOpen}
+        <form onsubmit={applyStay} novalidate aria-label="Candidature">
+          <label for="st-arrive">Arrivée</label>
+          <input id="st-arrive" type="date" bind:value={sArrive} />
+          <label for="st-depart">Départ</label>
+          <input id="st-depart" type="date" bind:value={sDepart} />
+          <label for="st-guests">Couchages</label>
+          <input id="st-guests" type="number" min="1" max={listing.seats} inputmode="numeric" bind:value={sGuests} />
+          {#if sOk}
+            <p class="note" role="status">
+              {#if listing.price_cents === null}Prix à discuter avec l’hébergeur.
+              {:else if sTotal === 'Gratuit'}Séjour gratuit.
+              {:else}Total estimé : <strong>{sTotal}</strong> pour {nightsLabel(sNights)} et {guestsLabel(sGuests as number)}.{/if}
+            </p>
+          {/if}
+          <label for="st-msg">Message (facultatif)</label>
+          <textarea id="st-msg" rows="2" maxlength="300" bind:value={sMsg}></textarea>
+          <button class="btn primary" type="submit" disabled={busy}>Envoyer ma candidature</button>
+        </form>
+      {/if}
+    </section>
+
+    {#if stayToTreat.length}
+      <section class="box" aria-label={`Candidatures en attente (${stayToTreat.length})`}>
+        <h2>Candidatures en attente ({stayToTreat.length})</h2>
+        <ul class="reqs">
+          {#each stayToTreat as r (r.id)}
+            <li>
+              <div class="line"><Avatar name={card(r.user_id, r.author_name).name} url={card(r.user_id, r.author_name).avatar_url} size={40} />
+                <div><strong>{card(r.user_id, r.author_name).name}</strong><br /><span class="sub">{formatRange(r.arrive, r.depart)} · {guestsLabel(r.guests)}</span></div></div>
+              {#if r.message}<p>{r.message}</p>{/if}
+              <div class="actions">
+                <button class="btn primary" type="button" disabled={busy} aria-label={`Valider la candidature de ${card(r.user_id, r.author_name).name}`} onclick={() => run(() => onacceptstay(r.id))}>Valider</button>
+                <button class="btn" type="button" disabled={busy} aria-label={`Refuser la candidature de ${card(r.user_id, r.author_name).name}`} onclick={() => run(() => ondeclinestay(r.id))}>Refuser</button>
+              </div>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+  {/if}
 
   {#if seatsView}
     <section aria-labelledby="h-places">
@@ -248,5 +368,13 @@
   .box h2, section h2 { font-size: 18px; margin: 0; }
   .reqs li { display: flex; flex-direction: column; gap: 8px; }
   .line { display: flex; align-items: center; gap: 12px; }
+  .gallery { display: flex; flex-direction: column; gap: 8px; }
+  .big { width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+  .gallery .thumbs { flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .gallery .thumbs li { padding: 0; border: 0; }
+  .gallery .thumbs button { padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; min-width: 44px; min-height: 44px; overflow: hidden; display: block; }
+  .gallery .thumbs button.on { border-color: var(--accent-text); }
+  .gallery .thumbs img { width: 72px; height: 54px; object-fit: cover; display: block; }
+  input[type='date'], input[type='number'] { min-height: 44px; padding: 8px 12px; border: 1px solid var(--field-border); border-radius: 10px; background: var(--field); color: inherit; font: inherit; width: 100%; }
   .fare li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; }
 </style>

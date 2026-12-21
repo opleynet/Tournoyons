@@ -1,4 +1,4 @@
-import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent, ListingDetailData, RequestItem, FarePreview, HistoryItem, HistorySection } from '../types';
+import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent, ListingDetailData, RequestItem, StayItem, FarePreview, HistoryItem, HistorySection } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -63,6 +63,10 @@ export function createApiClient(d: ApiDeps) {
     getHistory: (section: HistorySection, page: number) => call<Page<HistoryItem>>('GET', `/me/history/${section}?page=${page}`),
     getListing: (id: string) => call<ListingDetailData>('GET', `/listings/${encodeURIComponent(id)}`),
     requestSeat: (id: string, b: { city: string; after: number; message?: string }) => call<RequestItem>('POST', `/listings/${encodeURIComponent(id)}/requests`, { body: b }),
+    requestStay: (id: string, b: { arrive: string; depart: string; guests: number; message?: string }) => call<StayItem>('POST', `/listings/${encodeURIComponent(id)}/stay-requests`, { body: b }),
+    acceptStay: (id: string) => call<unknown>('POST', `/stay-requests/${encodeURIComponent(id)}/accept`),
+    declineStay: (id: string) => call<unknown>('POST', `/stay-requests/${encodeURIComponent(id)}/decline`),
+    withdrawStay: (id: string) => call<void>('DELETE', `/stay-requests/${encodeURIComponent(id)}`),
     acceptRequest: (id: string) => call<unknown>('POST', `/requests/${encodeURIComponent(id)}/accept`),
     declineRequest: (id: string) => call<unknown>('POST', `/requests/${encodeURIComponent(id)}/decline`),
     withdrawRequest: (id: string) => call<void>('DELETE', `/requests/${encodeURIComponent(id)}`),

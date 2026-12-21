@@ -48,3 +48,11 @@ describe('sécurité (T205, T260, T261)', () => {
     expect(hits).toEqual([]);
   });
 });
+
+describe('T2160 aperçus de photos locaux', () => {
+  it('autorise blob: pour les images, sans l’ouvrir aux scripts', () => {
+    const d = buildCspDirectives(env);
+    expect(d['img-src']).toContain('blob:');
+    expect(d['script-src'] ?? []).not.toContain('blob:');
+  });
+});

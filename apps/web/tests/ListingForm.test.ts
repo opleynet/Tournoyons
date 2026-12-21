@@ -27,7 +27,7 @@ describe('ListingForm', () => {
     expect(screen.getByLabelText('Du')).toHaveValue('2027-03-09');
     expect(screen.getByLabelText('Au')).toHaveValue('2027-03-12');
     expect(screen.getByLabelText('Couchages')).toBeInTheDocument();
-    expect(screen.getByLabelText('Prix par nuit (€)')).toBeInTheDocument();
+    expect(screen.getByLabelText('Prix par nuit et par personne (€)')).toBeInTheDocument();
     expect(screen.queryByRole('radio')).toBeNull();
     expect(screen.queryByLabelText('Heure de départ')).toBeNull();
   });
@@ -64,9 +64,10 @@ describe('ListingForm', () => {
     const onsubmit = vi.fn().mockResolvedValue(undefined);
     render(ListingForm, { kind: 'housing', event, onsubmit });
     await userEvent.type(screen.getByLabelText('Ville ou quartier'), 'Paris 11e');
+    await userEvent.type(screen.getByLabelText('Adresse du logement'), '5 rue Oberkampf, Paris');
     await userEvent.type(screen.getByLabelText('Description'), 'Canapé-lit');
     await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
-    expect(onsubmit).toHaveBeenCalledWith({ kind: 'housing', mode: 'offer', city: 'Paris 11e', date_from: '2027-03-09', date_to: '2027-03-12', seats: 1, description: 'Canapé-lit' });
+    expect(onsubmit).toHaveBeenCalledWith({ kind: 'housing', mode: 'offer', city: 'Paris 11e', date_from: '2027-03-09', date_to: '2027-03-12', seats: 1, address: '5 rue Oberkampf, Paris', bedrooms: 1, beds: 1, description: 'Canapé-lit' }, []);
   });
   it('T1414 : ville manquante, fin avant début, nombre invalide → erreurs, aucun envoi', async () => {
     const onsubmit = vi.fn();
@@ -74,6 +75,7 @@ describe('ListingForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
     expect(screen.getByRole('alert')).toHaveTextContent('ville');
     await userEvent.type(screen.getByLabelText('Ville ou quartier'), 'Paris');
+    await userEvent.type(screen.getByLabelText('Adresse du logement'), '5 rue Oberkampf, Paris');
     await userEvent.clear(screen.getByLabelText('Au')); await userEvent.type(screen.getByLabelText('Au'), '2027-03-01');
     await userEvent.click(screen.getByRole('button', { name: 'Publier l’annonce' }));
     expect(screen.getByRole('alert')).toHaveTextContent('fin');
