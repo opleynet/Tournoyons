@@ -1,4 +1,4 @@
-import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent, ListingDetailData, RequestItem, StayItem, FarePreview, HistoryItem, HistorySection } from '../types';
+import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingPeriod, ListingWithEvent, ListingDetailData, RequestItem, StayItem, FarePreview, HistoryItem, HistorySection } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -50,8 +50,8 @@ export function createApiClient(d: ApiDeps) {
   return {
     searchEvents: (f: SearchFilters & { sport?: string }) =>
       call<Page<EventItem>>('GET', '/events/search', { query: { q: f.q, country: f.country, region: f.region, department: f.department, from: f.from, to: f.to, cadence: f.cadence, page: f.page, sport: f.sport } }),
-    searchListings: (f: ListingFilters & { kind: ListingKind; sport?: string }) =>
-      call<Page<ListingWithEvent>>('GET', '/listings', { query: { kind: f.kind, region: f.region, department: f.department, q: f.q, event: f.event, from: f.from, page: f.page, sport: f.sport } }),
+    searchListings: (f: Omit<ListingFilters, 'period'> & { kind: ListingKind; sport?: string; period?: ListingPeriod; today?: string }) =>
+      call<Page<ListingWithEvent>>('GET', '/listings', { query: { kind: f.kind, region: f.region, department: f.department, q: f.q, event: f.event, from: f.from, period: f.period, today: f.today, page: f.page, sport: f.sport } }),
     listListings: (eventId: string, kind?: ListingKind) =>
       call<{ items: ListingItem[] }>('GET', `/events/${encodeURIComponent(eventId)}/listings`, { query: { kind } }),
     previewFares: (eventId: string, i: { city: string; stops: string[]; seats: number; kmCostCents: number }) => {

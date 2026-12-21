@@ -225,7 +225,8 @@ export interface ListingInput {
 
 export interface ListingEventInfo { id: string; name: string; city: string; country: string; start_date: string; end_date: string; department: string | null; region: string | null }
 export type ListingWithEvent = ListingItem & { event: ListingEventInfo };
-export interface ListingFilters { region: string; department: string; q: string; event: string; from: string; page: number }
+export type ListingPeriod = 'active' | 'past';
+export interface ListingFilters { region: string; department: string; q: string; event: string; from: string; period: ListingPeriod; page: number }
 
 export type HistorySection = 'annonces' | 'candidatures' | 'reponses' | 'trajets';
 export interface HistoryItem {

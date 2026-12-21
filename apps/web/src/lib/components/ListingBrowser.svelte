@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import ListingSearchBar from './ListingSearchBar.svelte';
   import ListingResults from './ListingResults.svelte';
+  import ListingPeriodTabs from './ListingPeriodTabs.svelte';
   import { ApiError } from '../api/client';
   import { app, getApi } from '../app.svelte';
   import { listingFiltersToString, parseListingFilters } from '../services/listingFilters';
@@ -27,7 +28,7 @@
     loading = true;
     error = null;
     try {
-      const r = await getApi().searchListings({ ...filters, kind, sport: page.data.sport });
+      const r = await getApi().searchListings({ ...filters, kind, sport: page.data.sport, period: kind === 'housing' ? filters.period : undefined, today: todayParis() });
       if (mine === seq) result = r;
     } catch (e) {
       if (mine === seq) { result = null; error = e instanceof ApiError ? e.message : 'Erreur inattendue.'; }
@@ -57,6 +58,10 @@
     {#key page.url.search}<ListingSearchBar {filters} {geo} onsearch={(f) => goto(href(f))} />{/key}
   {/if}
 </section>
+
+{#if kind === 'housing' && app.ready && app.signedIn}
+  <ListingPeriodTabs period={filters.period} href={(p) => href({ ...filters, period: p, from: p === 'past' ? '' : todayParis(), page: 1 })} />
+{/if}
 
 {#if !app.ready}
   <p role="status">Chargement…</p>

@@ -37,3 +37,6 @@ Modification d'une annonce existante (seul le statut change), nettoyage des fich
 - **E3H-13** Le total du séjour (prix × nuits × couchages) n'est visible que de l'hébergeur et de l'invité validé concerné ; les autres membres ne voient que le prix par nuit et par personne. Aucun « total estimé » dans le formulaire de candidature avant validation. L'API renvoie `total_cents: null` aux autres.
 
 Tests : API T2050–T2053 ; site T2127, T2127b, T2139, T2139b, T2150b.
+
+- **E3H-14** La page Logement a deux onglets **Actifs / Passés** (liens `?period=active|past`). Actifs : annonce ouverte dont le tournoi n'est pas fini ; Passés : annonce clôturée ou tournoi fini (toutes dates par défaut). API : `GET /listings?period=active|past&today=` (absent = pas de filtre, comportement inchangé ; `today` par défaut = aujourd'hui) ; SQL : `search_listings(..., p_period, p_today)` (migration 0031). Page Covoiturage inchangée.
+  Tests : API T2130–T2131 ; site T2132–T2136 ; manuel : créer/clôturer une annonce de logement et la voir passer d'Actifs à Passés.

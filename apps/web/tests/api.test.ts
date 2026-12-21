@@ -162,4 +162,10 @@ describe('adresse de l’API absente', () => {
     expect(u.pathname).toBe('/listings');
     expect(Object.fromEntries(u.searchParams)).toEqual({ kind: 'housing', region: '84', department: '69', q: 'open', from: '2027-03-10', page: '2' });
   });
+  it('T2134 : recherche d’annonces — période et jour de référence envoyés seulement si fournis', async () => {
+    const { api, fetchMock } = make(json(200, { items: [], page: 1, pageSize: 20, total: 0 }));
+    await api.searchListings({ kind: 'housing', region: '', department: '', q: '', event: '', from: '', page: 1, period: 'past', today: '2027-03-10' });
+    const u = new URL(fetchMock.mock.calls[0]![0]);
+    expect(Object.fromEntries(u.searchParams)).toMatchObject({ kind: 'housing', period: 'past', today: '2027-03-10' });
+  });
 });
