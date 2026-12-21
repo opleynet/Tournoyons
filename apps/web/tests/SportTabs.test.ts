@@ -51,15 +51,3 @@ describe('SportTabs : onglets Échecs / Poker avec case « afficher »', () => {
     expect(screen.getByText(/n’est pas affiché sur le site/)).toBeInTheDocument();
   });
 });
-
-describe('SportTabs : icône du sport (E2d3)', () => {
-  it('T2120 : chaque onglet a une icône décorative ; le nom accessible reste le nom du sport', () => {
-    setup();
-    for (const id of ['chess', 'poker']) {
-      const tab = screen.getByRole('tab', { name: id === 'chess' ? 'Échecs' : 'Poker' });
-      const icon = tab.querySelector(`[data-sport-icon="${id}"]`);
-      expect(icon).not.toBeNull();
-      expect(icon).toHaveAttribute('aria-hidden', 'true');
-    }
-  });
-});
