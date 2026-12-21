@@ -46,6 +46,16 @@ class H(http.server.BaseHTTPRequestHandler):
         elif s.path=='/admin/import/status': b={'last_run_at':'2026-12-20T10:05:00Z','last_mode':'manual','last_admin':'Olivier Pleynet','valid':412,'past':38}; c=200
         elif s.path.startswith('/cities'):
             b=[{'code':'69123','name':'Lyon','department_code':'69','department_name':'Rhône','postcodes':['69001'],'label':'Lyon (69)'},{'code':'27385','name':'Lyons-la-Forêt','department_code':'27','department_name':'Eure','postcodes':['27480'],'label':'Lyons-la-Forêt (27)'}]; c=200
+        elif s.path.startswith('/me/history/'):
+            sec=s.path.split('/')[3].split('?')[0]; q=parse_qs(urlparse(s.path).query)
+            ev={'id':EID,'name':'Open de Paris','city':'Paris','country':'FR','start_date':'2027-03-17','end_date':'2027-03-21'}
+            old=dict(ev,name='Open de Nice',city='Nice',id='33333333-3333-3333-3333-333333333333',start_date='2026-11-01',end_date='2026-11-03')
+            li=lambda i,city,**o: dict({'id':i,'kind':'carpool','mode':'offer','city':city,'date_from':'2027-03-16','date_to':None,'seats':3,'status':'active'},**o)
+            items={'annonces':[{'at':'x','listing':li('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','Lille (59)'),'event':ev},{'at':'x','listing':li('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','Paris 11e',kind='housing',status='closed',date_to='2027-03-21'),'event':ev},{'at':'x','listing':li('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa9','Lyon (69)',date_from='2026-11-02'),'event':old}],
+              'candidatures':[{'at':'x','listing':li('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','Paris (75)'),'event':ev,'request':{'id':'r1','status':'pending','city':'Mâcon (71)'}}],
+              'reponses':[{'at':'x','listing':li('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','Paris (75)'),'event':ev,'reply':{'id':'p1','body':'Une place disponible ? <b>merci</b>'}}],
+              'trajets':[{'at':'x','role':'passenger','listing':li('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa9','Lyon (69)',date_from='2026-11-02'),'event':old}]}.get(sec,[])
+            b={'items':items,'page':int(q.get('page',['1'])[0]),'pageSize':20,'total':len(items)}; c=200
         elif s.path.startswith('/stats'):
             b={'users':{'total':1240,'recent':18},'tournaments':{'total':635,'upcoming':629,'past':6},'carpools':None,'housing':None,'forum':None,'market':None,'generatedAt':'2027-03-10T12:00:00Z'}; c=200
         elif s.path.startswith('/listings?'):

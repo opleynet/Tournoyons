@@ -7,6 +7,8 @@ import { EventService } from '../src/services/eventService';
 import { ProfileService } from '../src/services/profileService';
 import { ISSUER, USER_A, call, ev, jwks, prof, seedProfiles } from './helpers';
 import { createJwtVerifier } from '../src/middlewares/auth';
+import { HistoryService } from '../src/services/historyService';
+import { InMemoryHistoryRepository } from './inMemoryHistoryRepository';
 import { ListingService } from '../src/services/listingService';
 import { InMemoryListingRepository } from './inMemoryListingRepository';
 import type { EventStatsRepository, ListingStatsRepository, UserStatsRepository } from '../src/types';
@@ -21,6 +23,7 @@ function build(rows = [] as ReturnType<typeof ev>[], opts: { events?: EventStats
     eventService: new EventService(repo),
     profileService,
     listingService: new ListingService(new InMemoryListingRepository(profiles), repo, profileService),
+    historyService: new HistoryService(new InMemoryHistoryRepository(new InMemoryListingRepository(profiles), repo), profileService),
     statsService: new StatsService(opts.events ?? repo, opts.users ?? profiles, () => TODAY, opts.listings ?? new InMemoryListingRepository(profiles)),
     cityService: { search: async () => [] },
     verifyToken: createJwtVerifier(jwks, ISSUER),

@@ -1,4 +1,4 @@
-import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent, ListingDetailData, RequestItem, FarePreview } from '../types';
+import type { City, FederationData, ImportStatus, Stats, AdminFilters, AdminUser, EventItem, Page, Profile, ProfilePatch, Role, AccountStatus, SearchFilters, FranceGeo, ListingItem, ListingInput, ListingKind, ListingStatus, ReplyItem, ListingFilters, ListingWithEvent, ListingDetailData, RequestItem, FarePreview, HistoryItem, HistorySection } from '../types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -60,6 +60,7 @@ export function createApiClient(d: ApiDeps) {
       return call<FarePreview>('GET', `/events/${encodeURIComponent(eventId)}/fare-preview?${url}`);
     },
     createListing: (eventId: string, b: ListingInput) => call<ListingItem>('POST', `/events/${encodeURIComponent(eventId)}/listings`, { body: b }),
+    getHistory: (section: HistorySection, page: number) => call<Page<HistoryItem>>('GET', `/me/history/${section}?page=${page}`),
     getListing: (id: string) => call<ListingDetailData>('GET', `/listings/${encodeURIComponent(id)}`),
     requestSeat: (id: string, b: { city: string; after: number; message?: string }) => call<RequestItem>('POST', `/listings/${encodeURIComponent(id)}/requests`, { body: b }),
     acceptRequest: (id: string) => call<unknown>('POST', `/requests/${encodeURIComponent(id)}/accept`),

@@ -10,6 +10,8 @@ import type { ImportService } from '../src/services/importService';
 import { InMemoryProfileRepository, type ProfileRow } from './inMemoryProfileRepository';
 import { InMemoryEventRepository } from './inMemoryEventRepository';
 import { InMemoryListingRepository } from './inMemoryListingRepository';
+import { HistoryService } from '../src/services/historyService';
+import { InMemoryHistoryRepository } from './inMemoryHistoryRepository';
 import { ListingService } from '../src/services/listingService';
 import type { RoutingService } from '../src/services/routingService';
 
@@ -95,6 +97,7 @@ export function makeApp(
   const app = createApp({
     eventService: new EventService(repo),
     profileService,
+    historyService: new HistoryService(new InMemoryHistoryRepository(listings, repo), profileService, now),
     listingService: new ListingService(listings, repo, profileService, routing),
     cityService,
     importService,

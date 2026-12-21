@@ -26,6 +26,7 @@
     <a href="/covoiturage" aria-current={here('/covoiturage') ? 'page' : undefined}>Covoiturage</a>
     <a href="/logement" aria-current={here('/logement') ? 'page' : undefined}>Logement</a>
     {#each soon as s (s)}<span class="soon" title="Bientôt disponible">{s}</span>{/each}
+    {#if app.signedIn}<a href="/historique" aria-current={here('/historique') ? 'page' : undefined}>Historique</a>{/if}
     {#if app.profile?.role === 'admin'}<a href="/admin/utilisateurs" aria-current={here('/admin') ? 'page' : undefined}>Admin</a>{/if}
   </nav>
   <div class="who">
@@ -49,7 +50,11 @@
   <a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>Accueil</a>
   <a href="/tournois" aria-current={here('/tournois') ? 'page' : undefined}>Tournois</a>
   <a href="/covoiturage" aria-current={here('/covoiturage') || here('/logement') ? 'page' : undefined}>Annonces</a>
-  <span class="soon">Forum</span>
+  {#if app.signedIn}
+    <a href="/historique" aria-current={here('/historique') ? 'page' : undefined}>Historique</a>
+  {:else}
+    <span class="soon">Forum</span>
+  {/if}
   <a href={app.signedIn ? '/profil' : '/connexion'} aria-current={here('/profil') ? 'page' : undefined}>Profil</a>
 </nav>
 

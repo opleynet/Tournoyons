@@ -4,6 +4,8 @@ import { createSupabaseVerifier } from './middlewares/auth';
 import { SupabaseEventRepository } from './repositories/supabaseEventRepository';
 import { SupabaseProfileRepository } from './repositories/supabaseProfileRepository';
 import { SupabaseListingRepository } from './repositories/supabaseListingRepository';
+import { HistoryService } from './services/historyService';
+import { SupabaseHistoryRepository } from './repositories/supabaseHistoryRepository';
 import { ListingService } from './services/listingService';
 import { EventService } from './services/eventService';
 import { createFideClient } from './services/fideClient';
@@ -60,6 +62,7 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
   const app = createApp({
     eventService: new EventService(new SupabaseEventRepository(db)),
     profileService,
+    historyService: new HistoryService(new SupabaseHistoryRepository(db), profileService),
     listingService: new ListingService(listingRepo, new SupabaseEventRepository(db), profileService, createRoutingService({ locate: (l) => cities.locate!(l) })),
     statsService: new StatsService(new SupabaseEventRepository(db), new SupabaseProfileRepository(db), undefined, listingRepo),
     cityService: cities,

@@ -11,6 +11,8 @@ import { statsController } from './controllers/statsController';
 import { AppError } from './errors';
 import { requireActive, type AppEnv } from './middlewares/auth';
 import { listingController } from './controllers/listingController';
+import { historyController } from './controllers/historyController';
+import type { HistoryService } from './services/historyService';
 import type { ListingService } from './services/listingService';
 import type { EventService } from './services/eventService';
 import type { ProfileService } from './services/profileService';
@@ -23,6 +25,7 @@ export interface Deps {
   eventService: EventService;
   profileService: ProfileService;
   listingService: ListingService;
+  historyService: HistoryService;
   statsService: StatsService;
   cityService: CityService;
   /** Import des tournois FFE (absent : routes non montées). */
@@ -34,7 +37,7 @@ export interface Deps {
 
 const err = (code: string, message: string, details?: unknown) => ({ error: { code, message, details } });
 
-export function createApp({ eventService, profileService, listingService, statsService, cityService, importService, verifyToken, allowedOrigins = [] }: Deps) {
+export function createApp({ eventService, profileService, listingService, historyService, statsService, cityService, importService, verifyToken, allowedOrigins = [] }: Deps) {
   const app = new Hono<AppEnv>();
 
   app.use('*', secureHeaders());
@@ -56,6 +59,7 @@ export function createApp({ eventService, profileService, listingService, statsS
   });
   app.route('/events', eventController(eventService, verifyToken, requireActive(profileService)));
   app.route('/', listingController(listingService, verifyToken));
+  app.route('/me/history', historyController(historyService, verifyToken));
   app.route('/me', meController(profileService, verifyToken));
   app.route('/admin/users', adminController(profileService, verifyToken));
   if (importService) app.route('/admin/import', importController(importService, profileService, verifyToken));

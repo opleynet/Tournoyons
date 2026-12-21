@@ -274,3 +274,17 @@ export interface ListingRepository {
   acceptRequest(id: string, stops: string[], legsKm: number[] | null): Promise<void>;
   memberCards(ids: string[]): Promise<MemberCard[]>;
 }
+
+export type HistorySection = 'annonces' | 'candidatures' | 'reponses' | 'trajets';
+export interface HistoryItem {
+  at: string;
+  role?: 'author' | 'passenger';
+  listing: { id: string; kind: ListingKind; mode: string; city: string; date_from: string; date_to: string | null; seats: number; status: ListingStatus };
+  event: { id: string; name: string; city: string; country: string; start_date: string; end_date: string };
+  request?: { id: string; status: RequestStatus; city: string };
+  reply?: { id: string; body: string };
+}
+/** Historique du membre appelant : toujours filtré sur l'utilisateur, tournois publiés seulement. */
+export interface HistoryRepository {
+  list(userId: string, section: HistorySection, o: { today: string; limit: number; offset: number }): Promise<{ items: HistoryItem[]; total: number }>;
+}
