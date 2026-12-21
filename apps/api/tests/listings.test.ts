@@ -11,7 +11,7 @@ const setup = () => {
   return makeApp(repo, profiles);
 };
 const carpool = { kind: 'carpool', mode: 'offer', city: 'Lyon', date_from: '2027-03-10', depart_time: '07:30', seats: 3, price_cents: 1500, description: 'Départ gare Part-Dieu' };
-const housing = { kind: 'housing', mode: 'offer', city: 'Paris 11e', date_from: '2027-03-09', date_to: '2027-03-12', seats: 2, price_cents: 0 };
+const housing = { kind: 'housing', mode: 'offer', city: 'Paris 11e', address: '12 rue de la République, 69002 Lyon', bedrooms: 1, beds: 2,  date_from: '2027-03-09', date_to: '2027-03-12', seats: 2, price_cents: 0 };
 const url = `/events/${EVENT.id}/listings`;
 
 describe('annonces : accès', () => {

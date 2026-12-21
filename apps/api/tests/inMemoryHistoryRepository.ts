@@ -24,7 +24,8 @@ export class InMemoryHistoryRepository implements HistoryRepository {
         if (!b) continue;
         if (section === 'annonces' && l.user_id === userId) rows.push({ at: l.created_at, seq, item: { at: l.created_at, ...b } });
         if (section === 'trajets' && b.event.end_date < o.today) {
-          const passenger = this.listings.requests.some((r) => r.listing_id === l.id && r.user_id === userId && r.status === 'accepted');
+          const passenger = this.listings.requests.some((r) => r.listing_id === l.id && r.user_id === userId && r.status === 'accepted')
+            || this.listings.stays.some((r) => r.listing_id === l.id && r.user_id === userId && r.status === 'accepted');
           if (l.user_id === userId || passenger) rows.push({ at: b.event.end_date, seq, item: { at: b.event.end_date, role: l.user_id === userId ? 'author' : 'passenger', ...b } });
         }
       }
@@ -34,6 +35,13 @@ export class InMemoryHistoryRepository implements HistoryRepository {
         seq++;
         const b = await build(r.listing_id);
         if (b) rows.push({ at: r.created_at, seq, item: { at: r.created_at, ...b, request: { id: r.id, status: r.status, city: r.city } } });
+      }
+    }
+    if (section === 'candidatures') {
+      for (const r of this.listings.stays.filter((x) => x.user_id === userId)) {
+        seq++;
+        const b = await build(r.listing_id);
+        if (b) rows.push({ at: r.created_at, seq, item: { at: r.created_at, ...b, request: { id: r.id, status: r.status, city: b.listing.city } } });
       }
     }
     if (section === 'reponses') {

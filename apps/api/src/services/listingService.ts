@@ -1,8 +1,9 @@
 import { AppError } from '../errors';
 import type { CreateListingInput } from '../schemas/listing';
 import { fullCarFares, passengerFares } from './fare';
+import { fits, nightsBetween, occupancy, stayTotal } from './stay';
 import type { RoutingService } from './routingService';
-import type { EventRepository, ListingKind, ListingRecord, ListingSearchParams, ListingRepository, ListingStatus, Profile, RequestRecord } from '../types';
+import type { EventRepository, ListingKind, ListingRecord, ListingSearchParams, ListingRepository, ListingStatus, Profile, RequestRecord, StayRecord } from '../types';
 
 const DAY = 86_400_000;
 const WINDOW_DAYS = 7;
@@ -17,7 +18,23 @@ export class ListingService {
     private events: EventRepository,
     private profiles: { requireActive(id: string): Promise<Profile> },
     private routing?: RoutingService,
+    /** Origine du projet Supabase : seule source de photos acceptée. */
+    private photoBase?: string,
   ) {}
+
+  /** Photos d'un hébergement : uniquement celles du stockage du projet, dans le dossier de l'auteur, sans doublon. */
+  private checkPhotos(userId: string, photos: string[]) {
+    if (!photos.length) return;
+    const prefix = this.photoBase ? `${this.photoBase.replace(/\/$/, '')}/storage/v1/object/public/listing-photos/${userId}/` : null;
+    const valid = (u: string) => {
+      const rest = prefix && u.startsWith(prefix) ? u.slice(prefix.length) : '';
+      const file = rest.split('/')[1];
+      return /^[0-9a-f-]{36}\/[A-Za-z0-9_.-]{1,100}$/.test(rest) && file !== '.' && file !== '..';
+    };
+    if (!photos.every(valid) || new Set(photos).size !== photos.length) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Photo non reconnue', [{ path: 'photos', message: 'Utilisez les photos envoyées depuis le formulaire (9 au plus, sans doublon)' }]);
+    }
+  }
 
   private eventLabel(e: { city: string; department?: string | null }) {
     return e.department ? `${e.city} (${e.department})` : e.city;
@@ -63,6 +80,9 @@ export class ListingService {
     if (input.date_from < min || last > max) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Dates trop éloignées du tournoi', [{ path: 'date_from', message: `Entre le ${min} et le ${max}` }]);
     }
+    const isHousing = input.kind === 'housing';
+    const photos = isHousing ? input.photos ?? [] : [];
+    this.checkPhotos(userId, photos);
     const stops = input.stops ?? [];
     const carpoolOffer = input.kind === 'carpool' && input.mode === 'offer';
     const legs = carpoolOffer ? await this.legs([input.city, ...stops, this.eventLabel(e)]) : null;
@@ -78,6 +98,10 @@ export class ListingService {
       car_type: carpoolOffer ? input.car_type ?? 'thermal' : null,
       smoking_allowed: carpoolOffer ? input.smoking_allowed ?? false : null,
       legs_km: legs,
+      bedrooms: isHousing ? input.bedrooms ?? null : null,
+      beds: isHousing ? input.beds ?? null : null,
+      area_m2: isHousing ? input.area_m2 ?? null : null,
+      photos,
       date_from: input.date_from,
       date_to: input.date_to ?? null,
       depart_time: input.depart_time ?? null,
@@ -85,7 +109,7 @@ export class ListingService {
       price_cents: input.price_cents ?? null,
       description: input.description || null,
       status: 'active',
-    });
+    }, isHousing ? input.address ?? null : null);
   }
 
   /** Prix par place estimé avant publication : mêmes distances et même partage que l'annonce publiée. */
@@ -101,7 +125,7 @@ export class ListingService {
     await this.profiles.requireActive(userId);
     const listing = await this.listing(id);
     const replies = await this.repo.listReplies(id);
-    if (listing.kind !== 'carpool') return { listing, replies, route: [], fares: null, passengers: [], requests: [], members: {} };
+    if (listing.kind === 'housing') return this.housingDetail(userId, listing, replies);
 
     const e = await this.events.findById(listing.event_id);
     const route = [listing.city, ...listing.stops, e ? this.eventLabel(e) : ''].filter(Boolean);
@@ -123,7 +147,25 @@ export class ListingService {
     }
     const ids = [...new Set([listing.user_id, ...passengers.map((p) => p.user_id), ...requests.map((r) => r.user_id)])];
     const members = Object.fromEntries((await this.repo.memberCards(ids)).map((m) => [m.id, { name: m.name, avatar_url: m.avatar_url }]));
-    return { listing, replies, route, fares, passengers, requests, members };
+    return { listing, replies, route, fares, passengers, requests, members, stay: null };
+  }
+
+  /** Fiche d'un hébergement : invités validés, candidatures visibles, adresse réservée à l'auteur et aux invités validés. */
+  private async housingDetail(userId: string, listing: ListingRecord, replies: Awaited<ReturnType<ListingRepository['listReplies']>>) {
+    const all = await this.repo.listStays(listing.id);
+    const accepted = all.filter((r) => r.status === 'accepted');
+    const guests = accepted.map((r) => {
+      const n = nightsBetween(r.arrive, r.depart);
+      return { request_id: r.id, user_id: r.user_id, name: r.author_name, arrive: r.arrive, depart: r.depart, guests: r.guests, nights: n, total_cents: stayTotal(listing.price_cents, n, r.guests) };
+    });
+    const requests = all.filter((r) => r.status !== 'accepted' && (listing.user_id === userId ? r.status === 'pending' : r.user_id === userId));
+    const mayRead = listing.user_id === userId || accepted.some((r) => r.user_id === userId);
+    const address = mayRead ? await this.repo.getAddress(listing.id) : null;
+    const taken = occupancy(all, listing.date_from, listing.date_to ?? listing.date_from);
+    const full = taken.size > 0 && [...taken.values()].every((n) => n >= listing.seats);
+    const ids = [...new Set([listing.user_id, ...guests.map((g) => g.user_id), ...requests.map((r) => r.user_id)])];
+    const members = Object.fromEntries((await this.repo.memberCards(ids)).map((m) => [m.id, { name: m.name, avatar_url: m.avatar_url }]));
+    return { listing, replies, route: [] as string[], fares: null, passengers: [], requests: [], members, stay: { address, guests, requests, full } };
   }
 
   /** Point de montée d'un passager accepté : départ, ou rang de l'étape correspondante. */
@@ -189,6 +231,58 @@ export class ListingService {
     if (r.user_id !== userId) throw new AppError(403, 'FORBIDDEN', 'Droits insuffisants');
     if (r.status !== 'pending') throw new AppError(409, 'ALREADY_HANDLED', 'Candidature déjà traitée');
     await this.repo.setRequestStatus(requestId, 'withdrawn');
+  }
+
+  async requestStay(userId: string, listingId: string, input: { arrive: string; depart: string; guests: number; message?: string }) {
+    await this.profiles.requireActive(userId);
+    const l = await this.listing(listingId);
+    if (l.kind !== 'housing') throw new AppError(409, 'NOT_BOOKABLE', 'Cette annonce n’accepte pas de candidature d’hébergement');
+    if (l.status !== 'active') throw new AppError(409, 'LISTING_CLOSED', 'Cette annonce est clôturée');
+    if (l.user_id === userId) throw new AppError(403, 'FORBIDDEN', 'Vous ne pouvez pas candidater à votre propre annonce');
+    const from = l.date_from;
+    const to = l.date_to ?? l.date_from;
+    if (input.arrive < from || input.depart > to) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Dates hors de l’annonce', [{ path: 'arrive', message: `Entre le ${from} et le ${to}` }]);
+    }
+    if (input.guests > l.seats) throw new AppError(400, 'VALIDATION_ERROR', 'Trop de couchages demandés', [{ path: 'guests', message: `Entre 1 et ${l.seats}` }]);
+    const all = await this.repo.listStays(listingId);
+    if (all.some((r) => r.user_id === userId && (r.status === 'pending' || r.status === 'accepted'))) {
+      throw new AppError(409, 'ALREADY_REQUESTED', 'Vous avez déjà une candidature sur cette annonce');
+    }
+    if (!fits(l.seats, all, input.arrive, input.depart, input.guests)) throw new AppError(409, 'LISTING_FULL', 'Plus de couchage disponible sur ces nuits');
+    return this.repo.addStay({ listing_id: listingId, user_id: userId, arrive: input.arrive, depart: input.depart, guests: input.guests, message: input.message || null });
+  }
+
+  private async ownedStay(userId: string, id: string): Promise<{ r: StayRecord; l: ListingRecord }> {
+    await this.profiles.requireActive(userId);
+    const r = await this.repo.findStay(id);
+    if (!r) throw new AppError(404, 'NOT_FOUND', 'Candidature introuvable');
+    return { r, l: await this.listing(r.listing_id) };
+  }
+
+  async acceptStay(userId: string, id: string) {
+    const { r, l } = await this.ownedStay(userId, id);
+    if (l.user_id !== userId) throw new AppError(403, 'FORBIDDEN', 'Seul l’auteur peut valider');
+    if (r.status !== 'pending') throw new AppError(409, 'ALREADY_HANDLED', 'Candidature déjà traitée');
+    if (l.status !== 'active') throw new AppError(409, 'LISTING_CLOSED', 'Cette annonce est clôturée');
+    if (!fits(l.seats, await this.repo.listStays(l.id), r.arrive, r.depart, r.guests)) throw new AppError(409, 'LISTING_FULL', 'Plus de couchage disponible sur ces nuits');
+    await this.repo.acceptStay(id);
+    return { id, status: 'accepted' as const };
+  }
+
+  async declineStay(userId: string, id: string) {
+    const { r, l } = await this.ownedStay(userId, id);
+    if (l.user_id !== userId) throw new AppError(403, 'FORBIDDEN', 'Seul l’auteur peut refuser');
+    if (r.status !== 'pending') throw new AppError(409, 'ALREADY_HANDLED', 'Candidature déjà traitée');
+    await this.repo.setStayStatus(id, 'declined');
+    return { id, status: 'declined' as const };
+  }
+
+  async withdrawStay(userId: string, id: string) {
+    const { r } = await this.ownedStay(userId, id);
+    if (r.user_id !== userId) throw new AppError(403, 'FORBIDDEN', 'Droits insuffisants');
+    if (r.status !== 'pending') throw new AppError(409, 'ALREADY_HANDLED', 'Candidature déjà traitée');
+    await this.repo.setStayStatus(id, 'withdrawn');
   }
 
   async setStatus(userId: string, id: string, status: ListingStatus) {

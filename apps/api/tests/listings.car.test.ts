@@ -40,7 +40,7 @@ describe('fiche covoiturage : voiture, motorisation, fumeur', () => {
     const app = setup();
     expect((await call(app, 'POST', url, USER_A, { ...offer, mode: 'request', car_type: 'electric' })).status).toBe(400);
     expect((await call(app, 'POST', url, USER_A, { ...offer, mode: 'request', smoking_allowed: true })).status).toBe(400);
-    const h = { kind: 'housing', mode: 'offer', city: 'Lyon', date_from: '2027-03-10', date_to: '2027-03-12', seats: 2 };
+    const h = { kind: 'housing', mode: 'offer', city: 'Lyon', address: '12 rue de la République, 69002 Lyon', bedrooms: 1, beds: 2,  date_from: '2027-03-10', date_to: '2027-03-12', seats: 2 };
     expect((await call(app, 'POST', url, USER_A, { ...h, car_model: 'x' })).status).toBe(400);
     expect(await (await call(app, 'POST', url, USER_A, h)).json()).toMatchObject({ car_model: null, car_type: null, smoking_allowed: null });
     expect(await (await call(app, 'POST', url, USER_A, { ...offer, mode: 'request' })).json()).toMatchObject({ car_type: null, smoking_allowed: null });

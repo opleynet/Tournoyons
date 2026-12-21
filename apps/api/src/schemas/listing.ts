@@ -26,6 +26,12 @@ export const createListingSchema = z
     car_model: cleanText(0, 60).optional(),
     car_type: z.enum(CAR_TYPES).optional(),
     smoking_allowed: z.boolean().optional(),
+    /** Fiche du logement : hébergement uniquement. */
+    address: cleanText(5, 200).optional(),
+    bedrooms: z.number().int().min(0).max(20).optional(),
+    beds: z.number().int().min(1).max(30).optional(),
+    area_m2: z.number().int().min(5).max(1000).optional(),
+    photos: z.array(z.string().max(400)).max(9).optional(),
     description: cleanText(0, 1000).optional(),
   })
   .superRefine((v, ctx) => {
@@ -34,11 +40,15 @@ export const createListingSchema = z
       for (const f of ['car_model', 'car_type', 'smoking_allowed'] as const) if (v[f] !== undefined) bad(f, 'Réservé aux covoiturages proposés');
       if (v.mode !== 'offer') bad('mode', 'Un hébergement ne peut être que proposé');
       if (!v.date_to) bad('date_to', 'Date de fin obligatoire');
-      else if (v.date_to < v.date_from) bad('date_to', 'La fin doit suivre le début');
+      else if (v.date_to <= v.date_from) bad('date_to', 'La fin doit être au moins une nuit après le début');
       if (v.depart_time) bad('depart_time', 'Pas d’heure de départ pour un hébergement');
       if (v.stops?.length) bad('stops', 'Pas d’étapes pour un hébergement');
       if (v.seats < 1 || v.seats > 20) bad('seats', 'Entre 1 et 20 couchages');
+      if (v.address === undefined) bad('address', 'Adresse obligatoire');
+      if (v.bedrooms === undefined) bad('bedrooms', 'Nombre de chambres obligatoire');
+      if (v.beds === undefined) bad('beds', 'Nombre de lits obligatoire');
     } else {
+      for (const f of ['address', 'bedrooms', 'beds', 'area_m2', 'photos'] as const) if (v[f] !== undefined) bad(f, 'Réservé aux hébergements');
       if (v.mode !== 'offer') for (const f of ['car_model', 'car_type', 'smoking_allowed'] as const) if (v[f] !== undefined) bad(f, 'Réservé aux covoiturages proposés');
       if (v.date_to) bad('date_to', 'Pas de date de fin pour un covoiturage');
       if (v.seats < 1 || v.seats > 8) bad('seats', 'Entre 1 et 8 places');
@@ -66,6 +76,18 @@ export const requestSchema = z.object({
   after: z.number().int().min(0).max(5),
   message: cleanText(0, 300).optional(),
 });
+
+/** Candidature à un hébergement. */
+export const staySchema = z
+  .object({
+    arrive: isoDate,
+    depart: isoDate,
+    guests: z.number().int().min(1).max(20),
+    message: cleanText(0, 300).optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.depart <= v.arrive) ctx.addIssue({ code: 'custom', path: ['depart'], message: 'Le départ doit être après l’arrivée' });
+  });
 
 const many = (v: unknown) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 export const farePreviewSchema = z.object({

@@ -63,7 +63,7 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
     eventService: new EventService(new SupabaseEventRepository(db)),
     profileService,
     historyService: new HistoryService(new SupabaseHistoryRepository(db), profileService),
-    listingService: new ListingService(listingRepo, new SupabaseEventRepository(db), profileService, createRoutingService({ locate: (l) => cities.locate!(l) })),
+    listingService: new ListingService(listingRepo, new SupabaseEventRepository(db), profileService, createRoutingService({ locate: (l) => cities.locate!(l) }), url),
     statsService: new StatsService(new SupabaseEventRepository(db), new SupabaseProfileRepository(db), undefined, listingRepo),
     cityService: cities,
     importService: new ImportService(new SupabaseImportRepository(db), createFfeTournamentClient()),

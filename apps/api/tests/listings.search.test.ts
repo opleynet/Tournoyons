@@ -16,7 +16,7 @@ async function setup() {
   await post(E1, car('Dijon', '2027-03-11'));
   await post(E2, car('Nice', '2027-03-19'));
   await post(E1, car('Lyon-Perrache', '2027-03-09'), USER_B);
-  await post(E1, { kind: 'housing', mode: 'offer', city: 'Lyon 3e', date_from: '2027-03-09', date_to: '2027-03-12', seats: 2 });
+  await post(E1, { kind: 'housing', mode: 'offer', city: 'Lyon 3e', address: '12 rue de la République, 69002 Lyon', bedrooms: 1, beds: 2,  date_from: '2027-03-09', date_to: '2027-03-12', seats: 2 });
   return { ...ctx, get: async (qs: string, as: string | null = USER_B) => call(ctx.app, 'GET', `/listings${qs}`, as ?? undefined) };
 }
 

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { requireAuth, type AppEnv } from '../middlewares/auth';
 import { uuidSchema, validate } from '../schemas/event';
-import { createListingSchema, farePreviewSchema, listingSearchSchema, listQuerySchema, replySchema, requestSchema, statusSchema } from '../schemas/listing';
+import { createListingSchema, farePreviewSchema, listingSearchSchema, listQuerySchema, replySchema, requestSchema, statusSchema, staySchema } from '../schemas/listing';
 import type { ListingService } from '../services/listingService';
 import type { TokenVerifier } from '../types';
 import { readJson } from './http';
@@ -9,7 +9,7 @@ import { readJson } from './http';
 /** Annonces de covoiturage et d'hébergement : toutes les routes exigent un membre connecté (le statut est relu en base). */
 export function listingController(service: ListingService, verify: TokenVerifier) {
   const r = new Hono<AppEnv>();
-  for (const path of ['/events/:eventId/listings', '/events/:eventId/fare-preview', '/listings', '/listings/*', '/replies/*', '/requests/*']) r.use(path, requireAuth(verify));
+  for (const path of ['/events/:eventId/listings', '/events/:eventId/fare-preview', '/listings', '/listings/*', '/replies/*', '/requests/*', '/stay-requests/*']) r.use(path, requireAuth(verify));
   const me = (c: { get(k: 'userId'): string | undefined }) => c.get('userId')!;
 
   r.get('/listings', async (c) => c.json(await service.search(me(c), validate(listingSearchSchema, c.req.query()))));
@@ -54,6 +54,17 @@ export function listingController(service: ListingService, verify: TokenVerifier
   r.post('/requests/:id/decline', async (c) => c.json(await service.declineRequest(me(c), validate(uuidSchema, c.req.param('id')))));
   r.delete('/requests/:id', async (c) => {
     await service.withdrawRequest(me(c), validate(uuidSchema, c.req.param('id')));
+    return c.body(null, 204);
+  });
+
+  r.post('/listings/:id/stay-requests', async (c) => {
+    const id = validate(uuidSchema, c.req.param('id'));
+    return c.json(await service.requestStay(me(c), id, validate(staySchema, await readJson(c))), 201);
+  });
+  r.post('/stay-requests/:id/accept', async (c) => c.json(await service.acceptStay(me(c), validate(uuidSchema, c.req.param('id')))));
+  r.post('/stay-requests/:id/decline', async (c) => c.json(await service.declineStay(me(c), validate(uuidSchema, c.req.param('id')))));
+  r.delete('/stay-requests/:id', async (c) => {
+    await service.withdrawStay(me(c), validate(uuidSchema, c.req.param('id')));
     return c.body(null, 204);
   });
 

@@ -1,4 +1,4 @@
-import type { EventRepository, ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord, RequestRecord, MemberCard } from '../src/types';
+import type { EventRepository, ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord, RequestRecord, MemberCard, StayRecord } from '../src/types';
 import type { InMemoryProfileRepository } from './inMemoryProfileRepository';
 
 /** Double de test : même contrat que SupabaseListingRepository (le nom d'auteur vient du profil, comme le déclencheur SQL). */
@@ -6,6 +6,8 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
   listings: ListingRecord[] = [];
   replies: ReplyRecord[] = [];
   requests: RequestRecord[] = [];
+  stays: StayRecord[] = [];
+  addresses = new Map<string, string>();
   constructor(private profiles: InMemoryProfileRepository, private events?: EventRepository) {}
 
   async search(p: ListingSearchParams) {
@@ -48,10 +50,29 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
       .sort((a, b) => a.date_from.localeCompare(b.date_from) || a.created_at.localeCompare(b.created_at));
   }
   async findById(id: string) { return this.listings.find((l) => l.id === id) ?? null; }
-  async create(d: NewListing) {
+  async create(d: NewListing, address?: string | null) {
     const row: ListingRecord = { ...d, id: crypto.randomUUID(), author_name: this.name(d.user_id), created_at: new Date().toISOString() };
     this.listings.push(row);
+    if (address) this.addresses.set(row.id, address);
     return row;
+  }
+  async getAddress(listingId: string) { return this.addresses.get(listingId) ?? null; }
+  async listStays(listingId: string) {
+    return this.stays.filter((r) => r.listing_id === listingId).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  }
+  async findStay(id: string) { return this.stays.find((r) => r.id === id) ?? null; }
+  async addStay(d: { listing_id: string; user_id: string; arrive: string; depart: string; guests: number; message: string | null }) {
+    const row: StayRecord = { ...d, id: crypto.randomUUID(), author_name: this.name(d.user_id), status: 'pending', created_at: new Date(Date.now() + this.stays.length).toISOString() };
+    this.stays.push(row);
+    return row;
+  }
+  async setStayStatus(id: string, status: 'declined' | 'withdrawn') {
+    const r = this.stays.find((x) => x.id === id);
+    if (r) r.status = status;
+  }
+  async acceptStay(id: string) {
+    const r = this.stays.find((x) => x.id === id);
+    if (r) r.status = 'accepted';
   }
   async setStatus(id: string, status: ListingStatus) {
     const l = this.listings.find((x) => x.id === id);
@@ -63,6 +84,8 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
     this.listings = this.listings.filter((l) => l.id !== id);
     this.replies = this.replies.filter((r) => r.listing_id !== id);
     this.requests = this.requests.filter((r) => r.listing_id !== id);
+    this.stays = this.stays.filter((r) => r.listing_id !== id);
+    this.addresses.delete(id);
   }
   async listReplies(listingId: string) {
     return this.replies.filter((r) => r.listing_id === listingId).sort((a, b) => a.created_at.localeCompare(b.created_at));

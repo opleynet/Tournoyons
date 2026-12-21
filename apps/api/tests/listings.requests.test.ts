@@ -44,7 +44,7 @@ describe('création : coût au km et distances', () => {
   it('[T1623] demande de covoiturage et hébergement : pas de routage', async () => {
     const { app, legsKm } = setup();
     expect(await (await call(app, 'POST', url, USER_A, { ...offer, mode: 'request' })).json()).toMatchObject({ legs_km: null });
-    await call(app, 'POST', url, USER_A, { kind: 'housing', mode: 'offer', city: 'Lyon', date_from: '2027-03-10', date_to: '2027-03-12', seats: 2 });
+    await call(app, 'POST', url, USER_A, { kind: 'housing', mode: 'offer', city: 'Lyon', address: '12 rue de la République, 69002 Lyon', bedrooms: 1, beds: 2,  date_from: '2027-03-10', date_to: '2027-03-12', seats: 2 });
     expect(legsKm).not.toHaveBeenCalled();
   });
 });
@@ -252,7 +252,7 @@ describe('GET /listings/:id — frais, passagers, candidatures, avatars', () => 
   });
   it('[T1665] hébergement : aucun champ de covoiturage', async () => {
     const { app } = setup();
-    const res = await call(app, 'POST', url, USER_A, { kind: 'housing', mode: 'offer', city: 'Lyon', date_from: '2027-03-10', date_to: '2027-03-12', seats: 2 });
+    const res = await call(app, 'POST', url, USER_A, { kind: 'housing', mode: 'offer', city: 'Lyon', address: '12 rue de la République, 69002 Lyon', bedrooms: 1, beds: 2,  date_from: '2027-03-10', date_to: '2027-03-12', seats: 2 });
     const d = await (await call(app, 'GET', `/listings/${(await res.json()).id}`, USER_B)).json();
     expect(d.fares).toBeNull();
     expect(d.passengers).toEqual([]);

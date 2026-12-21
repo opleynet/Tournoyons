@@ -98,7 +98,7 @@ export function makeApp(
     eventService: new EventService(repo),
     profileService,
     historyService: new HistoryService(new InMemoryHistoryRepository(listings, repo), profileService, now),
-    listingService: new ListingService(listings, repo, profileService, routing),
+    listingService: new ListingService(listings, repo, profileService, routing, 'https://test.supabase.co'),
     cityService,
     importService,
     statsService: new StatsService(repo instanceof InMemoryEventRepository ? repo : new InMemoryEventRepository(), profiles, undefined, listings),

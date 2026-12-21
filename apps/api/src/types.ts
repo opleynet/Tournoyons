@@ -200,6 +200,12 @@ export interface ListingRecord {
   car_model: string | null;
   car_type: CarType | null;
   smoking_allowed: boolean | null;
+  /** Fiche du logement (hébergement seulement ; null sinon). L'adresse est stockée à part et privée. */
+  bedrooms: number | null;
+  beds: number | null;
+  area_m2: number | null;
+  /** Adresses du stockage `listing-photos` ; la première est la photo principale. */
+  photos: string[];
   date_from: string;
   date_to: string | null;
   depart_time: string | null;
@@ -235,6 +241,19 @@ export interface RequestRecord {
   status: RequestStatus;
   created_at: string;
 }
+/** Candidature à un hébergement : arrivée, départ (jour de départ exclu des nuits), couchages demandés. */
+export interface StayRecord {
+  id: string;
+  listing_id: string;
+  user_id: string;
+  author_name: string;
+  arrive: string;
+  depart: string;
+  guests: number;
+  message: string | null;
+  status: RequestStatus;
+  created_at: string;
+}
 export interface MemberCard { id: string; name: string; avatar_url: string | null }
 
 export interface ListingEventInfo {
@@ -266,7 +285,16 @@ export interface ListingRepository {
   search(p: ListingSearchParams): Promise<{ items: ListingWithEvent[]; total: number }>;
   listByEvent(eventId: string, kind?: ListingKind): Promise<ListingRecord[]>;
   findById(id: string): Promise<ListingRecord | null>;
-  create(data: NewListing): Promise<ListingRecord>;
+  /** `address` : adresse privée d'un hébergement, enregistrée à part (annonce supprimée si l'enregistrement échoue). */
+  create(data: NewListing, address?: string | null): Promise<ListingRecord>;
+  /** Lue sous RLS : null pour qui n'est ni l'auteur ni un invité validé. */
+  getAddress(listingId: string): Promise<string | null>;
+  listStays(listingId: string): Promise<StayRecord[]>;
+  findStay(id: string): Promise<StayRecord | null>;
+  addStay(data: { listing_id: string; user_id: string; arrive: string; depart: string; guests: number; message: string | null }): Promise<StayRecord>;
+  setStayStatus(id: string, status: 'declined' | 'withdrawn'): Promise<void>;
+  /** Atomique : valide la candidature si la capacité de chaque nuit le permet. */
+  acceptStay(id: string): Promise<void>;
   setStatus(id: string, status: ListingStatus): Promise<ListingRecord | null>;
   remove(id: string): Promise<void>;
   listReplies(listingId: string): Promise<ReplyRecord[]>;

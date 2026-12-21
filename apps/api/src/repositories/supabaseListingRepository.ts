@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord, RequestRecord, MemberCard } from '../types';
+import type { ListingSearchParams, ListingWithEvent, ListingStatsRepository, ListingKind, ListingRecord, ListingRepository, ListingStatus, NewListing, ReplyRecord, RequestRecord, MemberCard, StayRecord } from '../types';
 import { AppError } from '../errors';
 
 /** Le client doit porter le JWT de l'appelant : la RLS s'applique ; le nom d'auteur est posé par la base. */
@@ -43,10 +43,49 @@ export class SupabaseListingRepository implements ListingRepository, ListingStat
     if (error) throw error;
     return (data as ListingRecord | null) ?? null;
   }
-  async create(d: NewListing) {
+  async create(d: NewListing, address?: string | null) {
     const { data, error } = await this.db.from('listings').insert(d).select().single();
     if (error) throw error;
-    return data as ListingRecord;
+    const row = data as ListingRecord;
+    if (address) {
+      const { error: e2 } = await this.db.from('listing_addresses').insert({ listing_id: row.id, address });
+      if (e2) {
+        await this.db.from('listings').delete().eq('id', row.id);
+        throw e2;
+      }
+    }
+    return row;
+  }
+  async getAddress(listingId: string) {
+    const { data, error } = await this.db.from('listing_addresses').select('address').eq('listing_id', listingId).maybeSingle();
+    if (error) throw error;
+    return (data as { address: string } | null)?.address ?? null;
+  }
+  async listStays(listingId: string) {
+    const { data, error } = await this.db.from('stay_requests').select('*').eq('listing_id', listingId).order('created_at', { ascending: true }).limit(200);
+    if (error) throw error;
+    return (data ?? []) as StayRecord[];
+  }
+  async findStay(id: string) {
+    const { data, error } = await this.db.from('stay_requests').select('*').eq('id', id).maybeSingle();
+    if (error) throw error;
+    return (data as StayRecord | null) ?? null;
+  }
+  async addStay(d: { listing_id: string; user_id: string; arrive: string; depart: string; guests: number; message: string | null }) {
+    const { data, error } = await this.db.from('stay_requests').insert(d).select().single();
+    if (error?.code === '23505') throw new AppError(409, 'ALREADY_REQUESTED', 'Vous avez déjà une candidature sur cette annonce');
+    if (error) throw error;
+    return data as StayRecord;
+  }
+  async setStayStatus(id: string, status: 'declined' | 'withdrawn') {
+    const { error } = await this.db.from('stay_requests').update({ status }).eq('id', id);
+    if (error) throw error;
+  }
+  async acceptStay(id: string) {
+    const { error } = await this.db.rpc('accept_stay_request', { p_request: id });
+    if (error?.code === '55000') throw new AppError(409, 'ALREADY_HANDLED', 'Plus de couchage ou candidature déjà traitée');
+    if (error?.code === '42501') throw new AppError(403, 'FORBIDDEN', 'Droits insuffisants');
+    if (error) throw error;
   }
   async setStatus(id: string, status: ListingStatus) {
     const { data, error } = await this.db.from('listings').update({ status }).eq('id', id).select().maybeSingle();
