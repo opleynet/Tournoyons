@@ -80,6 +80,10 @@ export interface Profile {
   fide_id: string | null;
   ffe_licence: string | null;
   chessbar_username: string | null;
+  phone: string | null;
+  contact_email: string | null;
+  show_federation: boolean;
+  show_chessbar: boolean;
   federation_data: FederationData | null;
   role: Role;
   status: AccountStatus;
@@ -97,6 +101,10 @@ export interface ProfilePatch {
   fide_id?: string | null;
   ffe_licence?: string | null;
   chessbar_username?: string | null;
+  phone?: string | null;
+  contact_email?: string | null;
+  show_federation?: boolean;
+  show_chessbar?: boolean;
 }
 
 export interface SearchFilters { q: string; country: string; region: string; department: string; from: string; to: string; cadence: Cadence | ''; page: number }
@@ -181,10 +189,13 @@ export interface StayGuest { request_id: string; user_id: string; name: string; 
 /** Hébergement : l'adresse n'est donnée qu'à l'auteur et aux invités validés (null sinon). */
 export interface StayInfo { address: string | null; guests: StayGuest[]; requests: StayItem[]; full: boolean }
 export interface FaresInfo { rate_cents: number; legs_km: number[]; full_car: number[]; passengers: Record<string, number> }
+export interface MemberContact { phone: string | null; email: string | null }
 export interface MemberCardInfo { name: string; avatar_url: string | null }
 export interface ListingDetailData {
   listing: ListingItem; replies: ReplyItem[]; route: string[]; fares: FaresInfo | null;
   passengers: PassengerItem[]; requests: RequestItem[]; members: Record<string, MemberCardInfo>; stay: StayInfo | null;
+  /** Coordonnées partagées après validation (par identifiant de membre). */
+  contacts?: Record<string, MemberContact>;
 }
 export interface FarePreview { route: string[]; legs_km: number[] | null; full_car: number[] | null }
 export interface ReplyItem { id: string; listing_id: string; user_id: string; author_name: string; body: string; created_at: string }

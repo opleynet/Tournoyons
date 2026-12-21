@@ -17,6 +17,10 @@
   /* svelte-ignore state_referenced_locally */
   let city = $state(profile.city ?? '');
   /* svelte-ignore state_referenced_locally */
+  let phone = $state(profile.phone ?? '');
+  /* svelte-ignore state_referenced_locally */
+  let contactEmail = $state(profile.contact_email ?? '');
+  /* svelte-ignore state_referenced_locally */
   let theme = $state<string>(profile.theme ?? '');
   let usernameError = $state('');
   let formError = $state('');
@@ -43,7 +47,19 @@
       usernameError = 'Le pseudo doit faire 3 à 30 caractères : lettres, chiffres ou _.';
       return;
     }
+    const tel = phone.trim();
+    if (tel && !/^\+?[0-9][0-9 .()-]{4,19}$/.test(tel)) {
+      formError = 'Numéro de téléphone invalide (exemple : 06 12 34 56 78).';
+      return;
+    }
+    const mail = contactEmail.trim();
+    if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
+      formError = 'Adresse e-mail invalide.';
+      return;
+    }
     const patch: ProfilePatch = {
+      phone: tel || null,
+      contact_email: mail ? mail.toLowerCase() : null,
       first_name: firstName.trim() || null,
       last_name: lastName.trim() || null,
       username,
@@ -83,6 +99,13 @@
     <div class="field"><label for="ville">Ville</label><input id="ville" type="text" maxlength="100" bind:value={city} disabled={suspended} /></div>
   {/if}
 
+  <div class="field"><label for="tel">Téléphone</label><input id="tel" type="tel" maxlength="20" autocomplete="tel" bind:value={phone} disabled={suspended} /></div>
+  <div class="field">
+    <label for="mail-contact">E-mail de contact</label>
+    <input id="mail-contact" type="email" maxlength="120" autocomplete="email" bind:value={contactEmail} disabled={suspended} aria-describedby="contact-hint" />
+    <p id="contact-hint" class="hint">Privés : jamais affichés dans les annonces. Ils ne sont montrés qu’à l’autre personne (conducteur et passagers, hébergeur et invités) une fois la candidature validée.</p>
+  </div>
+
   <fieldset disabled={suspended}>
     <legend>Apparence du site</legend>
     {#each themes as t (t.id)}
@@ -106,6 +129,7 @@
   .opt.on { border: 2px solid var(--accent); padding: 14px; }
   .opt input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; }
   .opt span { display: flex; flex-direction: column; }
+  .hint { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
   small { color: var(--muted); font-size: 14px; }
   .welcome { padding: 12px 16px; background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius); margin: 0 0 16px; }
   .banner { padding: 12px 16px; border: 1px solid var(--danger); border-radius: var(--radius); margin-bottom: 16px; }

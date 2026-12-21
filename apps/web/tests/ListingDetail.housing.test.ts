@@ -164,3 +164,21 @@ describe('fiche d’un hébergement : invités et candidature', () => {
     expect(plus()).toBeNull();
   });
 });
+
+describe('coordonnées après validation (E3h2)', () => {
+  it('T2075 : section Coordonnées : téléphone et e-mail en liens, par membre', () => {
+    view('bob', { contacts: { owner: { phone: '06 12 34 56 78', email: 'alice@c.fr' } } });
+    const sec = screen.getByRole('region', { name: 'Coordonnées' });
+    expect(within(sec).getByText('Alice')).toBeInTheDocument();
+    expect(within(sec).getByRole('link', { name: '06 12 34 56 78' })).toHaveAttribute('href', 'tel:0612345678');
+    expect(within(sec).getByRole('link', { name: 'alice@c.fr' })).toHaveAttribute('href', 'mailto:alice@c.fr');
+  });
+  it('T2076 : un seul des deux ; ou aucune coordonnée : pas de section', () => {
+    const { unmount } = render(ListingDetail, { listing: H, replies: [], me: { id: 'bob', role: 'user' }, members, stay: stay(), contacts: { owner: { phone: null, email: 'alice@c.fr' } }, ...handlers() });
+    const sec = screen.getByRole('region', { name: 'Coordonnées' });
+    expect(within(sec).queryByText(/Téléphone/)).toBeNull();
+    unmount();
+    view('dave');
+    expect(screen.queryByRole('region', { name: 'Coordonnées' })).toBeNull();
+  });
+});

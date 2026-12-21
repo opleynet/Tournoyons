@@ -148,7 +148,18 @@ export class ListingService {
     }
     const ids = [...new Set([listing.user_id, ...passengers.map((p) => p.user_id), ...requests.map((r) => r.user_id)])];
     const members = Object.fromEntries((await this.repo.memberCards(ids)).map((m) => [m.id, { name: m.name, avatar_url: m.avatar_url }]));
-    return { listing, replies, route, fares, passengers, requests, members, stay: null };
+    const contacts = await this.contacts(userId, listing, passengers.map((p) => p.user_id));
+    return { listing, replies, route, fares, passengers, requests, members, stay: null, contacts };
+  }
+
+  /**
+   * Coordonnées partagées après validation : l'auteur reçoit celles des passagers/invités validés,
+   * un passager/invité validé reçoit celles de l'auteur, personne d'autre n'en reçoit.
+   */
+  private async contacts(userId: string, listing: ListingRecord, acceptedIds: string[]) {
+    const ids = listing.user_id === userId ? acceptedIds : acceptedIds.includes(userId) ? [listing.user_id] : [];
+    const rows = await this.repo.contactsOf(listing.id, ids);
+    return Object.fromEntries(rows.map((c) => [c.user_id, { phone: c.phone, email: c.email }]));
   }
 
   /** Fiche d'un hébergement : invités validés, candidatures visibles, adresse réservée à l'auteur et aux invités validés, total du séjour réservé à l'auteur et à l'invité concerné. */
@@ -166,7 +177,8 @@ export class ListingService {
     const full = taken.size > 0 && [...taken.values()].every((n) => n >= listing.seats);
     const ids = [...new Set([listing.user_id, ...guests.map((g) => g.user_id), ...requests.map((r) => r.user_id)])];
     const members = Object.fromEntries((await this.repo.memberCards(ids)).map((m) => [m.id, { name: m.name, avatar_url: m.avatar_url }]));
-    return { listing, replies, route: [] as string[], fares: null, passengers: [], requests: [], members, stay: { address, guests, requests, full } };
+    const contacts = await this.contacts(userId, listing, guests.map((g) => g.user_id));
+    return { listing, replies, route: [] as string[], fares: null, passengers: [], requests: [], members, stay: { address, guests, requests, full }, contacts };
   }
 
   /** Point de montée d'un passager accepté : départ, ou rang de l'étape correspondante. */

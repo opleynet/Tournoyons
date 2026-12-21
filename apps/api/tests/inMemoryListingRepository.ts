@@ -117,6 +117,13 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
     l.stops = stops;
     l.legs_km = legsKm;
   }
+  async contactsOf(_listingId: string, ids: string[]) {
+    return ids.flatMap((id) => {
+      const p = this.profiles.rows.find((r) => r.id === id);
+      return p && (p.phone || p.contact_email) ? [{ user_id: id, phone: p.phone, email: p.contact_email }] : [];
+    });
+  }
+
   async memberCards(ids: string[]): Promise<MemberCard[]> {
     return ids.flatMap((id) => {
       const p = this.profiles.rows.find((r) => r.id === id && r.status === 'active');

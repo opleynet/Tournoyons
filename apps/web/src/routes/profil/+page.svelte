@@ -4,6 +4,7 @@
   import AvatarEditor from '$lib/components/AvatarEditor.svelte';
   import ProfileForm from '$lib/components/ProfileForm.svelte';
   import FederationCard from '$lib/components/FederationCard.svelte';
+  import SportHeading from '$lib/components/SportHeading.svelte';
   import ChessBarCard from '$lib/components/ChessBarCard.svelte';
   import DeleteAccount from '$lib/components/DeleteAccount.svelte';
   import { afterAccountDeleted, app, getApi, getSupabase, previewTheme, refreshProfile } from '$lib/app.svelte';
@@ -63,14 +64,12 @@
       <DeleteAccount ondelete={deleteAccount} />
     </section>
     <section aria-labelledby="h-fed">
-      <h2 id="h-fed">Mon compte officiel d’échecs</h2>
-      <p class="sub">FIDE ou FFE</p>
-      <FederationCard profile={app.profile} onsave={save} onrefresh={refreshFederation} />
+      <SportHeading id="h-fed" title="Mon compte officiel d’échecs" subtitle="FIDE ou FFE" checked={app.profile.show_federation} disabled={app.profile.status === 'suspended'} onchange={(v) => save({ show_federation: v })} />
+      {#if app.profile.show_federation}<FederationCard profile={app.profile} onsave={save} onrefresh={refreshFederation} />{/if}
     </section>
     <section aria-labelledby="h-cb">
-      <h2 id="h-cb">Mon compte ChessBar</h2>
-      <p class="sub">Parties en vrai, dans les bars</p>
-      <ChessBarCard profile={app.profile} onsave={save} />
+      <SportHeading id="h-cb" title="Mon compte ChessBar" subtitle="Parties en vrai, dans les bars" checked={app.profile.show_chessbar} disabled={app.profile.status === 'suspended'} onchange={(v) => save({ show_chessbar: v })} />
+      {#if app.profile.show_chessbar}<ChessBarCard profile={app.profile} onsave={save} />{/if}
     </section>
   </div>
 {:else if app.signedIn}
@@ -81,6 +80,6 @@
   .cols{display:grid;grid-template-columns:1fr;gap:40px}
   @media (min-width:1000px){.cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;align-items:start}}
   h2{margin:0 0 4px;font-size:1.25rem}
-  .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+  #h-site{padding-top:8px}
   section > :global(form:first-of-type){margin-top:16px}
 </style>

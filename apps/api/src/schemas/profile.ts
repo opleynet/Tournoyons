@@ -23,6 +23,10 @@ export const updateProfileSchema = z
     fide_id: trimmed(/^\d{1,10}$/, '1 à 10 chiffres').nullable().optional(),
     ffe_licence: trimmed(/^[A-Z0-9]{4,12}$/, '4 à 12 lettres ou chiffres', true).nullable().optional(),
     chessbar_username: trimmed(/^[A-Za-z0-9_.-]{2,40}$/, '2 à 40 caractères : lettres, chiffres, _ . -').nullable().optional(),
+    phone: z.string().transform((v) => v.trim()).pipe(z.string().regex(/^\+?[0-9][0-9 .()-]{4,19}$/, 'Numéro invalide (exemple : 06 12 34 56 78)')).nullable().optional(),
+    contact_email: z.string().transform((v) => v.trim().toLowerCase()).pipe(z.string().max(120).email('Adresse e-mail invalide')).nullable().optional(),
+    show_federation: z.boolean().optional(),
+    show_chessbar: z.boolean().optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     message: 'Aucun champ modifiable fourni',

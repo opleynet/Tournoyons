@@ -23,3 +23,10 @@ Sur « Mon profil », trois blocs séparés : à gauche le **compte du site** (p
 - **E2D-11** La requête fait 2 à 60 caractères ; moins de 2 : liste vide sans appel externe ; plus de 60 : 400. Panne du service : 502 `CITIES_UNAVAILABLE`, réponse inattendue : rien d'inventé.
 - **E2D-12** Le champ « Ville » du profil propose les communes pendant la saisie (délai 250 ms, clavier et souris, accessibilité `combobox`). La valeur enregistrée est le libellé « Nom (n° de département) », ex. « Lyon (69) », qui distingue les homonymes. Le texte libre reste possible (ville hors de France, service indisponible).
 - Prévu plus tard (E2c) : enregistrer aussi les coordonnées de la commune pour la recherche par rayon.
+
+## Ajout E2d2 : coordonnées de contact et colonnes « sport » affichées
+- **E2D-13** Le profil a un téléphone (`^\+?[0-9][0-9 .()-]{4,19}$`) et un e-mail de contact (≤ 120, minuscules), tous deux facultatifs et effaçables. Distinct de l'e-mail de connexion, jamais renvoyé dans les listes. Colonnes `profiles.phone`, `contact_email` (migration 0027), lisibles du seul propriétaire (RLS).
+- **E2D-14** Partage après validation : la fonction SQL `member_contacts(listing, ids)` (SECURITY DEFINER) ne renvoie que (a) à l'auteur d'une annonce, les coordonnées de ses passagers/invités dont la candidature est acceptée ; (b) à un passager/invité accepté, celles de l'auteur. Aucun autre cas (en attente, refusé, retiré, tiers, anonyme). L'API ajoute `contacts: {id: {phone, email}}` à la fiche d'annonce ; la fiche affiche une section « Coordonnées » (liens tel: et mailto:).
+- **E2D-15** Chaque colonne « sport » du profil (compte officiel FIDE/FFE, ChessBar) a une case « Afficher » dans son titre (`show_federation`, `show_chessbar`, défaut coché). Décochée : la colonne est repliée (le titre reste) ; le choix est enregistré. Les données ne sont pas effacées.
+
+Tests : API T2060–T2066 ; SQL T2300–T2308 (`supabase/tests/E3h_contacts.sql`) ; site T2070–T2076 ; manuel M98–M100 (téléphone/e-mail enregistrés ; coordonnées visibles seulement après validation avec un 2e compte ; case sport conservée après rechargement).

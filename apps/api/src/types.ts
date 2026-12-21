@@ -83,6 +83,12 @@ export interface Profile {
   fide_id: string | null;
   ffe_licence: string | null;
   chessbar_username: string | null;
+  /** Coordonnées de contact : lisibles du seul propriétaire, partagées après validation d'une candidature. */
+  phone: string | null;
+  contact_email: string | null;
+  /** Colonnes « sport » affichées sur le profil. */
+  show_federation: boolean;
+  show_chessbar: boolean;
   federation_data: FederationData | null;
   role: Role;
   status: AccountStatus;
@@ -106,6 +112,10 @@ export interface ProfilePatch {
   fide_id?: string | null;
   ffe_licence?: string | null;
   chessbar_username?: string | null;
+  phone?: string | null;
+  contact_email?: string | null;
+  show_federation?: boolean;
+  show_chessbar?: boolean;
 }
 
 export interface AdminListParams {
@@ -310,6 +320,8 @@ export interface ListingRepository {
   /** Atomique : accepte la candidature et remplace les étapes et distances de l'annonce. */
   acceptRequest(id: string, stops: string[], legsKm: number[] | null): Promise<void>;
   memberCards(ids: string[]): Promise<MemberCard[]>;
+  /** Coordonnées des membres demandés ; la base revérifie le lien validé avec l'appelant. */
+  contactsOf(listingId: string, ids: string[]): Promise<{ user_id: string; phone: string | null; email: string | null }[]>;
 }
 
 export type HistorySection = 'annonces' | 'candidatures' | 'reponses' | 'trajets';

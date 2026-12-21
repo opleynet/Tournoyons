@@ -5,13 +5,13 @@
   import { fareLabel } from '../services/fare';
   import { formatRange } from '../services/format';
   import { guestsLabel, housingSummary, nightPriceLabel, nightsBetween, placeLabel } from '../services/stay';
-  import type { City, FaresInfo, ListingItem, ListingStatus, MemberCardInfo, PassengerItem, ReplyItem, RequestItem, StayInfo } from '../types';
+  import type { City, FaresInfo, ListingItem, ListingStatus, MemberCardInfo, MemberContact, PassengerItem, ReplyItem, RequestItem, StayInfo } from '../types';
 
   let {
     listing, replies, me, onreply, onstatus, ondelete, ondeletereply,
     route = [], fares = null, passengers = [], requests = [], members = {}, searchCities = async () => [],
     onrequest = async () => {}, onaccept = async () => {}, ondecline = async () => {}, onwithdraw = async () => {},
-    stay = null, onrequeststay = async () => {}, onacceptstay = async () => {}, ondeclinestay = async () => {}, onwithdrawstay = async () => {},
+    contacts = {}, stay = null, onrequeststay = async () => {}, onacceptstay = async () => {}, ondeclinestay = async () => {}, onwithdrawstay = async () => {},
   }: {
     listing: ListingItem; replies: ReplyItem[]; me: { id: string; role: string };
     onreply: (body: string) => Promise<unknown>; onstatus: (s: ListingStatus) => Promise<unknown>;
@@ -20,7 +20,7 @@
     members?: Record<string, MemberCardInfo>; searchCities?: (q: string) => Promise<City[]>;
     onrequest?: (r: { city: string; after: number; message?: string }) => Promise<unknown>;
     onaccept?: (id: string) => Promise<unknown>; ondecline?: (id: string) => Promise<unknown>; onwithdraw?: (id: string) => Promise<unknown>;
-    stay?: StayInfo | null;
+    stay?: StayInfo | null; contacts?: Record<string, MemberContact>;
     onrequeststay?: (r: { arrive: string; depart: string; guests: number; message?: string }) => Promise<unknown>;
     onacceptstay?: (id: string) => Promise<unknown>; ondeclinestay?: (id: string) => Promise<unknown>; onwithdrawstay?: (id: string) => Promise<unknown>;
   } = $props();
@@ -28,6 +28,7 @@
   const owner = $derived(listing.user_id === me.id);
   const admin = $derived(me.role === 'admin');
   const closed = $derived(listing.status === 'closed');
+  const contactList = $derived(Object.entries(contacts).filter(([, c]) => c.phone || c.email));
   const place = $derived(placeLabel(listing.city, listing.district));
   const totalLabel = (cents: number) => formatPrice(cents);
   const title = $derived(listing.kind === 'carpool'
@@ -301,6 +302,22 @@
     </div>
   {/if}
 
+  {#if contactList.length}
+    <section aria-labelledby="h-contacts">
+      <h2 id="h-contacts">Coordonnées</h2>
+      <p class="note">Partagées parce que la candidature est validée. Ne les communiquez pas à d’autres personnes.</p>
+      <ul class="contacts">
+        {#each contactList as [id, c] (id)}
+          <li>
+            <strong>{card(id, '').name}</strong>
+            {#if c.phone}<a href={`tel:${c.phone.replace(/[^0-9+]/g, '')}`}>{c.phone}</a>{/if}
+            {#if c.email}<a href={`mailto:${c.email}`}>{c.email}</a>{/if}
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
   <section aria-labelledby="h-rep">
     <h2 id="h-rep">Réponses ({replies.length})</h2>
     <ul>
@@ -329,6 +346,9 @@
 </article>
 
 <style>
+  .contacts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .contacts li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .contacts a { display: inline-flex; align-items: center; min-height: 44px; }
   article { display: flex; flex-direction: column; gap: 20px; max-width: 720px; }
   h1 { font-size: clamp(24px, 5vw, 36px); overflow-wrap: anywhere; }
   dl { display: grid; gap: 4px; margin: 0; }

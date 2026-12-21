@@ -54,5 +54,5 @@
 {:else if !app.ready || !data || !listing || !app.profile}
   <p role="status">Chargement…</p>
 {:else}
-  <ListingDetail {listing} replies={data.replies} route={data.route} fares={data.fares} passengers={data.passengers} requests={data.requests} members={data.members} searchCities={(q) => getApi().searchCities(q)} stay={data.stay} {onrequeststay} {onacceptstay} {ondeclinestay} {onwithdrawstay} {onrequest} {onaccept} {ondecline} {onwithdraw} me={{ id: app.profile.id, role: app.profile.role }} {onreply} {onstatus} {ondelete} {ondeletereply} />
+  <ListingDetail {listing} replies={data.replies} route={data.route} fares={data.fares} passengers={data.passengers} requests={data.requests} members={data.members} searchCities={(q) => getApi().searchCities(q)} stay={data.stay} contacts={data.contacts ?? {}} {onrequeststay} {onacceptstay} {ondeclinestay} {onwithdrawstay} {onrequest} {onaccept} {ondecline} {onwithdraw} me={{ id: app.profile.id, role: app.profile.role }} {onreply} {onstatus} {ondelete} {ondeletereply} />
 {/if}

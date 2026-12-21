@@ -7,7 +7,7 @@ import type { Profile } from '../src/lib/types';
 
 const profile = (o: Partial<Profile> = {}): Profile => ({
   id: 'u1', username: 'alice_m', display_name: null, city: 'Lyon', avatar_url: null,
-  first_name: 'Alice', last_name: 'Martin', fide_id: null, ffe_licence: null, chessbar_username: null, federation_data: null,
+  first_name: 'Alice', last_name: 'Martin', fide_id: null, ffe_licence: null, chessbar_username: null, phone: null, contact_email: null, show_federation: true, show_chessbar: true, federation_data: null,
   theme: null, role: 'user', status: 'active', created_at: '2026-01-01T00:00:00Z', ...o,
 });
 
@@ -27,7 +27,7 @@ describe('ProfileForm', () => {
     await userEvent.clear(nom);
     await userEvent.type(nom, 'Martin-Durand');
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
-    expect(onsave).toHaveBeenCalledWith({ first_name: 'Alice', last_name: 'Martin-Durand', username: 'alice_m', city: 'Lyon', theme: null });
+    expect(onsave).toHaveBeenCalledWith({ first_name: 'Alice', last_name: 'Martin-Durand', username: 'alice_m', city: 'Lyon', phone: null, contact_email: null, theme: null });
     expect(await screen.findByRole('status')).toHaveTextContent('enregistré');
   });
   it('T242 : pseudo pris → message sous le champ', async () => {
@@ -88,5 +88,27 @@ describe('ProfileForm', () => {
     await userEvent.click(await screen.findByRole('option', { name: /Lyon \(69\)/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     expect(onsave).toHaveBeenCalledWith(expect.objectContaining({ city: 'Lyon (69)' }));
+  });
+  it('T2070 : téléphone et e-mail de contact préremplis, enregistrés, effaçables', async () => {
+    const onsave = vi.fn().mockResolvedValue(undefined);
+    render(ProfileForm, { profile: profile({ phone: '06 12 34 56 78', contact_email: 'a@b.fr' }), onsave, onpreview: vi.fn() });
+    expect(screen.getByLabelText('Téléphone')).toHaveValue('06 12 34 56 78');
+    expect(screen.getByLabelText('E-mail de contact')).toHaveValue('a@b.fr');
+    expect(screen.getByText(/validé/i)).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText('Téléphone'));
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(onsave).toHaveBeenCalledWith(expect.objectContaining({ phone: null, contact_email: 'a@b.fr' }));
+  });
+  it('T2071 : téléphone ou e-mail invalides → message, aucun envoi', async () => {
+    const onsave = vi.fn();
+    render(ProfileForm, { profile: profile(), onsave, onpreview: vi.fn() });
+    await userEvent.type(screen.getByLabelText('Téléphone'), 'abc');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('téléphone');
+    await userEvent.clear(screen.getByLabelText('Téléphone'));
+    await userEvent.type(screen.getByLabelText('E-mail de contact'), 'pas-un-mail');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('e-mail');
+    expect(onsave).not.toHaveBeenCalled();
   });
 });

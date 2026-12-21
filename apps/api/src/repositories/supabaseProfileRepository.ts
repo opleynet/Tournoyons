@@ -3,7 +3,7 @@ import { AppError } from '../errors';
 import type { FederationData, AdminListParams, AdminUser, Profile, ProfilePatch, ProfileRepository, UserStatsRepository } from '../types';
 
 const COLS =
-  'id,username,display_name,city,avatar_url,theme,first_name,last_name,fide_id,ffe_licence,chessbar_username,federation_data,role,status,created_at';
+  'id,username,display_name,city,avatar_url,theme,first_name,last_name,fide_id,ffe_licence,chessbar_username,phone,contact_email,show_federation,show_chessbar,federation_data,role,status,created_at';
 
 /**
  * Le client doit porter le JWT de l'utilisateur : la RLS s'applique au profil propre,

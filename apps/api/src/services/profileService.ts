@@ -1,7 +1,7 @@
 import { AppError } from '../errors';
 import type { FederationData, FederationWarning, FideRecord, FfeRecord, FederationClient, AdminListParams, AccountStatus, Profile, ProfilePatch, ProfileRepository, Role } from '../types';
 
-/** Ne garde que les champs publics du profil (jamais d'e-mail). */
+/** Ne garde que les champs publics du profil (jamais l'e-mail de connexion). */
 const toPublic = (p: Profile): Profile => ({
   id: p.id,
   username: p.username,
@@ -14,6 +14,10 @@ const toPublic = (p: Profile): Profile => ({
   fide_id: p.fide_id,
   ffe_licence: p.ffe_licence,
   chessbar_username: p.chessbar_username,
+  phone: p.phone,
+  contact_email: p.contact_email,
+  show_federation: p.show_federation,
+  show_chessbar: p.show_chessbar,
   federation_data: p.federation_data,
   role: p.role,
   status: p.status,

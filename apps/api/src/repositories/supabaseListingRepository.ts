@@ -142,6 +142,13 @@ export class SupabaseListingRepository implements ListingRepository, ListingStat
     if (error?.code === '42501') throw new AppError(403, 'FORBIDDEN', 'Droits insuffisants');
     if (error) throw error;
   }
+  async contactsOf(listingId: string, ids: string[]) {
+    if (!ids.length) return [];
+    const { data, error } = await this.db.rpc('member_contacts', { p_listing: listingId, p_ids: ids });
+    if (error) throw error;
+    return ((data ?? []) as { user_id: string; phone: string | null; email: string | null }[]).filter((c) => c.phone || c.email);
+  }
+
   async memberCards(ids: string[]): Promise<MemberCard[]> {
     if (!ids.length) return [];
     const { data, error } = await this.db.rpc('member_cards', { p_ids: ids });
