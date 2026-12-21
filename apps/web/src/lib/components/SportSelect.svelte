@@ -6,7 +6,7 @@
 </script>
 
 <select aria-label="Sport" value={current} onchange={(e) => onchange(e.currentTarget.value)}>
-  {#each options as o (o.id)}<option value={o.id}>{o.glyph} {o.label}</option>{/each}
+  {#each options as o (o.id)}<option value={o.id}>{o.label}</option>{/each}
 </select>
 
 <style>

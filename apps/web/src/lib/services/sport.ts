@@ -1,8 +1,8 @@
 /** Sports proposables sur le site : ceux qu'un membre peut cocher dans son profil. */
 export type SiteSport = 'chess' | 'poker';
-export const SPORT_OPTIONS: { id: SiteSport; label: string; glyph: string }[] = [
-  { id: 'chess', label: 'Échecs', glyph: '♞' },
-  { id: 'poker', label: 'Poker', glyph: '♠' },
+export const SPORT_OPTIONS: { id: SiteSport; label: string }[] = [
+  { id: 'chess', label: 'Échecs' },
+  { id: 'poker', label: 'Poker' },
 ];
 const IDS = SPORT_OPTIONS.map((o) => o.id) as string[];
 
