@@ -13,6 +13,6 @@ with sync_playwright() as p:
         pg.goto(f'{BASE}/historique/{sec}',wait_until='networkidle'); pg.wait_for_timeout(500)
     print('après sections',[u.split('8788')[1] for u in reqs][-3:])
     reqs.clear()
-    pg.get_by_role('combobox',name='Sport').select_option('poker'); pg.wait_for_timeout(1500)
+    pg.get_by_role('combobox',name='Sport').click(); pg.get_by_role('option',name='Poker').click(); pg.wait_for_timeout(1500)
     print('après choix poker',[u.split('8788')[1] for u in reqs])
     b.close()

@@ -8,10 +8,10 @@ with sync_playwright() as p:
     for w in (1280,390):
         ctx=b.new_context(viewport={'width':w,'height':900}); ctx.add_init_script("localStorage.setItem('sb-osxmohxirtqlbwuixoos-auth-token', %s)"%json.dumps(json.dumps(SESSION)))
         pg=ctx.new_page(); pg.goto(f'{BASE}/profil',wait_until='networkidle'); pg.get_by_role('tab',name='Échecs').wait_for()
-        print(w,'scrollW',pg.evaluate('document.documentElement.scrollWidth'),'select',pg.get_by_role('combobox',name='Sport').is_visible(),pg.get_by_role('combobox',name='Sport').input_value())
+        print(w,'scrollW',pg.evaluate('document.documentElement.scrollWidth'),'select',pg.get_by_role('combobox',name='Sport').is_visible(),pg.get_by_role('combobox',name='Sport').inner_text())
         pg.screenshot(path=f'/tmp/s-{w}.png',full_page=True)
         pg.get_by_role('tab',name='Poker').click(); pg.screenshot(path=f'/tmp/s-poker-{w}.png',full_page=True)
-        pg.get_by_role('combobox',name='Sport').select_option('poker'); pg.wait_for_timeout(500)
+        pg.get_by_role('combobox',name='Sport').click(); pg.get_by_role('option',name='Poker').click(); pg.wait_for_timeout(500)
         print(w,'cookie',[c['value'] for c in ctx.cookies() if c['name']=='sport'])
         pg.goto(f'{BASE}/tournois',wait_until='networkidle'); pg.wait_for_timeout(500)
         print(w,'recherche tournois sport=',[x.get('sport') for x in seen() if 'q' in x or 'page' in x][-1:])
