@@ -24,11 +24,11 @@ export class SupabaseListingRepository implements ListingRepository, ListingStat
     return { items, total: rows.length ? Number(rows[0]!.total_count) : 0 };
   }
 
-  async listingTotals() {
-    const { data, error } = await this.db.rpc('public_listing_totals');
+  async listingTotals(today: string) {
+    const { data, error } = await this.db.rpc('public_listing_totals', { p_today: today });
     if (error) throw error;
-    const row = (Array.isArray(data) ? data[0] : data) as { carpools?: number | string; housing?: number | string } | null;
-    return { carpools: Number(row?.carpools ?? 0), housing: Number(row?.housing ?? 0) };
+    const row = (Array.isArray(data) ? data[0] : data) as { carpools_ongoing?: number | string; carpools_past?: number | string; housing?: number | string } | null;
+    return { carpoolsOngoing: Number(row?.carpools_ongoing ?? 0), carpoolsPast: Number(row?.carpools_past ?? 0), housing: Number(row?.housing ?? 0) };
   }
 
   async listByEvent(eventId: string, kind?: ListingKind) {

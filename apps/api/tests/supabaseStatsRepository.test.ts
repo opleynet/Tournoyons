@@ -28,10 +28,11 @@ describe('dépôts Supabase des statistiques', () => {
 
 import { SupabaseListingRepository } from '../src/repositories/supabaseListingRepository';
 describe('SupabaseListingRepository.listingTotals', () => {
-  it('[T314] lit public_listing_totals ; réponse vide → 0 ; erreur propagée', async () => {
-    const ok = db([{ carpools: '4', housing: 2 }]);
-    expect(await new SupabaseListingRepository(ok.client).listingTotals()).toEqual({ carpools: 4, housing: 2 });
-    expect(await new SupabaseListingRepository(db(null).client).listingTotals()).toEqual({ carpools: 0, housing: 0 });
-    await expect(new SupabaseListingRepository(db(null, { message: 'boom' }).client).listingTotals()).rejects.toBeDefined();
+  it('[T314] lit public_listing_totals avec la date du jour ; réponse vide → 0 ; erreur propagée', async () => {
+    const ok = db([{ carpools_ongoing: '4', carpools_past: 7, housing: 2 }]);
+    expect(await new SupabaseListingRepository(ok.client).listingTotals('2027-03-10')).toEqual({ carpoolsOngoing: 4, carpoolsPast: 7, housing: 2 });
+    expect(ok.calls[0]).toEqual({ name: 'public_listing_totals', args: { p_today: '2027-03-10' } });
+    expect(await new SupabaseListingRepository(db(null).client).listingTotals('2027-03-10')).toEqual({ carpoolsOngoing: 0, carpoolsPast: 0, housing: 0 });
+    await expect(new SupabaseListingRepository(db(null, { message: 'boom' }).client).listingTotals('2027-03-10')).rejects.toBeDefined();
   });
 });

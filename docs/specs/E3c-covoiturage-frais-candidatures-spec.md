@@ -26,3 +26,6 @@
 
 ## Hors périmètre
 Aperçu des frais avant validation, paiement en ligne, notifications (E6), candidature d'un passager pour descendre ailleurs qu'à l'arrivée.
+
+## Statistiques de l'accueil (ajout)
+- **E3C-14** La colonne « Covoiturage » affiche : **Total**, **En cours** (annonce active, tournoi pas encore terminé ; un tournoi qui finit aujourd'hui compte comme en cours) et **Passés** (tournoi terminé, annonces clôturées comprises). Tournois publiés seulement. « En cours » renvoie vers `/covoiturage`. Compteur indisponible → « Bientôt ». API : `carpools: { total, ongoing, past } | null`. Base : migration `0021`. Tests : T312, T314 (API), T327b, T327c (site).

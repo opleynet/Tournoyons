@@ -57,9 +57,21 @@ describe('StatsGrid — La communauté en chiffres', () => {
     expect(screen.getAllByText('Bientôt')).toHaveLength(4);
   });
   it('T327 : un module disponible affiche son nombre', () => {
-    render(StatsGrid, { ...base, stats: stats({ carpools: 42 }) });
-    expect(within(col('Covoiturage')).getByText('42')).toBeInTheDocument();
+    render(StatsGrid, { ...base, stats: stats({ housing: 42 }) });
+    expect(within(col('Logement')).getByText('42')).toBeInTheDocument();
     expect(screen.getAllByText('Bientôt')).toHaveLength(3);
+  });
+  it('T327b : colonne Covoiturage — total, en cours, passés', () => {
+    render(StatsGrid, { ...base, stats: stats({ carpools: { total: 1250, ongoing: 40, past: 1210 } }) });
+    const c = col('Covoiturage');
+    expect(norm(value(c, 'Total'))).toBe('1 250');
+    expect(norm(value(c, 'En cours'))).toBe('40');
+    expect(norm(value(c, 'Passés'))).toBe('1 210');
+    expect(within(c).queryByText('Bientôt')).toBeNull();
+  });
+  it('T327c : covoiturage indisponible (null) → « Bientôt »', () => {
+    render(StatsGrid, { ...base, stats: stats({ carpools: null }) });
+    expect(within(col('Covoiturage')).getByText('Bientôt')).toBeInTheDocument();
   });
   it('T328 : erreur → message et Réessayer', async () => {
     const onretry = vi.fn();

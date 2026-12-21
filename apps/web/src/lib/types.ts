@@ -110,7 +110,7 @@ export interface AdminFilters { q: string; role: Role | ''; status: AccountStatu
 export interface Stats {
   users: { total: number; recent: number };
   tournaments: { total: number; upcoming: number; past: number };
-  carpools: number | null;
+  carpools: { total: number; ongoing: number; past: number } | null;
   housing: number | null;
   forum: number | null;
   market: number | null;

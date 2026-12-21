@@ -27,9 +27,16 @@ export class InMemoryListingRepository implements ListingRepository, ListingStat
     return { items: rows.slice(start, start + p.pageSize), total: rows.length };
   }
 
-  async listingTotals() {
-    const active = this.listings.filter((l) => l.status === 'active');
-    return { carpools: active.filter((l) => l.kind === 'carpool').length, housing: active.filter((l) => l.kind === 'housing').length };
+  async listingTotals(today: string) {
+    let carpoolsOngoing = 0, carpoolsPast = 0, housing = 0;
+    for (const l of this.listings) {
+      const e = await this.events?.findById(l.event_id);
+      if (!e || e.status !== 'published') continue;
+      if (l.kind === 'carpool' && l.status === 'active' && e.end_date >= today) carpoolsOngoing++;
+      if (l.kind === 'carpool' && e.end_date < today) carpoolsPast++;
+      if (l.kind === 'housing' && l.status === 'active') housing++;
+    }
+    return { carpoolsOngoing, carpoolsPast, housing };
   }
   private name(userId: string) {
     const p = this.profiles.rows.find((r) => r.id === userId);

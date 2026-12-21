@@ -15,13 +15,14 @@ export class StatsService {
   async getStats() {
     const now = this.now();
     const since = new Date(now.getTime() - NEW_MEMBERS_DAYS * 86_400_000).toISOString();
-    const [ev, us] = await Promise.all([this.events.eventTotals(now.toISOString().slice(0, 10)), this.users.userTotals(since)]);
+    const today = now.toISOString().slice(0, 10);
+    const [ev, us] = await Promise.all([this.events.eventTotals(today), this.users.userTotals(since)]);
     // Un compteur d'annonces indisponible ne doit pas empêcher d'afficher le reste de l'accueil.
-    const ads = (await this.listings?.listingTotals().catch(() => null)) ?? null;
+    const ads = (await this.listings?.listingTotals(today).catch(() => null)) ?? null;
     return {
       users: { total: us.total, recent: us.recent },
       tournaments: { total: ev.upcoming + ev.past, upcoming: ev.upcoming, past: ev.past },
-      carpools: ads?.carpools ?? null,
+      carpools: ads ? { total: ads.carpoolsOngoing + ads.carpoolsPast, ongoing: ads.carpoolsOngoing, past: ads.carpoolsPast } : null,
       housing: ads?.housing ?? null,
       ...NOT_AVAILABLE,
       generatedAt: now.toISOString(),

@@ -71,7 +71,7 @@ describe('GET /stats', () => {
 
   it('[T307] forum et marché (pas encore livrés) valent null ; covoiturage et logement sont des nombres', async () => {
     const body = await get(build([ev()]));
-    expect([body.carpools, body.housing, body.forum, body.market]).toEqual([0, 0, null, null]);
+    expect([body.carpools, body.housing, body.forum, body.market]).toEqual([{ total: 0, ongoing: 0, past: 0 }, 0, null, null]);
   });
 
   it('[T308] membres : comptes actifs seulement, et nouveaux sur 30 jours', async () => {
@@ -89,16 +89,24 @@ describe('GET /stats', () => {
     expect(res.headers.get('cache-control')).toBe('public, max-age=15');
   });
 
-  it('[T312] annonces actives de covoiturage et d’hébergement comptées (clôturées exclues)', async () => {
+  it('[T312] covoiturages en cours (actifs, tournoi pas fini) et passés (tournoi terminé) ; hébergements actifs', async () => {
+    const future = ev({ id: '0e000000-0000-4000-8000-0000000000f1', start_date: '2027-03-12', end_date: '2027-03-14' });
+    const past = ev({ id: '0e000000-0000-4000-8000-0000000000f2', start_date: '2027-02-27', end_date: '2027-03-01' });
+    const today = ev({ id: '0e000000-0000-4000-8000-0000000000f3', start_date: '2027-03-09', end_date: '2027-03-10' });
+    const pending = ev({ id: '0e000000-0000-4000-8000-0000000000f4', status: 'pending', end_date: '2027-03-01' });
+    const events = new InMemoryEventRepository([future, past, today, pending]);
     const profiles = new InMemoryProfileRepository(seedProfiles());
-    const listings = new InMemoryListingRepository(profiles);
-    const base = { event_id: 'e', user_id: USER_A, mode: 'offer' as const, city: 'Lyon', stops: [] as string[], km_cost_cents: 15, legs_km: null, date_from: '2027-03-10', date_to: null, depart_time: null, seats: 2, price_cents: null, description: null, status: 'active' as const };
-    await listings.create({ ...base, kind: 'carpool' });
-    await listings.create({ ...base, kind: 'carpool' });
-    await listings.create({ ...base, kind: 'carpool', status: 'closed' });
-    await listings.create({ ...base, kind: 'housing', date_to: '2027-03-12' });
-    const body = await get(build([], { listings, profiles: seedProfiles() }));
-    expect([body.carpools, body.housing]).toEqual([2, 1]);
+    const listings = new InMemoryListingRepository(profiles, events);
+    const base = { user_id: USER_A, mode: 'offer' as const, city: 'Lyon', stops: [] as string[], km_cost_cents: 15, legs_km: null, date_from: '2027-03-10', date_to: null, depart_time: null, seats: 2, price_cents: null, description: null, status: 'active' as const };
+    const add = (event: { id: string }, o: object = {}) => listings.create({ ...base, event_id: event.id, kind: 'carpool', ...o });
+    await add(future); await add(future); await add(future, { status: 'closed' }); // en cours : 2
+    await add(today);                                                               // finit aujourd'hui : en cours
+    await add(past); await add(past, { status: 'closed' });                          // passés : 2 (clôturé compris)
+    await add(pending);                                                              // tournoi non publié : ignoré
+    await listings.create({ ...base, event_id: future.id, kind: 'housing', date_to: '2027-03-12' });
+    const body = await get(build([], { listings, events, profiles: seedProfiles() }));
+    expect(body.carpools).toEqual({ total: 5, ongoing: 3, past: 2 });
+    expect(body.housing).toBe(1);
   });
 
   it('[T313] compteur d’annonces en panne : la page d’accueil reste servie (valeurs null)', async () => {

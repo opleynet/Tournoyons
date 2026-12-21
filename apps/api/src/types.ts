@@ -53,7 +53,8 @@ export interface EventStatsRepository {
 /** Membres : comptes actifs, et nouveaux depuis une date. Aucune donnée personnelle. */
 /** Annonces actives (covoiturage, hébergement) : deux nombres publics, aucune donnée personnelle. */
 export interface ListingStatsRepository {
-  listingTotals(): Promise<{ carpools: number; housing: number }>;
+  /** `today` : date du jour (AAAA-MM-JJ) qui sépare « en cours » et « passés ». */
+  listingTotals(today: string): Promise<{ carpoolsOngoing: number; carpoolsPast: number; housing: number }>;
 }
 
 export interface UserStatsRepository {

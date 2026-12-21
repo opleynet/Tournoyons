@@ -8,7 +8,6 @@
   const modules = $derived(
     stats
       ? ([
-          { title: 'Covoiturage', label: 'Annonces', value: stats.carpools },
           { title: 'Logement', label: 'Annonces', value: stats.housing },
           { title: 'Forum', label: 'Discussions', value: stats.forum },
           { title: 'Marché', label: 'Annonces', value: stats.market },
@@ -45,6 +44,28 @@
         </div>
         <div><dt>Passés</dt><dd>{formatCount(stats.tournaments.past)}</dd></div>
       </dl>
+    </article>
+
+    <article aria-labelledby="st-covoiturage">
+      <h3 id="st-covoiturage">Covoiturage</h3>
+      {#if stats.carpools}
+        <dl>
+          <div class="main"><dt>Total</dt><dd>{formatCount(stats.carpools.total)}</dd></div>
+          <div>
+            <dt>En cours</dt>
+            <dd>
+              {#if stats.carpools.ongoing > 0}
+                <a href="/covoiturage" aria-label={stats.carpools.ongoing === 1 ? 'Voir le covoiturage en cours' : `Voir les ${formatCount(stats.carpools.ongoing)} covoiturages en cours`}>{formatCount(stats.carpools.ongoing)}</a>
+              {:else}
+                {formatCount(stats.carpools.ongoing)}
+              {/if}
+            </dd>
+          </div>
+          <div><dt>Passés</dt><dd>{formatCount(stats.carpools.past)}</dd></div>
+        </dl>
+      {:else}
+        <dl><div class="main"><dt>Annonces</dt><dd class="soon">{formatCount(null)}</dd></div></dl>
+      {/if}
     </article>
 
     {#each modules as m (m.title)}
